@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ödeme Takibi</title>
+<meta name="theme-color" content="#0b1f4b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ödemeler">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday money tool, warm but exact, in plain Turkish
+   IDEA a banking app's month screen: two wallets, a ring of the month's bills, a calendar strip of due days
+   PICTURE the month ring (paid green, unpaid magenta) beside the remaining figure, the day strip under it
+   COLOUR oxford blue band, white ground, green for paid, magenta for unpaid
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT band: figure, ring, totals, day strip, wallets; below, week + list + 12 months left, money panels right; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#070f26);--ink:light-dark(#0b1f4b,#e9edf7);--mut:light-dark(#536083,#9ba7c6);--line:light-dark(#e1e5ef,#1b2850);--edge:light-dark(#bcc4d9,#33437a);--panel:light-dark(#f5f7fc,#0b1632);--field:light-dark(#fff,#08122b);--pay:light-dark(#0b7f43,#43d483);--payT:light-dark(#e7f6ec,#0b2a22);--due:light-dark(#c80f55,#ff6b9c);--dueT:light-dark(#fdedf3,#2c1029);--onDue:light-dark(#fff,#22061a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,4vw,44px) max(5vw,16px,env(safe-area-inset-left,0px))}
+.top{padding-top:max(clamp(22px,4vw,44px),env(safe-area-inset-top,0px))}
+.in{max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Red Hat Display",system-ui,sans-serif;letter-spacing:-.02em;margin:0;line-height:1.1}
+h1{font-size:clamp(28px,3.6vw,40px)}
+h2{font-size:20px}
+button{font:inherit;color:inherit}
+svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #ff4f8b;outline-offset:2px}
+.top{background:linear-gradient(165deg,light-dark(#0b1f4b,#091737),light-dark(#16397f,#102a62));color:#fff}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px}
+.nav{display:flex;align-items:center;gap:2px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px}
+.nav button{min-width:40px;height:40px;border-radius:999px;border:0;background:transparent;cursor:pointer;padding:0 12px;font-weight:600;color:#fff}
+.nav button:hover{background:rgba(255,255,255,.16)}
+.nav #today{background:#fff;color:#0b1f4b;margin-left:4px}
+#mon{font:700 18px "Red Hat Display",sans-serif;min-width:8.2em;text-align:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 172px minmax(0,250px);gap:20px 44px;align-items:center;margin-top:28px}
+.lbl{font-size:15px;color:#c6d0ee}
+#left{display:block;font:700 clamp(46px,7.4vw,84px)/1 "Red Hat Display",sans-serif;letter-spacing:-.035em;white-space:nowrap;margin:8px 0 10px}
+.top .neg{color:#ff9dbd}
+.sub{font-size:15px;color:#c6d0ee}.sub b{color:#fff;white-space:nowrap}
+.ringw{position:relative;aspect-ratio:1;width:100%}
+.ringw svg{position:absolute;inset:0;width:100%;height:100%}
+.ringw circle{stroke-width:13;fill:none;stroke-linecap:butt;transition:stroke-dasharray .6s ease,stroke-dashoffset .6s ease}
+.rt{stroke:rgba(255,255,255,.13)}.rp{stroke:#43d483}.ru{stroke:#ff4f8b}
+.rc{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.rc b{font:700 32px/1 "Red Hat Display",sans-serif}
+.rc span{font-size:13px;color:#c6d0ee;margin-top:5px}
+.stats{margin:0;display:grid}
+.stats div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.14)}
+.stats div:last-child{border-bottom:0}
+.stats dt{font-size:15px;color:#c6d0ee;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.stats dd{margin:0;font:700 20px "Red Hat Display",sans-serif;white-space:nowrap}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.d1{background:#43d483}.d2{background:#ff4f8b}.d0{box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)}.d3{background:rgba(255,255,255,.6)}
+.strip{display:grid;grid-template-columns:repeat(var(--n,31),minmax(0,1fr));gap:4px;margin-top:30px}
+.day{height:50px;border-radius:10px;background:rgba(255,255,255,.05);border:0;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.day.has{background:rgba(255,255,255,.15);cursor:pointer}
+.day.has:hover{background:rgba(255,255,255,.26)}
+.day.past>span{opacity:.45}
+.day.td{box-shadow:inset 0 0 0 2px #fff}
+.day i{display:flex;gap:3px;height:7px}
+.day i b{width:7px;height:7px;border-radius:50%}
+.day .p{background:#43d483}.day .u{background:#ff4f8b}
+.sleg{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;font-size:14px;color:#c6d0ee}
+.sleg span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}
+.sleg .tdk{width:13px;height:13px;border-radius:4px;box-shadow:inset 0 0 0 2px #fff}
+.wals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.wal{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.17);border-radius:18px;padding:16px 18px;display:grid;gap:3px;align-content:start}
+.wh{display:flex;align-items:center;gap:10px;font-weight:600}
+.wh svg{width:32px;height:32px;padding:6px;border-radius:10px;background:rgba(255,255,255,.14)}
+.wk{font:700 clamp(24px,3vw,32px)/1.1 "Red Hat Display",sans-serif;margin-top:8px;white-space:nowrap}
+.wl,.wu{font-size:14px;color:#c6d0ee}
+.weq{font-size:14px}.weq span{white-space:nowrap}
+.wbar{display:flex;height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden;margin:8px 0 5px}
+.wbar i{display:block;height:100%;transition:width .5s ease}
+.mp{background:#43d483}.mu{background:#ff4f8b}.ms{background:rgba(255,255,255,.55)}
+.mini{position:fixed;inset:0 0 auto;z-index:5;background:light-dark(#0b1f4b,#091737);color:#fff;padding:max(9px,env(safe-area-inset-top,0px)) max(5vw,16px) 9px;font-size:15px;display:flex;flex-wrap:wrap;gap:2px 18px;transform:translateY(-110%);transition:transform .25s}
+.mini.show{transform:none}.mini b{white-space:nowrap}
+.note,.inst{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:20px}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:32px;align-items:start}
+.colL{display:grid;gap:28px}
+.lh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;font-weight:600;white-space:nowrap}
+.btn svg{width:18px;height:18px;stroke-width:2.4}
+.btn:hover{opacity:.92}
+.btn.gh{background:transparent;color:var(--ink);border:1px solid var(--edge)}
+.btn.gh:hover{background:var(--panel)}
+.btn.dn{background:transparent;color:var(--due);border:1px solid var(--due)}
+.week{display:grid;gap:12px}
+.wkh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 12px}
+.wkh b{font:700 18px "Red Hat Display",sans-serif;white-space:nowrap}
+.wkl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,180px),1fr));gap:8px}
+.wi{all:unset;box-sizing:border-box;cursor:pointer;display:grid;gap:1px;padding:10px 12px;border-radius:14px;background:var(--dueT)}
+.wi:hover{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--due) 40%,transparent)}
+.wi:focus-visible{outline:3px solid #ff4f8b}
+.wi.wl{box-shadow:inset 0 0 0 1.5px var(--due)}
+.wi .wd{font-size:13px;font-weight:600;color:var(--due)}
+.wi b{font-weight:600;line-height:1.3}
+.wi .wa{font:700 17px "Red Hat Display",sans-serif;white-space:nowrap}
+.wok{display:flex;align-items:center;gap:10px;color:var(--pay);font-weight:600;margin:0}
+.wok svg{width:22px;height:22px;stroke-width:2.6}
+.grp{display:flex;align-items:center;gap:8px;margin:20px 0 10px;font-weight:600;font-size:15px}
+.grp span{color:var(--mut);font-weight:500}
+.grp b{margin-left:auto;font:700 17px "Red Hat Display",sans-serif;white-space:nowrap}
+.gu b{color:var(--due)}.gp b{color:var(--pay)}
+.gu .dot{background:var(--due)}.gp .dot{background:var(--pay)}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.it{display:grid;grid-template-columns:48px minmax(0,1fr) auto 36px;align-items:center;gap:14px;padding:11px 4px 11px 11px;border-radius:16px;background:var(--dueT);border:1.5px solid transparent}
+.it.part{background:linear-gradient(90deg,var(--payT) var(--pp),var(--dueT) var(--pp))}
+.it.ok{background:var(--payT)}
+.it.late{border-color:var(--due)}
+.it.flash{animation:fl 1.6s ease}
+@keyframes fl{0%,35%{box-shadow:0 0 0 4px color-mix(in srgb,var(--due) 45%,transparent)}100%{box-shadow:0 0 0 4px transparent}}
+.ic{position:relative;width:48px;height:48px;border-radius:14px;border:0;padding:0;display:grid;place-items:center;cursor:pointer;background:var(--field);color:var(--due);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--due) 30%,transparent)}
+.ic span{display:grid}
+.ic svg{width:24px;height:24px}
+.ic::after{content:"";position:absolute;right:-5px;bottom:-5px;width:19px;height:19px;border-radius:50%;background:var(--field);box-shadow:inset 0 0 0 2px var(--due),0 0 0 2px var(--dueT)}
+.ic:hover::after{background:color-mix(in srgb,var(--due) 25%,var(--field))}
+.ic .ck{display:none}
+.ok .ic{background:var(--pay);color:var(--bg);box-shadow:none}
+.ok .ic::after{display:none}
+.ok .ic .cat{display:none}.ok .ic .ck{display:grid}
+.ok .ic svg{stroke-width:2.8}
+.inf{all:unset;cursor:pointer;display:grid;gap:1px;border-radius:6px}
+.inf:focus-visible{outline:3px solid #ff4f8b}
+.inf b{font-weight:600;font-size:17px;line-height:1.3}
+.inf span{font-size:14px;color:var(--mut);line-height:1.4}
+.inf .nt{font-style:italic}
+.inf .pd{color:var(--pay);font-weight:600}
+.am{display:grid;justify-items:end;gap:5px}
+.am b{font:700 18px "Red Hat Display",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pill{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--field);color:var(--due)}
+.pill.pl{background:var(--due);color:var(--onDue)}
+.pill.pp{color:var(--pay)}
+.ed{width:36px;height:44px;border-radius:10px;border:0;background:transparent;color:var(--mut);cursor:pointer;display:grid;place-items:center;padding:0}
+.ed:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+.ed svg{width:20px;height:20px}
+.empty{display:grid;justify-items:center;gap:10px;padding:34px 18px;border:1.5px dashed var(--edge);border-radius:16px;text-align:center;color:var(--mut);margin-top:16px}
+.empty svg{width:40px;height:40px;color:var(--edge)}
+.done{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:12px;background:var(--payT);color:var(--pay);font-weight:600;margin:16px 0 0}
+.done svg{width:22px;height:22px;stroke-width:2.6}
+.side{display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:12px}
+.ch{display:flex;align-items:center;gap:12px}
+.ch svg{width:38px;height:38px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.hint{font-size:14px;color:var(--mut);margin:0}
+.fl{display:grid;gap:5px;font-size:14px;font-weight:500;color:var(--mut)}
+input,select,textarea{font:16px "Red Hat Text",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.mi{position:relative;display:block}
+.mi>span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mut);pointer-events:none;font-weight:600}
+.mi input{padding-left:30px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:6px}
+legend{padding:0;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;min-height:0;width:100%;height:100%}
+.seg span{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:12px;border:1px solid var(--edge);background:var(--field);font-size:15px;font-weight:500;color:var(--ink);white-space:nowrap}
+.seg svg{width:19px;height:19px}
+.seg input:checked+span{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.seg input:focus-visible+span{outline:3px solid #ff4f8b;outline-offset:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sep{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}
+.tot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px;font-weight:600}
+.tot b{font:700 19px "Red Hat Display",sans-serif;white-space:nowrap}
+.big b{display:block;font:700 32px/1.1 "Red Hat Display",sans-serif;white-space:nowrap}
+.btrack{height:10px;border-radius:5px;background:color-mix(in srgb,var(--ink) 9%,transparent);overflow:hidden}
+.btrack i{display:block;height:100%;background:var(--ink);border-radius:5px;transition:width .5s ease}
+.btrack.over i{background:var(--due)}
+.rows{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:baseline}
+.rows .nm{font-weight:600}
+.rows .amt{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.rows .mt{font-size:13px;color:var(--mut)}
+.track{grid-column:1/-1;height:8px;border-radius:4px;background:var(--dueT);overflow:hidden;margin-top:5px}
+.track i{display:block;height:100%;background:var(--pay);border-radius:4px}
+.lnk{border:0;background:none;color:var(--due);cursor:pointer;font-size:14px;font-weight:600;padding:6px 0;min-height:32px;justify-self:end}
+.plan{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.plan button{all:unset;box-sizing:border-box;width:100%;cursor:pointer;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:7px 8px;border-radius:10px}
+.plan button:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.plan button:focus-visible{outline:3px solid #ff4f8b}
+.plan .pm{font-size:14px;color:var(--mut);white-space:nowrap}
+.plan .pb{height:14px;border-radius:4px;background:color-mix(in srgb,var(--ink) 7%,transparent);overflow:hidden}
+.plan .pb i{display:block;height:100%;background:color-mix(in srgb,var(--ink) 75%,var(--bg));border-radius:4px}
+.plan .cur .pb i{background:var(--due)}
+.plan .cur .pm{color:var(--ink);font-weight:600}
+.plan .pv{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}
+.plan .pe{grid-column:2/-1;font-size:13px;color:var(--pay);font-weight:600}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.foot{font-size:14px;color:var(--mut);margin-top:26px}
+dialog{border:0;border-radius:20px;padding:0;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px rgba(5,10,30,.45)}
+dialog::backdrop{background:rgba(5,10,30,.55)}
+dialog form{padding:22px;display:grid;gap:16px}
+.pbar{height:10px;border-radius:5px;background:var(--dueT);overflow:hidden}.pbar i{display:block;height:100%;background:var(--pay)}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+.acts div{display:flex;flex-wrap:wrap;gap:8px}
+.err{color:var(--due);font-size:14px;margin:0;font-weight:600}
+[hidden]{display:none!important}
+.toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);visibility:hidden;z-index:9;background:light-dark(#0b1f4b,#1a2d63);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(5,10,30,.35);transition:transform .25s}
+.toast.show{transform:translate(-50%,0);visibility:visible}
+.toast button{background:rgba(255,255,255,.15);border:0;border-radius:9px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.hero{grid-template-columns:136px minmax(0,1fr);gap:18px 24px}.hero>.res{grid-column:1/-1}}
+@media(max-width:600px){.strip{grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}.day{height:40px;font-size:13px;border-radius:7px;gap:3px}.day i{height:6px}.day i b{width:6px;height:6px}.day i b:nth-child(n+2){display:none}.wal{padding:12px;border-radius:14px}.wk{font-size:22px}.wh{font-size:14px;gap:8px}.wh svg{width:28px;height:28px;padding:5px}.it{gap:10px;padding-left:8px;grid-template-columns:44px minmax(0,1fr) auto 32px}.ic{width:44px;height:44px}.ed{width:32px}#mon{min-width:6.6em;font-size:16px}.nav button{min-width:36px;padding:0 9px}.stats dd{font-size:17px}.stats dt{font-size:14px}.rc b{font-size:25px}.plan button{grid-template-columns:64px minmax(0,1fr) auto;gap:2px 8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="mini" id="mini" aria-hidden="true"></div>
+<header class="top band">
+  <div class="in">
+    <div class="bar">
+      <h1>Ödeme takibi</h1>
+      <div class="nav">
+        <button id="prev" aria-label="Önceki ay">‹</button>
+        <span id="mon" aria-live="polite"></span>
+        <button id="next" aria-label="Sonraki ay">›</button>
+        <button id="today">Bu ay</button>
+      </div>
+    </div>
+    <div class="hero" id="hero">
+      <div class="res">
+        <span class="lbl" id="leftLbl">Tüm ödemelerden sonra kalan</span>
+        <strong id="left">₺0</strong>
+        <span class="sub" id="sub"></span>
+      </div>
+      <div class="ringw" role="img" aria-label="Bu ayın ödemelerinin ödenen ve kalan kısmı">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)"><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" id="rP" cx="60" cy="60" r="52" pathLength="100" style="stroke-dasharray:0 100"/><circle class="ru" id="rU" cx="60" cy="60" r="52" pathLength="100" style="stroke-dasharray:0 100"/></g></svg>
+        <div class="rc"><b id="rPct"></b><span id="rCnt"></span></div>
+      </div>
+      <dl class="stats" id="stats"></dl>
+    </div>
+    <div class="strip" id="strip"></div>
+    <div class="sleg"><span><i class="dot d1"></i>Ödendi</span><span><i class="dot d2"></i>Ödenecek</span><span><i class="tdk"></i>Bugün</span><span>Bir güne dokun, o günün ödemesine gidersin</span></div>
+    <div class="wals" id="wal"></div>
+  </div>
+</header>
+
+<div class="band">
+  <div class="in">
+    <div class="inst" id="inst" hidden><span id="instT"></span><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="instB" hidden>Uygulamayı yükle</button><button class="btn gh" id="instX">Kapat</button></span></div>
+    <div class="note" id="sampleNote" hidden>
+      <span>Bunlar <b>örnek kayıtlar</b>. Düzenleyebilir ya da hepsini silip kendi ödemelerinle başlayabilirsin.</span>
+      <button class="btn gh" id="clearSample">Örnekleri sil, sıfırdan başla</button>
+    </div>
+    <div class="main">
+      <div class="colL">
+        <section class="card week" aria-labelledby="wt">
+          <div class="wkh"><h2 id="wt">Önümüzdeki 7 gün</h2><b id="wTot"></b></div>
+          <div id="week"></div>
+        </section>
+
+        <section aria-labelledby="lt">
+          <div class="lh">
+            <h2 id="lt">Bu ayın ödemeleri</h2>
+            <button class="btn" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ödeme ekle</button>
+          </div>
+          <div id="list"></div>
+          <p class="hint" style="margin-top:14px">Simgeye dokununca tamamı ödendi olarak işaretlenir. Bir kısmını ödediysen ya da tarih yazmak istersen ödemenin adına dokun.</p>
+        </section>
+
+        <section class="card" aria-labelledby="pt">
+          <div class="ch" data-i="trend"><h2 id="pt">Önümüzdeki 12 ay</h2></div>
+          <p class="hint" id="pFind"></p>
+          <ul class="plan" id="plan"></ul>
+        </section>
+      </div>
+
+      <aside class="side">
+        <section class="card" aria-labelledby="it">
+          <div class="ch" data-i="wallet"><h2 id="it">Bu ayın geliri</h2></div>
+          <p class="hint" id="incHint"></p>
+          <div class="g2">
+            <label class="fl" for="iCash">Elden maaş<span class="mi"><span>₺</span><input id="iCash" inputmode="decimal" autocomplete="off" placeholder="0"></span></label>
+            <label class="fl" for="iBank">Karta yatan maaş<span class="mi"><span>₺</span><input id="iBank" inputmode="decimal" autocomplete="off" placeholder="0"></span></label>
+          </div>
+          <label class="fl" for="iExtra">Ek gelir, prim (karta)<span class="mi"><span>₺</span><input id="iExtra" inputmode="decimal" autocomplete="off" placeholder="0"></span></label>
+          <p class="hint" id="advIn"></p>
+          <div class="sep">
+            <div class="ct"><span>Geçen aydan devreden</span><button class="lnk" id="cAuto" hidden>Otomatik hesapla</button></div>
+            <div class="g2">
+              <label class="fl" for="cCash">Elde kalan<span class="mi"><span>₺</span><input id="cCash" inputmode="text" autocomplete="off" placeholder="0"></span></label>
+              <label class="fl" for="cBank">Kartta kalan<span class="mi"><span>₺</span><input id="cBank" inputmode="text" autocomplete="off" placeholder="0"></span></label>
+            </div>
+            <p class="hint" id="cHint"></p>
+          </div>
+          <div class="tot"><span>Gelir ve devreden</span><b id="incTot"></b></div>
+        </section>
+
+        <section class="card" aria-labelledby="et">
+          <div class="ch" data-i="cart"><h2 id="et">Günlük harcamalar</h2></div>
+          <div class="big"><b id="eSpent"></b><span class="hint" id="eInfo"></span></div>
+          <div class="btrack" id="eBar"><i></i></div>
+          <label class="fl" for="eBud">Aylık harcama bütçen (isteğe bağlı)<span class="mi"><span>₺</span><input id="eBud" inputmode="decimal" autocomplete="off" placeholder="Örn. 9.000"></span></label>
+          <div class="sep">
+            <div class="g2">
+              <label class="fl" for="eAmt">Harcama<span class="mi"><span>₺</span><input id="eAmt" inputmode="decimal" autocomplete="off" placeholder="250"></span></label>
+              <fieldset><legend>Nereden</legend><div class="seg"><label><input type="radio" name="eP" value="elden" checked><span>Elden</span></label><label><input type="radio" name="eP" value="banka"><span>Karttan</span></label></div></fieldset>
+            </div>
+            <fieldset><legend>Ne için</legend><div class="seg" id="eCats"></div></fieldset>
+            <button class="btn gh" id="eAdd">Harcamayı ekle</button>
+          </div>
+          <ul class="rows" id="eList"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="at">
+          <div class="ch" data-i="note"><h2 id="at">Avans</h2></div>
+          <p class="hint">Bu ay aldığın avansı ekle. Geri ödemesi sonraki aylarda listeye kendiliğinden düşer.</p>
+          <div class="g2">
+            <label class="fl" for="aAmt">Tutar<span class="mi"><span>₺</span><input id="aAmt" inputmode="decimal" autocomplete="off" placeholder="5.000"></span></label>
+            <label class="fl" for="aN">Geri ödeme<select id="aN"><option value="1">Ertesi ay toplu</option><option value="2">2 taksit</option><option value="3">3 taksit</option><option value="4">4 taksit</option><option value="5">5 taksit</option><option value="6">6 taksit</option><option value="10">10 taksit</option><option value="12">12 taksit</option></select></label>
+          </div>
+          <fieldset><legend>Nasıl alındı</legend><div class="seg"><label><input type="radio" name="aP" value="elden" checked><span>Elden</span></label><label><input type="radio" name="aP" value="banka"><span>Karta</span></label></div></fieldset>
+          <button class="btn gh" id="aAdd">Avansı ekle</button>
+          <ul class="rows" id="advList"></ul>
+        </section>
+
+        <section class="card" aria-labelledby="dt">
+          <div class="ch" data-i="chart"><h2 id="dt">Kalan borçlar</h2></div>
+          <div class="big"><b id="debtTot"></b><span class="hint" id="debtHint"></span></div>
+          <ul class="rows" id="debts"></ul>
+          <p class="hint" id="fixed"></p>
+        </section>
+
+        <details class="card">
+          <summary>Yedek al, yedekten yükle</summary>
+          <p class="hint">Yedeği kopyalayıp bir yere sakla. Telefon değiştirirken ya da Claude'daki sürümden telefona geçerken de bununla taşırsın.</p>
+          <textarea id="bTxt" aria-label="Yedek metni"></textarea>
+          <div class="acts"><div><button class="btn gh" id="bCopy">Yedeği kopyala</button><button class="btn gh" id="bLoad">Yedekten yükle</button></div></div>
+        </details>
+      </aside>
+    </div>
+    <p class="foot" id="stat">Yükleniyor…</p>
+  </div>
+</div>
+
+<dialog id="dlg" aria-labelledby="dTitle">
+  <form id="f" novalidate>
+    <h2 id="dTitle">Yeni ödeme</h2>
+    <label class="fl" for="fName">Ödemenin adı<input id="fName" autocomplete="off" placeholder="Örn. Kredi kartı 1"></label>
+    <fieldset><legend>Türü</legend><div class="seg" id="kinds"></div></fieldset>
+    <div class="g2">
+      <label class="fl" for="fAmt">Aylık tutar<span class="mi"><span>₺</span><input id="fAmt" inputmode="decimal" autocomplete="off" placeholder="1.500"></span></label>
+      <label class="fl" for="fDay">Son ödeme günü<input id="fDay" type="number" min="1" max="31" inputmode="numeric"></label>
+    </div>
+    <fieldset><legend>Ne kadar sürecek</legend><div class="seg" id="reps"><label><input type="radio" name="fRep" value="taksit"><span>Taksitli</span></label><label><input type="radio" name="fRep" value="her"><span>Her ay, bitişi yok</span></label><label><input type="radio" name="fRep" value="tek"><span>Tek sefer</span></label></div></fieldset>
+    <div class="g2" id="nRow">
+      <label class="fl" for="fN">Toplam taksit<input id="fN" type="number" min="2" max="120" inputmode="numeric"></label>
+      <label class="fl" for="fK">Bu ay kaçıncı taksit<input id="fK" type="number" min="1" max="120" inputmode="numeric"></label>
+    </div>
+    <fieldset><legend>Nereden ödenecek</legend><div class="seg"><label><input type="radio" name="fPock" value="banka"><span>Bankadan, karttan</span></label><label><input type="radio" name="fPock" value="elden"><span>Elden, nakit</span></label></div></fieldset>
+    <label class="fl" for="fOver" id="overRow">Sadece bu ay farklı tutar (boş bırakırsan normal tutar)<span class="mi"><span>₺</span><input id="fOver" inputmode="decimal" autocomplete="off"></span></label>
+    <label class="fl" for="fNote">Not<input id="fNote" autocomplete="off" placeholder="İsteğe bağlı"></label>
+    <p class="err" id="fErr" hidden></p>
+    <div class="acts">
+      <div><button type="button" class="btn dn" id="fDel">Sil</button><button type="button" class="btn gh" id="fEnd">Bu aydan sonra bitir</button></div>
+      <div><button type="button" class="btn gh" id="fCancel">Vazgeç</button><button type="submit" class="btn">Kaydet</button></div>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="pdlg" aria-labelledby="pTitle">
+  <form id="pf" novalidate>
+    <h2 id="pTitle"></h2>
+    <p class="hint" id="pInfo"></p>
+    <div class="pbar"><i id="pBar"></i></div>
+    <p id="pSt" style="margin:0;font-weight:600"></p>
+    <div id="pForm" style="display:grid;gap:14px">
+      <fieldset><legend>Ne kadar ödedin</legend><div class="seg" id="pModes"><label><input type="radio" name="pMode" value="full" checked><span id="pFullL">Kalanın tamamını</span></label><label><input type="radio" name="pMode" value="part"><span>Bir kısmını</span></label></div></fieldset>
+      <label class="fl" for="pAmt" id="pAmtRow">Ödediğin tutar<span class="mi"><span>₺</span><input id="pAmt" inputmode="decimal" autocomplete="off"></span></label>
+      <label class="fl" for="pDate">Ödeme tarihi<input id="pDate" type="date"></label>
+    </div>
+    <ul class="hist" id="pHist"></ul>
+    <p class="err" id="pErr" hidden></p>
+    <div class="acts">
+      <div><button type="button" class="btn dn" id="pUndo">Ödemeyi geri al</button><button type="button" class="btn gh" id="pEdit">Düzenle</button></div>
+      <div><button type="button" class="btn gh" id="pCancel">Kapat</button><button type="submit" class="btn" id="pSave">Kaydet</button></div>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Geri al</button></div>
+
+<script>
+{
+const MN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const KIND={yap:'Kart yapılandırma',kart:'Kredi kartı',fatura:'Fatura',taksit:'Taksit',abone:'Abonelik',aile:'Aile borcu',diger:'Diğer',avans:'Avans'};
+const KT=[['yap','Yapılandırma','card'],['kart','Kredi kartı','card'],['fatura','Fatura','receipt'],['taksit','Taksit','cal'],['abone','Abonelik','play'],['aile','Aile borcu','people'],['diger','Diğer','dots']];
+const ECATS=['Market','Yemek','Yol','Sigara','Ev','Diğer'];
+const ICO={
+  card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
+  phone:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  play:'<rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10.2 9.3v5.4l4.6-2.7z"/>',
+  receipt:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+  people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.6 14.6c2.4.2 4 1.7 4.4 4.4"/>',
+  cal:'<rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  note:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
+  bolt:'<path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/>',
+  wifi:'<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.6 15.8a5 5 0 0 1 6.8 0"/><path d="M12 19h.01"/>',
+  home:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/>',
+  drop:'<path d="M12 3s6 6.6 6 11a6 6 0 0 1-12 0c0-4.4 6-11 6-11z"/>',
+  flame:'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.3-3.8 2.5-5 .3 1.8 1.2 2.8 2.3 3.2C11.2 8.6 11.3 5.6 12 3z"/>',
+  dots:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  wallet:'<path d="M4 7.5h14.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 17.5v-11A2.5 2.5 0 0 1 5.5 4H17"/><path d="M16.5 14h.01" stroke-width="3"/>',
+  chart:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8"/>',
+  trend:'<path d="M3 7l6 6 4-4 8 8"/><path d="M21 12v5h-5"/>',
+  cart:'<path d="M3 4h2.5l2.2 10.5h10.6L21 7H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>'};
+const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+'</svg>';
+const K='odeme-takibi-v1';
+const GH=/github\.io$/.test(location.hostname);
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RE=/^\d{4}-\d{2}$/,RD=/^\d{4}-\d{2}-\d{2}$/;
+const toN=s=>{const[y,m]=s.split('-').map(Number);return y*12+m-1};
+const fromN=n=>Math.floor(n/12)+'-'+String(n%12+1).padStart(2,'0');
+const addM=(s,k)=>fromN(toN(s)+k);
+const diffM=(a,b)=>toN(b)-toN(a);
+const T=new Date();
+const CUR=fromN(T.getFullYear()*12+T.getMonth());
+const TD=CUR+'-'+String(T.getDate()).padStart(2,'0');
+const mName=s=>MN[toN(s)%12]+' '+Math.floor(toN(s)/12);
+const mShort=s=>MN[toN(s)%12].slice(0,3)+' '+Math.floor(toN(s)/12);
+const dim=s=>{const n=toN(s);return new Date(Math.floor(n/12),n%12+1,0).getDate()};
+const dStr=(m,day)=>m+'-'+String(Math.max(1,Math.min(day,dim(m)))).padStart(2,'0');
+const fmtD=s=>{if(typeof s!=='string'||!RD.test(s))return'';const p=s.split('-').map(Number);return p[2]+' '+MN[p[1]-1].slice(0,3)};
+const nf=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',minimumFractionDigits:0,maximumFractionDigits:2});
+const pf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
+const r2=x=>Math.round(x*100)/100;
+const money=n=>nf.format(r2(n));
+const plain=n=>n?pf.format(n):'';
+const num=v=>{let s=String(v??'').replace(/[₺\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const x=parseFloat(s);return isFinite(x)&&x>0?r2(x):0};
+const numS=v=>{const s=String(v??'').replace(/[₺\s]/g,'');return /^[-−]/.test(s)?-num(s.slice(1)):num(s)};
+const int=(v,lo,hi,d)=>{const x=parseInt(v,10);return isFinite(x)?Math.min(hi,Math.max(lo,x)):d};
+const uid=()=>Math.random().toString(36).slice(2,10);
+const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+const blank=()=>({sample:false,items:[],adv:[],inc:{},paid:{},over:{},exp:{},bud:{},carry:{},part:{}});
+const part=(a,k)=>{const per=r2(a.amt/a.n);return k===a.n-1?r2(a.amt-per*(a.n-1)):per};
+const rv=n=>(document.querySelector('input[name="'+n+'"]:checked')||{}).value;
+const sv=(n,v)=>{const el=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(el)el.checked=true};
+
+function pickIcon(d){
+  if(d.kind==='avans')return'note';
+  const nm=d.name.toLocaleLowerCase('tr');
+  if(/telefon|gsm|hat faturas|cep/.test(nm))return'phone';
+  if(/youtube|netflix|spotify|disney|amazon|prime|exxen|blutv|gain|apple|icloud|google one|oyun/.test(nm))return'play';
+  if(/elektrik/.test(nm))return'bolt';
+  if(/internet|wifi|fiber/.test(nm))return'wifi';
+  if(/kira|aidat/.test(nm))return'home';
+  if(/doğalgaz|dogalgaz|(^|\s)gaz/.test(nm))return'flame';
+  if(/(^|\s)su(\s|$)/.test(nm))return'drop';
+  return{yap:'card',kart:'card',fatura:'receipt',taksit:'cal',abone:'play',aile:'people'}[d.kind]||'dots';
+}
+
+function dueList(m,st){
+  const out=[];
+  for(const it of st.items){
+    const k=diffM(it.start,m);
+    if(k<0||(it.n>0&&k>=it.n)||(it.end&&m>it.end))continue;
+    const ov=st.over[m]?.[it.id];
+    out.push({id:it.id,it,name:it.name,kind:it.kind,day:it.day,amt:ov??it.amt,ov:ov!=null,pocket:it.pocket,idx:k+1,n:it.n,note:it.note});
+  }
+  for(const a of st.adv){
+    const k=diffM(a.month,m)-1;
+    if(k<0||k>=a.n)continue;
+    out.push({id:'a'+a.id,adv:a,name:'Avans geri ödemesi',kind:'avans',day:0,amt:part(a,k),pocket:a.pocket,idx:k+1,n:a.n,note:mShort(a.month)+' ayında alınan '+money(a.amt)});
+  }
+  return out.sort((x,y)=>x.day-y.day||x.name.localeCompare(y.name,'tr'));
+}
+
+function sample(){
+  const c=CUR,st=k=>addM(c,-(k-1)),td=T.getDate();
+  const s=blank();s.sample=true;
+  s.items=[
+    {id:'k1',name:'Kredi kartı 1',kind:'yap',amt:3420,day:5,start:st(9),n:24,pocket:'banka',note:''},
+    {id:'k2',name:'Kredi kartı 2',kind:'yap',amt:1875,day:12,start:st(4),n:12,pocket:'banka',note:''},
+    {id:'tf',name:'Telefon faturası',kind:'fatura',amt:690,day:18,start:addM(c,-11),n:0,pocket:'banka',note:''},
+    {id:'tt',name:'Telefon taksidi',kind:'taksit',amt:2250,day:10,start:st(7),n:12,pocket:'banka',note:''},
+    {id:'yt',name:'YouTube Premium',kind:'abone',amt:105,day:3,start:addM(c,-11),n:0,pocket:'banka',note:''},
+    {id:'ab',name:'Ablama kart borcu',kind:'aile',amt:1500,day:15,start:st(2),n:6,pocket:'elden',note:''},
+    {id:'an',name:'Anneme kart borcu',kind:'aile',amt:2000,day:25,start:st(3),n:5,pocket:'elden',note:''}];
+  s.adv=[{id:'v1',amt:6000,month:addM(c,-1),n:2,pocket:'elden'}];
+  s.inc[addM(c,-1)]={cash:10000,bank:28000,extra:0};
+  s.inc[c]={cash:10000,bank:28000,extra:0};
+  for(let k=1;k<=12;k++){const m=addM(c,-k);s.paid[m]={};for(const d of dueList(m,s))s.paid[m][d.id]=dStr(m,d.day||1)}
+  s.paid[c]={yt:dStr(c,Math.min(3,td)),k1:dStr(c,Math.min(5,td))};
+  s.part[c]={ab:[{a:500,d:dStr(c,Math.min(4,td))}]};
+  s.carry[c]={cash:600,bank:1450};
+  s.bud[addM(c,-1)]=9000;
+  s.exp[c]=[{id:'e1',a:850,c:'Market',p:'elden',d:dStr(c,Math.min(2,td))},{id:'e2',a:400,c:'Yol',p:'banka',d:dStr(c,Math.min(3,td))},{id:'e3',a:320,c:'Yemek',p:'elden',d:dStr(c,Math.min(5,td))},{id:'e4',a:250,c:'Sigara',p:'elden',d:dStr(c,Math.min(6,td))}];
+  return s;
+}
+
+function norm(v){
+  const b=blank();if(!v||typeof v!=='object')return b;
+  b.sample=!!v.sample;
+  b.items=(Array.isArray(v.items)?v.items:[]).filter(i=>i&&i.id&&RE.test(i.start)).map(i=>({id:String(i.id),name:String(i.name||'Ödeme'),kind:KIND[i.kind]?i.kind:'diger',amt:+i.amt||0,day:int(i.day,1,31,1),start:i.start,n:int(i.n,0,600,0),end:RE.test(i.end||'')?i.end:undefined,pocket:i.pocket==='elden'?'elden':'banka',note:String(i.note||'')}));
+  b.adv=(Array.isArray(v.adv)?v.adv:[]).filter(a=>a&&a.id&&RE.test(a.month)).map(a=>({id:String(a.id),amt:+a.amt||0,month:a.month,n:int(a.n,1,60,1),pocket:a.pocket==='banka'?'banka':'elden'}));
+  for(const[m,a]of Object.entries(obj(v.exp)))if(RE.test(m)&&Array.isArray(a))b.exp[m]=a.filter(e=>e&&e.id).map(e=>({id:String(e.id),a:+e.a||0,c:String(e.c||'Harcama'),p:e.p==='banka'?'banka':'elden',d:RD.test(e.d||'')?e.d:''}));
+  b.inc=obj(v.inc);b.paid=obj(v.paid);b.over=obj(v.over);b.bud=obj(v.bud);b.carry=obj(v.carry);b.part=obj(v.part);
+  return b;
+}
+
+let S=null;
+try{const raw=localStorage.getItem(K);if(raw)S=norm(JSON.parse(raw))}catch(e){S=null}
+if(!S)S=sample();
+let M=CUR,editId=null,undoSnap=null,tTimer=0,memo={},START=CUR,showAllEx=false,payCtx=null;
+
+function fallback(map,m){
+  if(map[m]!=null)return{v:map[m],own:true};
+  const last=Object.keys(map).filter(k=>RE.test(k)&&k<m).sort().pop();
+  return last?{v:map[last],own:false,from:last}:{v:null,own:false};
+}
+function incOf(m){const f=fallback(S.inc,m),o=obj(f.v);return{cash:+o.cash||0,bank:+o.bank||0,extra:f.own?+o.extra||0:0,own:f.own,from:f.from}}
+function budOf(m){const f=fallback(S.bud,m);return +f.v||0}
+function partSum(m,id){const a=S.part[m]?.[id];return Array.isArray(a)?a.reduce((s,x)=>s+(+x.a||0),0):0}
+function share(a,b,R){if(!R)return[0,0];const pa=Math.max(0,a),pb=Math.max(0,b);if(pa+pb<=0)return[R,0];const x=Math.round(R*pa/(pa+pb));return[x,r2(R-x)]}
+function startMonth(){return Object.keys(S.inc).concat(Object.keys(S.carry)).filter(k=>RE.test(k)).sort()[0]||CUR}
+
+function carryOf(m){
+  const ov=S.carry[m];
+  if(ov&&typeof ov==='object')return{elden:+ov.cash||0,banka:+ov.bank||0,manual:true};
+  if(m<=START)return{elden:0,banka:0,first:true};
+  const prev=addM(m,-1),P=calc(prev).P,proj=prev>=CUR;
+  return{elden:r2((proj?P.elden.left:P.elden.cash)-P.elden.res),banka:r2((proj?P.banka.left:P.banka.cash)-P.banka.res)};
+}
+
+function calc(m){
+  if(memo[m])return memo[m];
+  const list=dueList(m,S),inc=incOf(m),advIn=S.adv.filter(a=>a.month===m),car=carryOf(m),B=budOf(m);
+  const P={elden:{inc:inc.cash,car:car.elden,due:0,paid:0,sp:0},banka:{inc:inc.bank+inc.extra,car:car.banka,due:0,paid:0,sp:0}};
+  for(const a of advIn)P[a.pocket].inc+=a.amt;
+  for(const d of list){
+    const f=S.paid[m]?.[d.id];d.full=!!f;d.paid=d.full;d.when=typeof f==='string'&&RD.test(f)?f:'';
+    d.pa=d.full?d.amt:Math.min(d.amt,partSum(m,d.id));d.rest=r2(d.amt-d.pa);
+    P[d.pocket].due+=d.amt;P[d.pocket].paid+=d.pa;
+  }
+  for(const e of S.exp[m]||[])P[e.p==='banka'?'banka':'elden'].sp+=+e.a||0;
+  const spent=P.elden.sp+P.banka.sp,R=Math.max(0,B-spent);
+  for(const k of['elden','banka']){const q=P[k];q.cash=q.inc+q.car-q.paid-q.sp;q.left=q.inc+q.car-q.due-q.sp}
+  const sh=share(P.elden.left,P.banka.left,R);P.elden.res=sh[0];P.banka.res=sh[1];
+  const t={inc:P.elden.inc+P.banka.inc,car:P.elden.car+P.banka.car,due:P.elden.due+P.banka.due,paid:P.elden.paid+P.banka.paid,spent,B,R};
+  t.open=r2(t.due-t.paid);t.left=P.elden.left+P.banka.left-R;t.now=P.elden.cash+P.banka.cash;
+  return memo[m]={list,inc,advIn,P,t,car};
+}
+
+function stat(d,m){
+  m=m||M;
+  if(d.full)return'Ödendi';
+  if(m<CUR)return'Gecikti';
+  if(d.day===0)return'Maaştan kesilecek';
+  if(m>CUR)return'Bekliyor';
+  const dd=Math.min(d.day,dim(m))-T.getDate();
+  return dd<0?'Gecikti':dd===0?'Bugün son gün':dd+' gün kaldı';
+}
+
+function row(d){
+  const st=stat(d),late=st==='Gecikti',pill=d.full?'pp':(late||st==='Bugün son gün')?'pl':'';
+  const day=d.day?Math.min(d.day,dim(M)):0,partial=!d.full&&d.pa>0;
+  const meta=[KIND[d.kind]||'Diğer',day?day+' '+MN[toN(M)%12].slice(0,3):'maaştan',d.n===0?'her ay':d.n===1?'tek sefer':'taksit '+d.idx+'/'+d.n,d.pocket==='elden'?'elden':'bankadan'].concat(d.ov?['bu ay farklı tutar']:[]).join(' · ');
+  const extra=d.full&&d.when?'<span class="pd">Ödendi: '+fmtD(d.when)+'</span>':partial?'<span class="pd">'+money(d.pa)+' ödendi, '+money(d.rest)+' kaldı</span>':'';
+  return'<li class="it '+(d.full?'ok':late?'late':'wait')+(partial?' part':'')+'"'+(partial?' style="--pp:'+(d.pa/d.amt*100).toFixed(1)+'%"':'')+' data-day="'+day+'"><button class="ic" data-t="'+esc(d.id)+'" aria-pressed="'+d.full+'" aria-label="'+esc(d.name)+(d.full?', ödenmedi yap':', tamamı ödendi işaretle')+'"><span class="cat">'+ic(pickIcon(d))+'</span><span class="ck">'+ic('check')+'</span></button><button class="inf" data-p="'+esc(d.id)+'"><b>'+esc(d.name)+'</b><span>'+esc(meta)+'</span>'+extra+(d.note?'<span class="nt">'+esc(d.note)+'</span>':'')+'</button><div class="am"><b>'+money(partial?d.rest:d.amt)+'</b><span class="pill '+pill+'">'+st+'</span></div>'+(d.adv?'<span></span>':'<button class="ed" data-e="'+esc(d.id)+'" aria-label="'+esc(d.name)+' düzenle">'+ic('pen')+'</button>')+'</li>';
+}
+
+function render(){
+  memo={};START=startMonth();
+  const c=calc(M),t=c.t,dm=dim(M);
+  $('#mon').textContent=mName(M);
+  $('#today').hidden=M===CUR;
+  $('#lt').textContent=M===CUR?'Bu ayın ödemeleri':mName(M)+' ödemeleri';
+  const L=$('#left');L.textContent=money(t.left);L.classList.toggle('neg',t.left<0);
+  $('#leftLbl').textContent=t.left<0?'Bu ay gelir yetmiyor, açık':t.R>0?'Ödemeler ve harcama bütçesinden sonra kalan':'Tüm ödemelerden sonra kalan';
+  let per=null;if(M>=CUR){const days=M===CUR?dm-T.getDate()+1:dm;per=Math.floor((t.B?t.R:Math.max(0,t.left))/days)}
+  $('#sub').innerHTML='Şu an elinde olması gereken: <b>'+money(t.now)+'</b>'+(per!=null?'<br>'+(t.B?'Harcama bütçene göre günde ':'Ay sonuna kadar günde ')+'<b>'+money(per)+'</b> harcayabilirsin':'');
+  const sts=[['d0','Gelir',t.inc]];if(t.car)sts.push(['d0','Devreden',t.car]);sts.push(['d1','Ödenen',t.paid],['d2','Ödenecek',t.open]);if(t.spent||t.B)sts.push(['d3','Harcanan',t.spent]);
+  $('#stats').innerHTML=sts.map(([k,l,v])=>'<div><dt><i class="dot '+k+'"></i>'+l+'</dt><dd>'+money(v)+'</dd></div>').join('');
+  const n=c.list.length,np=c.list.filter(d=>d.full).length,p=t.due?t.paid/t.due*100:0;
+  $('#rP').style.strokeDasharray=p.toFixed(2)+' 100';
+  $('#rU').style.strokeDasharray=(t.due?100-p:0).toFixed(2)+' 100';
+  $('#rU').style.strokeDashoffset=(-p).toFixed(2);
+  $('#rPct').textContent=n?'%'+Math.round(p):'—';
+  $('#rCnt').textContent=n?'ödendi, '+np+'/'+n:'Ödeme yok';
+  const byDay={};for(const d of c.list)if(d.day){const k=Math.min(d.day,dm);(byDay[k]||(byDay[k]=[])).push(d)}
+  const td=M===CUR?T.getDate():0,ab=MN[toN(M)%12];
+  const sp=$('#strip');sp.style.setProperty('--n',dm);
+  sp.innerHTML=Array.from({length:dm},(_,i)=>{const k=i+1,ps=(byDay[k]||[]).slice().sort((a,b)=>a.full-b.full),past=M<CUR||(M===CUR&&k<td),cl='day'+(k===td?' td':'')+(past?' past':'')+(ps.length?' has':'');
+    const dots='<i>'+ps.slice(0,3).map(x=>'<b class="'+(x.full?'p':'u')+'"></b>').join('')+'</i>';
+    return ps.length?'<button class="'+cl+'" data-day="'+k+'" aria-label="'+esc(k+' '+ab+': '+ps.map(x=>x.name+(x.full?' ödendi':' ödenecek')).join(', '))+'"><span>'+k+'</span>'+dots+'</button>':'<span class="'+cl+'" aria-hidden="true"><span>'+k+'</span>'+dots+'</span>'}).join('');
+  $('#wal').innerHTML=['elden','banka'].map(k=>{const q=c.P[k],l=q.left-q.res,o=q.due-q.paid,base=Math.max(q.inc+Math.max(0,q.car),q.due+q.sp+q.res)||1,w=x=>(Math.max(0,x)/base*100).toFixed(1)+'%';
+    const eq=['<span>'+money(q.inc)+' gelir</span>'];if(q.car)eq.push('<span>'+(q.car>0?'+ ':'− ')+money(Math.abs(q.car))+' devreden</span>');eq.push('<span>− '+money(q.due)+' ödeme</span>');if(q.sp)eq.push('<span>− '+money(q.sp)+' harcama</span>');if(q.res)eq.push('<span>− '+money(q.res)+' bütçe payı</span>');
+    return'<div class="wal"><div class="wh">'+ic(k==='elden'?'note':'card')+'<span>'+(k==='elden'?'Elden, nakit':'Banka, kart')+'</span></div><b class="wk'+(l<0?' neg':'')+'">'+money(l)+'</b><span class="wl">'+(l<0?'eksik kalıyor':'hepsinden sonra kalır')+'</span><div class="wbar"><i class="mp" style="width:'+w(q.paid)+'"></i><i class="mu" style="width:'+w(o)+'"></i><i class="ms" style="width:'+w(q.sp+q.res)+'"></i></div><span class="weq">'+eq.join(' ')+'</span><span class="wu">'+(q.due===0?'Bu cepten ödeme yok':o>0?money(o)+' ödeme henüz yapılmadı':'Bu cepteki ödemeler yapıldı')+'</span></div>'}).join('');
+  $('#mini').innerHTML='<span>'+esc(mName(M))+'</span><span>Kalan <b>'+money(t.left)+'</b></span><span>Ödenecek <b>'+money(t.open)+'</b></span>';
+  $('#sampleNote').hidden=!S.sample;
+  const un=c.list.filter(d=>!d.full),pd=c.list.filter(d=>d.full);
+  const grp=(arr,cls,title,f)=>arr.length?'<div class="grp '+cls+'"><i class="dot"></i>'+title+' <span>'+arr.length+'</span><b>'+money(arr.reduce((s,d)=>s+f(d),0))+'</b></div><ul class="list">'+arr.map(row).join('')+'</ul>':'';
+  $('#list').innerHTML=n?grp(un,'gu','Ödenecekler',d=>d.rest)+(un.length?'':'<p class="done">'+ic('check')+'Bu ayın bütün ödemeleri yapıldı.</p>')+grp(pd,'gp','Ödenenler',d=>d.amt):'<div class="empty">'+ic('cal')+'<span>Bu ay için ödeme yok. “Ödeme ekle” ile başla: kart yapılandırması, fatura, taksit, abonelik, aile borcu…</span></div>';
+  const inc=c.inc,setv=(s,v)=>{const el=$(s);if(document.activeElement!==el)el.value=v};
+  setv('#iCash',plain(inc.cash));setv('#iBank',plain(inc.bank));setv('#iExtra',plain(inc.extra));
+  $('#incHint').textContent=inc.own?'Maaş elden ve karta ayrı girilir; kalanlar iki cep için ayrı hesaplanır.':inc.from?mShort(inc.from)+' tutarları gösteriliyor. Değiştirirsen bu aya kaydedilir.':'Bu ay aldığın maaşı gir.';
+  $('#advIn').textContent=c.advIn.length?'Bu ay alınan avans gelire eklendi: '+c.advIn.map(a=>money(a.amt)+(a.pocket==='elden'?' elden':' karta')).join(', '):'';
+  $('#advIn').hidden=!c.advIn.length;
+  setv('#cCash',plain(c.car.elden));setv('#cBank',plain(c.car.banka));
+  $('#cAuto').hidden=!c.car.manual;
+  $('#cHint').textContent=c.car.manual?'Bu ay için elle yazdın.':c.car.first?'İlk ay. Önceden elinde para kaldıysa buraya yaz.':'Geçen ayın sonunda kalan, kendiliğinden hesaplandı. Harcamalarını yazmadıysan fazla çıkabilir; gerçek tutarı yazabilirsin.';
+  $('#incTot').textContent=money(t.inc+t.car);
+  $('#eSpent').textContent=money(t.spent);
+  $('#eInfo').textContent=t.B?(t.spent>t.B?'harcandı, bütçeyi '+money(t.spent-t.B)+' aştın':'harcandı. '+money(t.B)+' bütçeden '+money(t.R)+' kaldı'+(per!=null?', günde '+money(per):'')):'bu ay harcandı. Bütçe yazarsan günlük sınırını hesaplarım.';
+  $('#eBar').hidden=!t.B;$('#eBar').classList.toggle('over',t.spent>t.B);$('#eBar').firstChild.style.width=(t.B?Math.min(100,t.spent/t.B*100):0).toFixed(1)+'%';
+  setv('#eBud',plain(budOf(M)));
+  const ex=(S.exp[M]||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)),shown=showAllEx?ex:ex.slice(0,5);
+  $('#eList').innerHTML=shown.map(e=>'<li><span class="nm">'+esc(e.c)+(e.d?' · '+esc(fmtD(e.d)):'')+'</span><span class="amt">'+money(e.a)+'</span><span class="mt">'+(e.p==='banka'?'karttan':'elden')+'</span><button class="lnk" data-ex="'+esc(e.id)+'">Sil</button></li>').join('')+(ex.length>5?'<li><button class="lnk" id="eMore" style="justify-self:start">'+(showAllEx?'Daha az göster':'Tümünü göster ('+ex.length+')')+'</button></li>':'');
+  renderWeek();renderPlan();renderAdv();renderDebts();
+}
+
+function renderWeek(){
+  const td=T.getDate(),dmc=dim(CUR),late=[],soon=[];
+  for(const k of[2,1]){const m=addM(CUR,-k);if(m<START)continue;for(const d of calc(m).list)if(!d.full)late.push({m,d,lab:mShort(m)+' ayından kaldı'})}
+  for(const d of calc(CUR).list){if(d.full||!d.day)continue;const x=Math.min(d.day,dmc)-td;if(x<0)late.push({m:CUR,d,lab:'Gecikti, '+(-x)+' gün'});else if(x<=6)soon.push({m:CUR,d,x})}
+  if(dmc-td<6){const nm=addM(CUR,1);for(const d of calc(nm).list){if(d.full||!d.day)continue;const x=dmc-td+Math.min(d.day,dim(nm));if(x<=6)soon.push({m:nm,d,x})}}
+  soon.sort((a,b)=>a.x-b.x);for(const s of soon)s.lab=s.x===0?'Bugün son gün':s.x===1?'Yarın':s.x+' gün sonra';
+  const all=late.concat(soon),sum=all.reduce((s,x)=>s+x.d.rest,0);
+  $('#wTot').textContent=all.length?money(sum):'';
+  $('#week').innerHTML=all.length?'<div class="wkl">'+all.map(x=>'<button class="wi'+(late.includes(x)?' wl':'')+'" data-pm="'+esc(x.m)+'" data-pid="'+esc(x.d.id)+'"><span class="wd">'+esc(x.lab)+'</span><b>'+esc(x.d.name)+'</b><span class="wa">'+money(x.d.rest)+'</span></button>').join('')+'</div>':'<p class="wok">'+ic('check')+'Önümüzdeki 7 günde ödenecek bir şey yok.</p>';
+}
+
+function renderPlan(){
+  const rows=[];for(let k=0;k<12;k++){const m=addM(CUR,k),l=dueList(m,S);rows.push({m,due:l.reduce((s,d)=>s+d.amt,0),ends:l.filter(d=>d.n>=1&&d.idx===d.n).map(d=>d.name)})}
+  const max=Math.max(1,...rows.map(r=>r.due)),low=rows.reduce((a,r)=>r.due<a.due?r:a,rows[0]);
+  $('#pFind').textContent=low.due<rows[0].due?'Borçlar bittikçe aylık ödemen düşüyor: şimdi '+money(rows[0].due)+', '+mName(low.m)+' ayında '+money(low.due)+'.':'Önümüzdeki 12 ayda aylık ödemen '+money(rows[0].due)+' civarında kalıyor.';
+  $('#plan').innerHTML=rows.map(r=>'<li><button class="'+(r.m===M?'cur':'')+'" data-m="'+r.m+'" aria-label="'+esc(mName(r.m)+': '+money(r.due))+'"><span class="pm">'+mShort(r.m)+'</span><span class="pb"><i style="width:'+(r.due/max*100).toFixed(1)+'%"></i></span><span class="pv">'+money(r.due)+'</span>'+(r.ends.length?'<span class="pe">Son taksit: '+esc(r.ends.join(', '))+'</span>':'')+'</button></li>').join('');
+}
+
+function progress(id,start,n,amtAt){let pn=0,rem=0;for(let k=0;k<n;k++){const m=addM(start,k);if(S.paid[m]?.[id])pn++;else{const a=amtAt(m,k);rem+=Math.max(0,a-partSum(m,id))}}return{pn,rem}}
+
+function renderAdv(){
+  const rows=S.adv.map(a=>({a,...progress('a'+a.id,addM(a.month,1),a.n,(m,k)=>part(a,k))})).filter(x=>x.rem>0||x.a.month===M).sort((x,y)=>y.a.month.localeCompare(x.a.month));
+  $('#advList').innerHTML=rows.map(({a,pn,rem})=>'<li><span class="nm">'+money(a.amt)+' · '+esc(mShort(a.month))+'</span><span class="amt">'+(rem>0?money(rem)+' kaldı':'Bitti')+'</span><span class="mt">'+(a.n===1?'Toplu geri ödeme':a.n+' taksitte geri, '+pn+'/'+a.n+' ödendi')+' · '+(a.pocket==='elden'?'elden':'karta')+' alındı</span><button class="lnk" data-ad="'+esc(a.id)+'">Sil</button><span class="track"><i style="width:'+(pn/a.n*100).toFixed(1)+'%"></i></span></li>').join('');
+}
+
+function renderDebts(){
+  const d=S.items.filter(i=>i.n>=1).map(i=>({name:i.name,n:i.n,end:addM(i.start,i.n-1),...progress(i.id,i.start,i.n,m=>S.over[m]?.[i.id]??i.amt)}))
+    .concat(S.adv.map(a=>({name:'Avans, '+mShort(a.month),n:a.n,end:addM(a.month,a.n),...progress('a'+a.id,addM(a.month,1),a.n,(m,k)=>part(a,k))})))
+    .filter(x=>x.rem>0).sort((x,y)=>y.rem-x.rem);
+  $('#debts').innerHTML=d.length?d.map(x=>'<li><span class="nm">'+esc(x.name)+'</span><span class="amt">'+money(x.rem)+'</span><span class="mt">'+x.pn+'/'+x.n+' ödendi · son taksit '+esc(mShort(x.end))+'</span><span class="track"><i style="width:'+(x.pn/x.n*100).toFixed(1)+'%"></i></span></li>').join(''):'<li class="hint">Taksitli borç yok.</li>';
+  $('#debtTot').textContent=money(d.reduce((s,x)=>s+x.rem,0));
+  const last=d.map(x=>x.end).sort().pop();
+  $('#debtHint').textContent=last?'toplam kalan borç. Hepsi ödenirse son taksit '+mName(last)+' ayında bitiyor.':'toplam kalan borç';
+  const fx=dueList(M,S).filter(x=>x.n===0);
+  $('#fixed').textContent=fx.length?'Her ay tekrarlayan giderler: '+money(fx.reduce((s,x)=>s+x.amt,0))+' ('+fx.map(x=>x.name).join(', ')+')':'';
+  $('#fixed').hidden=!fx.length;
+}
+
+/* saving */
+let ref=null,saving=false,again=false,dirty=false,sTimer=0;
+const LOCAL=GH?'Bu telefonda saklanıyor. Ara sıra yedek al.':'Bu tarayıcıda saklanıyor.';
+const setStat=s=>{$('#stat').textContent=s};
+function save(){dirty=true;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}clearTimeout(sTimer);sTimer=setTimeout(flush,700)}
+async function flush(){
+  if(!ref){setStat(LOCAL);return}
+  if(saving){again=true;return}
+  saving=true;setStat('Kaydediliyor…');
+  try{await ref.set({s:JSON.stringify(S),v:2});setStat('Kaydedildi. Verilerin hesabında, sadece sen görürsün.')}
+  catch(e){setStat(e&&e.code==='quota_exceeded'?'Kaydedilemedi: depolama alanı doldu. Yedeği kopyala.':'Kaydedilemedi, bir sonraki değişiklikte tekrar denenecek. Bu tarayıcıda saklı.')}
+  saving=false;if(again){again=false;flush()}
+}
+function mutate(fn,msg){const snap=JSON.stringify(S);fn();save();render();if(msg)toast(msg,snap)}
+function toast(msg,snap){
+  undoSnap=snap||null;$('#tMsg').textContent=msg;$('#tUndo').hidden=!snap;
+  $('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('show'),6000);
+}
+$('#tUndo').addEventListener('click',()=>{if(!undoSnap)return;S=norm(JSON.parse(undoSnap));undoSnap=null;save();render();toast('Geri alındı')});
+
+/* static parts */
+document.querySelectorAll('.ch[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',ic(el.dataset.i)));
+$('#kinds').innerHTML=KT.map(([v,l,i])=>'<label><input type="radio" name="fKind" value="'+v+'"><span>'+ic(i)+l+'</span></label>').join('');
+$('#eCats').innerHTML=ECATS.map(c=>'<label><input type="radio" name="eC" value="'+c+'"><span>'+c+'</span></label>').join('');
+
+/* events */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const goTop=()=>window.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'});
+$('#prev').addEventListener('click',()=>{M=addM(M,-1);render()});
+$('#next').addEventListener('click',()=>{M=addM(M,1);render()});
+$('#today').addEventListener('click',()=>{M=CUR;render()});
+$('#strip').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b)return;const r=document.querySelector('.it[data-day="'+b.dataset.day+'"]');if(!r)return;r.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')});
+$('#plan').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;M=b.dataset.m;render();goTop()});
+$('#week').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(b)openPay(b.dataset.pm,b.dataset.pid)});
+$('#list').addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]'),ed=e.target.closest('[data-e]'),pp=e.target.closest('[data-p]');
+  if(ed){openForm(ed.dataset.e);return}
+  if(pp){openPay(M,pp.dataset.p);return}
+  if(!t)return;
+  const id=t.dataset.t,d=dueList(M,S).find(x=>x.id===id);if(!d)return;
+  const was=!!S.paid[M]?.[id];
+  mutate(()=>{const p=S.paid[M]||(S.paid[M]={});if(was)delete p[id];else p[id]=M===CUR?TD:dStr(M,d.day||1)},d.name+(was?': ödenmedi olarak geri alındı':': ödendi'));
+});
+$('#clearSample').addEventListener('click',()=>mutate(()=>{S=blank()},'Örnekler silindi. Gelirini ve ödemelerini girerek başla.'));
+const onIn=(s,fn,f)=>{const el=$(s);el.addEventListener('input',()=>{fn();save();render()});el.addEventListener('blur',()=>{el.value=plain((f||num)(el.value))})};
+['#iCash','#iBank','#iExtra'].forEach(s=>onIn(s,()=>{S.inc[M]={cash:num($('#iCash').value),bank:num($('#iBank').value),extra:num($('#iExtra').value)}}));
+['#cCash','#cBank'].forEach(s=>onIn(s,()=>{S.carry[M]={cash:numS($('#cCash').value),bank:numS($('#cBank').value)}},numS));
+onIn('#eBud',()=>{S.bud[M]=num($('#eBud').value)});
+$('#cAuto').addEventListener('click',()=>mutate(()=>{delete S.carry[M]},'Devreden para yeniden hesaplandı'));
+$('#eAdd').addEventListener('click',()=>{
+  const a=num($('#eAmt').value);if(!a){$('#eAmt').focus();toast('Harcama tutarını yaz');return}
+  const cat=rv('eC')||'Harcama',p=rv('eP')||'elden',d=M===CUR?TD:dStr(M,1);
+  mutate(()=>{(S.exp[M]||(S.exp[M]=[])).push({id:uid(),a,c:cat,p,d})},money(a)+' harcama eklendi');
+  $('#eAmt').value='';const ch=document.querySelector('input[name="eC"]:checked');if(ch)ch.checked=false;
+});
+$('#eList').addEventListener('click',e=>{
+  if(e.target.closest('#eMore')){showAllEx=!showAllEx;render();return}
+  const b=e.target.closest('[data-ex]');if(!b)return;const id=b.dataset.ex;
+  mutate(()=>{S.exp[M]=(S.exp[M]||[]).filter(x=>x.id!==id)},'Harcama silindi');
+});
+$('#aAdd').addEventListener('click',()=>{
+  const amt=num($('#aAmt').value);if(!amt){$('#aAmt').focus();toast('Avans tutarını yaz');return}
+  const n=+$('#aN').value,p=rv('aP')||'elden';
+  mutate(()=>{S.adv.push({id:uid(),amt,month:M,n,pocket:p})},'Avans eklendi. Geri ödemesi '+mName(addM(M,1))+' ayında başlıyor.');
+  $('#aAmt').value='';
+});
+$('#advList').addEventListener('click',e=>{const b=e.target.closest('[data-ad]');if(!b)return;const id=b.dataset.ad;mutate(()=>{S.adv=S.adv.filter(a=>a.id!==id);for(const m in S.paid)delete S.paid[m]['a'+id];for(const m in S.part)delete S.part[m]['a'+id]},'Avans silindi')});
+
+/* pay dialog */
+const pdlg=$('#pdlg');
+function pModeVis(){$('#pAmtRow').hidden=rv('pMode')!=='part'}
+function openPay(m,id){
+  memo={};const d=calc(m).list.find(x=>x.id===id);if(!d)return;payCtx={m,id};
+  $('#pTitle').textContent=d.name;
+  $('#pInfo').textContent=mName(m)+' · '+money(d.amt)+(d.day?' · son gün '+Math.min(d.day,dim(m))+' '+MN[toN(m)%12].slice(0,3):' · maaştan kesilir');
+  $('#pBar').style.width=(d.amt?d.pa/d.amt*100:0).toFixed(1)+'%';
+  $('#pSt').textContent=d.full?'Tamamı ödendi'+(d.when?', '+fmtD(d.when):''):d.pa>0?money(d.pa)+' ödendi, '+money(d.rest)+' kaldı':'Henüz ödenmedi';
+  $('#pFullL').textContent=d.pa>0?'Kalanın tamamını ('+money(d.rest)+')':'Tamamını ('+money(d.amt)+')';
+  $('#pDate').value=m===CUR?TD:dStr(m,d.day||1);
+  sv('pMode','full');$('#pAmt').value='';pModeVis();
+  const h=(S.part[m]?.[id]||[]).map(x=>(fmtD(x.d)||'Tarihsiz')+': '+money(+x.a||0));if(d.full)h.push((d.when?fmtD(d.when):'Tarihsiz')+': tamamı ödendi');
+  $('#pHist').innerHTML=h.length?'<li><b>Ödeme geçmişi</b></li>'+h.map(x=>'<li>'+esc(x)+'</li>').join(''):'';
+  $('#pForm').hidden=d.full;$('#pSave').hidden=d.full;$('#pUndo').hidden=!(d.full||d.pa>0);$('#pEdit').hidden=!!d.adv;$('#pErr').hidden=true;
+  pdlg.showModal();
+}
+$('#pModes').addEventListener('change',()=>{pModeVis();if(rv('pMode')==='part')$('#pAmt').focus()});
+$('#pCancel').addEventListener('click',()=>pdlg.close());
+$('#pf').addEventListener('submit',e=>{
+  e.preventDefault();if(!payCtx)return;
+  const{m,id}=payCtx;memo={};const d=calc(m).list.find(x=>x.id===id);if(!d)return;
+  const date=RD.test($('#pDate').value)?$('#pDate').value:TD;
+  if(rv('pMode')==='part'){
+    const a=Math.min(num($('#pAmt').value),d.rest);if(!a){$('#pErr').textContent='Ödediğin tutarı yaz.';$('#pErr').hidden=false;return}
+    mutate(()=>{const pm=S.part[m]||(S.part[m]={});(pm[id]||(pm[id]=[])).push({a,d:date});if(partSum(m,id)>=d.amt-.005)(S.paid[m]||(S.paid[m]={}))[id]=date},d.name+': '+money(a)+' ödendi');
+  }else mutate(()=>{(S.paid[m]||(S.paid[m]={}))[id]=date},d.name+': ödendi');
+  pdlg.close();
+});
+$('#pUndo').addEventListener('click',()=>{if(!payCtx)return;const{m,id}=payCtx;mutate(()=>{if(S.paid[m])delete S.paid[m][id];if(S.part[m])delete S.part[m][id]},'Ödeme geri alındı');pdlg.close()});
+$('#pEdit').addEventListener('click',()=>{if(!payCtx)return;pdlg.close();if(M!==payCtx.m){M=payCtx.m;render()}openForm(payCtx.id)});
+
+/* form */
+const dlg=$('#dlg'),F=id=>$('#'+id);
+function repVis(){F('nRow').hidden=rv('fRep')!=='taksit'}
+function openForm(id){
+  const it=id?S.items.find(x=>x.id===id):null;editId=it?it.id:null;
+  F('dTitle').textContent=it?'Ödemeyi düzenle':'Yeni ödeme';
+  F('fName').value=it?it.name:'';sv('fKind',it?it.kind:'yap');F('fAmt').value=it?plain(it.amt):'';F('fDay').value=it?it.day:15;
+  sv('fRep',!it?'taksit':it.n===0?'her':it.n===1?'tek':'taksit');
+  F('fN').value=it&&it.n>1?it.n:12;F('fK').value=it&&it.n>1?Math.max(1,diffM(it.start,M)+1):1;
+  sv('fPock',it?it.pocket:'banka');F('fNote').value=it?it.note:'';
+  const ov=it?S.over[M]?.[it.id]:null;F('fOver').value=ov!=null?plain(ov):'';
+  F('overRow').hidden=!it;F('fDel').hidden=!it;F('fEnd').hidden=!(it&&it.n===0);F('fErr').hidden=true;
+  repVis();dlg.showModal();if(!it)F('fName').focus();
+}
+$('#add').addEventListener('click',()=>openForm(null));
+F('reps').addEventListener('change',repVis);
+F('kinds').addEventListener('change',()=>{if(editId)return;const k=rv('fKind');sv('fRep',['abone','fatura','kart'].includes(k)?'her':k==='diger'?'tek':'taksit');repVis()});
+F('fCancel').addEventListener('click',()=>dlg.close());
+F('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=F('fName').value.trim(),amt=num(F('fAmt').value);
+  if(!name||!amt){F('fErr').textContent=!name?'Ödemeye bir ad ver.':'Aylık tutarı yaz.';F('fErr').hidden=false;return}
+  const it=editId?S.items.find(x=>x.id===editId):null,rep=rv('fRep')||'taksit';
+  let n,start;
+  if(rep==='taksit'){n=int(F('fN').value,2,120,12);const k=int(F('fK').value,1,n,1);start=addM(M,-(k-1))}
+  else if(rep==='her'){n=0;start=it&&it.n===0?it.start:M}
+  else{n=1;start=it&&it.n===1?it.start:M}
+  const o={name,kind:rv('fKind')||'diger',amt,day:int(F('fDay').value,1,31,15),start,n,pocket:rv('fPock')||'banka',note:F('fNote').value.trim()};
+  mutate(()=>{
+    if(it){Object.assign(it,o);if(n!==0)delete it.end;const ov=num(F('fOver').value);if(ov)(S.over[M]||(S.over[M]={}))[it.id]=ov;else if(S.over[M])delete S.over[M][it.id]}
+    else S.items.push({id:uid(),...o});
+  },it?name+' güncellendi':name+' eklendi');
+  dlg.close();
+});
+F('fDel').addEventListener('click',()=>{const id=editId,it=S.items.find(x=>x.id===id);if(!it)return;mutate(()=>{S.items=S.items.filter(x=>x.id!==id);for(const k of['paid','over','part'])for(const m in S[k])delete S[k][m][id]},it.name+' silindi');dlg.close()});
+F('fEnd').addEventListener('click',()=>{const it=S.items.find(x=>x.id===editId);if(!it)return;mutate(()=>{it.end=M},it.name+' '+mName(M)+' ayından sonra listeden çıkacak');dlg.close()});
+
+/* backup */
+$('#bCopy').addEventListener('click',async()=>{const txt=JSON.stringify(S);try{await navigator.clipboard.writeText(txt);toast('Yedek kopyalandı')}catch(e){$('#bTxt').value=txt;$('#bTxt').select();toast('Yedek kutuya yazıldı, oradan kopyala')}});
+$('#bLoad').addEventListener('click',()=>{let v;try{v=norm(JSON.parse($('#bTxt').value))}catch(e){toast('Yedek okunamadı, metni tam yapıştırdığından emin ol');return}mutate(()=>{S=v},'Yedek yüklendi')});
+
+/* sticky summary */
+const io=new IntersectionObserver(es=>{for(const x of es)$('#mini').classList.toggle('show',!x.isIntersecting&&x.boundingClientRect.top<0)});
+io.observe($('#hero'));
+
+render();
+
+/* phone app: offline cache and install */
+if(GH){
+  try{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+  setStat(LOCAL);
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+  let off=false;try{off=localStorage.getItem(K+'-inst')==='x'}catch(e){}
+  if(!standalone&&!off){
+    const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+    $('#instT').textContent=ios?'Telefona kurmak için: Safari’de alttaki Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokun.':'Telefona kurmak için: Chrome menüsünden (sağ üstteki üç nokta) “Uygulamayı yükle” ya da “Ana ekrana ekle”yi seç.';
+    $('#inst').hidden=false;
+    let ev=null;
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;$('#instB').hidden=false;$('#instT').textContent='Bu uygulamayı telefonuna kurabilirsin.'});
+    $('#instB').addEventListener('click',async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch(e){}ev=null;$('#inst').hidden=true});
+    window.addEventListener('appinstalled',()=>{$('#inst').hidden=true});
+  }
+  $('#instX').addEventListener('click',()=>{$('#inst').hidden=true;try{localStorage.setItem(K+'-inst','x')}catch(e){}});
+}
+
+/* account storage (Claude) */
+if(!GH)(async()=>{
+  const timer=setTimeout(()=>setStat('Kayda henüz ulaşılamadı. Değişikliklerin bu tarayıcıda saklanıyor.'),10000);
+  try{
+    if(!(window.claude&&window.claude.use)){clearTimeout(timer);setStat(LOCAL);return}
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    const id=user?await user.id():null;
+    if(!db||!id){clearTimeout(timer);setStat('Bu tarayıcıda saklanıyor. Hesabına kaydetmek için giriş yapmış olman gerekir.');return}
+    ref=db.collection('data/users/'+id).doc('odemeler');
+    const snap=await ref.get();clearTimeout(timer);
+    if(dirty){flush();return}
+    if(snap.exists){const d=snap.data();S=norm(JSON.parse(d.s));try{localStorage.setItem(K,d.s)}catch(e){}render();setStat('Kaydedildi. Verilerin hesabında, sadece sen görürsün.')}
+    else setStat(S.sample?'Örnek veriler gösteriliyor. İlk değişiklikte hesabına kaydedilir.':'Hazır.');
+  }catch(e){clearTimeout(timer);setStat('Hesaba bağlanılamadı. Değişikliklerin bu tarayıcıda saklanıyor.')}
+})();
+}
+</script>
+</body>
+</html>
