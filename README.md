@@ -12,7 +12,7 @@ Aylık ödemeleri, maaşı (elden ve karta), avansları ve günlük harcamaları
 
 ## Telefona kurma
 
-Uygulamanın adresini telefonda aç (GitHub Pages adresi, örneğin `https://KULLANICI-ADI.github.io/odeme-takibi/`).
+Uygulamanın adresini telefonda aç : **https://gokhankayanpro-crypto.github.io/odeme-takibi/**.
 
 - **Android (Chrome):** sayfada çıkan "Uygulamayı yükle" düğmesine dokun, ya da sağ üstteki üç noktadan "Uygulamayı yükle / Ana ekrana ekle"yi seç.
 - **iPhone (Safari):** alttaki Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokun.
