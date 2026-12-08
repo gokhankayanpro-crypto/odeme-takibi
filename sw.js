@@ -1,5 +1,5 @@
 // Ödeme Takibi: works offline after the first visit.
-const CACHE = 'odeme-takibi-v3';
+const CACHE = 'odeme-takibi-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

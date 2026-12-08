@@ -153,7 +153,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 .ch{display:flex;align-items:center;gap:12px}
 .ch svg{width:38px;height:38px;padding:8px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .hint{font-size:14px;color:var(--mut);margin:0}
-.fl{display:grid;gap:5px;font-size:14px;font-weight:500;color:var(--mut)}
+.fl{display:grid;align-content:start;gap:5px;font-size:14px;font-weight:500;color:var(--mut)}
 input,select,textarea{font:16px "Red Hat Text",sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
 textarea{min-height:80px;resize:vertical}
 .mi{position:relative;display:block}
@@ -210,6 +210,41 @@ dialog form{padding:22px;display:grid;gap:16px}
 .toast{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translate(-50%,160%);visibility:hidden;z-index:9;background:light-dark(#0b1f4b,#1a2d63);color:#fff;border-radius:14px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100vw - 24px);box-shadow:0 10px 30px rgba(5,10,30,.35);transition:transform .25s}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast button{background:rgba(255,255,255,.15);border:0;border-radius:9px;min-height:40px;padding:0 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.q{position:relative;display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--edge);background:var(--field);color:var(--mut);font:700 13px/1 "Red Hat Text",sans-serif;cursor:pointer;padding:0;margin-left:7px;vertical-align:middle;flex:none;letter-spacing:0}
+.q::before{content:"";position:absolute;inset:-6px}
+.q:hover,.q[aria-expanded=true]{color:var(--ink);border-color:var(--ink)}
+.top .q{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.45);color:#fff}
+.top .q:hover,.top .q[aria-expanded=true]{background:#fff;color:#0b1f4b;border-color:#fff}
+.ch .q{margin-left:-4px}
+.lr{display:inline-flex;align-items:center;flex-wrap:nowrap}
+.tip{position:fixed;z-index:30;width:min(340px,calc(100vw - 24px));background:light-dark(#fff,#1c3068);color:var(--ink);border:1px solid light-dark(#bcc4d9,#4a5d99);border-radius:14px;padding:12px 15px 13px;font-size:14px;line-height:1.5;box-shadow:0 14px 40px rgba(5,10,30,.38);margin:0}
+.tip b{display:block;font:700 15px "Red Hat Display",sans-serif;margin-bottom:3px}
+.tip p{margin:0}
+.fh{font-size:13px;color:var(--mut);font-weight:400;line-height:1.4;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1px solid var(--edge);background:var(--field);border-radius:999px;min-height:34px;padding:0 12px;font-size:14px;font-weight:500;cursor:pointer}
+.chips button:hover{border-color:var(--ink)}
+.dchip{display:inline-flex;align-items:center;gap:8px;margin-top:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer;font-size:15px;text-align:left}
+.dchip b{font-weight:700;white-space:nowrap}
+.dchip:hover{background:rgba(255,255,255,.18)}
+.dchip svg{width:16px;height:16px;stroke-width:2.4}
+.bks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.bks summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 12px;align-items:baseline;padding:10px 12px 12px;border-radius:14px;background:var(--field);border:1px solid var(--line);font-weight:400}
+.bks summary::-webkit-details-marker{display:none}
+.bks summary:hover{border-color:var(--edge)}
+.bks .nm{font-weight:600;display:flex;align-items:center;gap:6px}
+.bks .nm svg{width:16px;height:16px;stroke-width:2.4;color:var(--mut);transition:transform .2s}
+.bks details[open] .nm svg{transform:rotate(90deg)}
+.bks .amt{font:700 19px "Red Hat Display",sans-serif;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.bks .mt{font-size:13px;color:var(--mut)}
+.bks .pc{font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+.bks .sh{grid-column:1/-1;height:8px;border-radius:4px;background:color-mix(in srgb,var(--ink) 8%,transparent);overflow:hidden;margin-top:7px}
+.bks .sh i{display:block;height:100%;background:var(--ink);border-radius:4px}
+.bks .none .nm{color:var(--mut)}
+.bks .rows{padding:14px 6px 6px 12px}
+.gl{margin:0;display:grid;gap:12px}
+.gl dt{font-weight:600}
+.gl dd{margin:2px 0 0;font-size:14px;color:var(--mut)}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.hero{grid-template-columns:136px minmax(0,1fr);gap:18px 24px}.hero>.res{grid-column:1/-1}}
 @media(max-width:600px){.strip{grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}.day{height:40px;font-size:13px;border-radius:7px;gap:3px}.day i{height:6px}.day i b{width:6px;height:6px}.day i b:nth-child(n+2){display:none}.wal{padding:12px;border-radius:14px}.wk{font-size:22px}.wh{font-size:14px;gap:8px}.wh svg{width:28px;height:28px;padding:5px}.it{gap:10px;padding-left:8px;grid-template-columns:44px minmax(0,1fr) auto 32px}.ic{width:44px;height:44px}.ed{width:32px}#mon{min-width:6.6em;font-size:16px}.nav button{min-width:36px;padding:0 9px}.stats dd{font-size:17px}.stats dt{font-size:14px}.rc b{font-size:25px}.plan button{grid-template-columns:64px minmax(0,1fr) auto;gap:2px 8px}}
@@ -231,9 +266,10 @@ dialog form{padding:22px;display:grid;gap:16px}
     </div>
     <div class="hero" id="hero">
       <div class="res">
-        <span class="lbl" id="leftLbl">Tüm ödemelerden sonra kalan</span>
+        <span class="lbl"><span id="leftLbl">Tüm ödemelerden sonra kalan</span><button class="q" data-q="kalan"></button></span>
         <strong id="left">₺0</strong>
         <span class="sub" id="sub"></span>
+        <button class="dchip" id="dChip" hidden></button>
       </div>
       <div class="ringw" role="img" aria-label="Bu ayın ödemelerinin ödenen ve kalan kısmı">
         <svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(-90 60 60)"><circle class="rt" cx="60" cy="60" r="52"/><circle class="rp" id="rP" cx="60" cy="60" r="52" pathLength="100" style="stroke-dasharray:0 100"/><circle class="ru" id="rU" cx="60" cy="60" r="52" pathLength="100" style="stroke-dasharray:0 100"/></g></svg>
@@ -257,13 +293,13 @@ dialog form{padding:22px;display:grid;gap:16px}
     <div class="main">
       <div class="colL">
         <section class="card week" aria-labelledby="wt">
-          <div class="wkh"><h2 id="wt">Önümüzdeki 7 gün</h2><b id="wTot"></b></div>
+          <div class="wkh"><span class="lr"><h2 id="wt">Önümüzdeki 7 gün</h2><button class="q" data-q="hafta"></button></span><b id="wTot"></b></div>
           <div id="week"></div>
         </section>
 
         <section aria-labelledby="lt">
           <div class="lh">
-            <h2 id="lt">Bu ayın ödemeleri</h2>
+            <span class="lr"><h2 id="lt">Bu ayın ödemeleri</h2><button class="q" data-q="liste"></button></span>
             <button class="btn" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ödeme ekle</button>
           </div>
           <div id="list"></div>
@@ -271,7 +307,7 @@ dialog form{padding:22px;display:grid;gap:16px}
         </section>
 
         <section class="card" aria-labelledby="pt">
-          <div class="ch" data-i="trend"><h2 id="pt">Önümüzdeki 12 ay</h2></div>
+          <div class="ch" data-i="trend"><h2 id="pt">Önümüzdeki 12 ay</h2><button class="q" data-q="plan"></button></div>
           <p class="hint" id="pFind"></p>
           <ul class="plan" id="plan"></ul>
         </section>
@@ -279,7 +315,7 @@ dialog form{padding:22px;display:grid;gap:16px}
 
       <aside class="side">
         <section class="card" aria-labelledby="it">
-          <div class="ch" data-i="wallet"><h2 id="it">Bu ayın geliri</h2></div>
+          <div class="ch" data-i="wallet"><h2 id="it">Bu ayın geliri</h2><button class="q" data-q="gelir"></button></div>
           <p class="hint" id="incHint"></p>
           <div class="g2">
             <label class="fl" for="iCash">Elden maaş<span class="mi"><span>₺</span><input id="iCash" inputmode="decimal" autocomplete="off" placeholder="0"></span></label>
@@ -288,7 +324,7 @@ dialog form{padding:22px;display:grid;gap:16px}
           <label class="fl" for="iExtra">Ek gelir, prim (karta)<span class="mi"><span>₺</span><input id="iExtra" inputmode="decimal" autocomplete="off" placeholder="0"></span></label>
           <p class="hint" id="advIn"></p>
           <div class="sep">
-            <div class="ct"><span>Geçen aydan devreden</span><button class="lnk" id="cAuto" hidden>Otomatik hesapla</button></div>
+            <div class="ct"><span class="lr">Geçen aydan devreden<button class="q" data-q="devreden"></button></span><button class="lnk" id="cAuto" hidden>Otomatik hesapla</button></div>
             <div class="g2">
               <label class="fl" for="cCash">Elde kalan<span class="mi"><span>₺</span><input id="cCash" inputmode="text" autocomplete="off" placeholder="0"></span></label>
               <label class="fl" for="cBank">Kartta kalan<span class="mi"><span>₺</span><input id="cBank" inputmode="text" autocomplete="off" placeholder="0"></span></label>
@@ -299,7 +335,7 @@ dialog form{padding:22px;display:grid;gap:16px}
         </section>
 
         <section class="card" aria-labelledby="et">
-          <div class="ch" data-i="cart"><h2 id="et">Günlük harcamalar</h2></div>
+          <div class="ch" data-i="cart"><h2 id="et">Günlük harcamalar</h2><button class="q" data-q="butce"></button></div>
           <div class="big"><b id="eSpent"></b><span class="hint" id="eInfo"></span></div>
           <div class="btrack" id="eBar"><i></i></div>
           <label class="fl" for="eBud">Aylık harcama bütçen (isteğe bağlı)<span class="mi"><span>₺</span><input id="eBud" inputmode="decimal" autocomplete="off" placeholder="Örn. 9.000"></span></label>
@@ -315,7 +351,7 @@ dialog form{padding:22px;display:grid;gap:16px}
         </section>
 
         <section class="card" aria-labelledby="at">
-          <div class="ch" data-i="note"><h2 id="at">Avans</h2></div>
+          <div class="ch" data-i="note"><h2 id="at">Avans</h2><button class="q" data-q="avans"></button></div>
           <p class="hint">Bu ay aldığın avansı ekle. Geri ödemesi sonraki aylarda listeye kendiliğinden düşer.</p>
           <div class="g2">
             <label class="fl" for="aAmt">Tutar<span class="mi"><span>₺</span><input id="aAmt" inputmode="decimal" autocomplete="off" placeholder="5.000"></span></label>
@@ -326,12 +362,19 @@ dialog form{padding:22px;display:grid;gap:16px}
           <ul class="rows" id="advList"></ul>
         </section>
 
-        <section class="card" aria-labelledby="dt">
-          <div class="ch" data-i="chart"><h2 id="dt">Kalan borçlar</h2></div>
+        <section class="card" id="debtCard" aria-labelledby="dt">
+          <div class="ch" data-i="chart"><h2 id="dt">Toplam borcum</h2><button class="q" data-q="toplamborc"></button></div>
           <div class="big"><b id="debtTot"></b><span class="hint" id="debtHint"></span></div>
-          <ul class="rows" id="debts"></ul>
+          <div class="ct"><span class="lr">Bankalara göre<button class="q" data-q="bankagore"></button></span></div>
+          <ul class="bks" id="banks"></ul>
           <p class="hint" id="fixed"></p>
         </section>
+
+        <details class="card" id="gloss">
+          <summary>Bu kelimeler ne demek?</summary>
+          <p class="hint">Uygulamadaki <b>?</b> işaretlerine dokununca da aynı açıklamayı görürsün.</p>
+          <dl class="gl" id="glList"></dl>
+        </details>
 
         <details class="card">
           <summary>Yedek al, yedekten yükle</summary>
@@ -349,18 +392,21 @@ dialog form{padding:22px;display:grid;gap:16px}
   <form id="f" novalidate>
     <h2 id="dTitle">Yeni ödeme</h2>
     <label class="fl" for="fName">Ödemenin adı<input id="fName" autocomplete="off" placeholder="Örn. Kredi kartı 1"></label>
-    <fieldset><legend>Türü</legend><div class="seg" id="kinds"></div></fieldset>
+    <fieldset><legend>Türü<button class="q" data-q="tur"></button></legend><div class="seg" id="kinds"></div><p class="fh" id="kHint"></p></fieldset>
+    <div class="fl"><span class="lr"><label for="fBank">Hangi banka ya da kime</label><button class="q" data-q="bankagore"></button></span><input id="fBank" list="bankList" autocomplete="off" placeholder="Örn. Akbank, Yapı Kredi, Ablam"><div class="chips" id="bChips"></div><span class="fh">Toplam borcun bankalara göre ayrılması için.</span></div>
+    <datalist id="bankList"></datalist>
     <div class="g2">
-      <label class="fl" for="fAmt">Aylık tutar<span class="mi"><span>₺</span><input id="fAmt" inputmode="decimal" autocomplete="off" placeholder="1.500"></span></label>
-      <label class="fl" for="fDay">Son ödeme günü<input id="fDay" type="number" min="1" max="31" inputmode="numeric"></label>
+      <div class="fl"><span class="lr"><label for="fAmt">Aylık tutar</label><button class="q" data-q="aylik"></button></span><span class="mi"><span>₺</span><input id="fAmt" inputmode="decimal" autocomplete="off" placeholder="1.500"></span></div>
+      <div class="fl"><span class="lr"><label for="fDay">Son ödeme günü</label><button class="q" data-q="sog"></button></span><input id="fDay" type="number" min="1" max="31" inputmode="numeric"><span class="fh">Ayın kaçına kadar ödemen gerekiyor. Ekstrede “son ödeme tarihi” yazar.</span></div>
     </div>
-    <fieldset><legend>Ne kadar sürecek</legend><div class="seg" id="reps"><label><input type="radio" name="fRep" value="taksit"><span>Taksitli</span></label><label><input type="radio" name="fRep" value="her"><span>Her ay, bitişi yok</span></label><label><input type="radio" name="fRep" value="tek"><span>Tek sefer</span></label></div></fieldset>
+    <fieldset><legend>Ne kadar sürecek<button class="q" data-q="sure"></button></legend><div class="seg" id="reps"><label><input type="radio" name="fRep" value="taksit"><span>Taksitli</span></label><label><input type="radio" name="fRep" value="her"><span>Her ay, bitişi yok</span></label><label><input type="radio" name="fRep" value="tek"><span>Tek sefer</span></label></div></fieldset>
     <div class="g2" id="nRow">
-      <label class="fl" for="fN">Toplam taksit<input id="fN" type="number" min="2" max="120" inputmode="numeric"></label>
+      <div class="fl"><span class="lr"><label for="fN">Toplam taksit</label><button class="q" data-q="taksitno"></button></span><input id="fN" type="number" min="2" max="120" inputmode="numeric"></div>
       <label class="fl" for="fK">Bu ay kaçıncı taksit<input id="fK" type="number" min="1" max="120" inputmode="numeric"></label>
+      <p class="fh" id="nHint" style="grid-column:1/-1"></p>
     </div>
-    <fieldset><legend>Nereden ödenecek</legend><div class="seg"><label><input type="radio" name="fPock" value="banka"><span>Bankadan, karttan</span></label><label><input type="radio" name="fPock" value="elden"><span>Elden, nakit</span></label></div></fieldset>
-    <label class="fl" for="fOver" id="overRow">Sadece bu ay farklı tutar (boş bırakırsan normal tutar)<span class="mi"><span>₺</span><input id="fOver" inputmode="decimal" autocomplete="off"></span></label>
+    <fieldset><legend>Nereden ödenecek<button class="q" data-q="cep"></button></legend><div class="seg"><label><input type="radio" name="fPock" value="banka"><span>Bankadan, karttan</span></label><label><input type="radio" name="fPock" value="elden"><span>Elden, nakit</span></label></div></fieldset>
+    <div class="fl" id="overRow"><span class="lr"><label for="fOver">Sadece bu ay farklı tutar</label><button class="q" data-q="farkli"></button></span><span class="mi"><span>₺</span><input id="fOver" inputmode="decimal" autocomplete="off"></span><span class="fh">Boş bırakırsan normal tutar geçerli.</span></div>
     <label class="fl" for="fNote">Not<input id="fNote" autocomplete="off" placeholder="İsteğe bağlı"></label>
     <p class="err" id="fErr" hidden></p>
     <div class="acts">
@@ -377,7 +423,7 @@ dialog form{padding:22px;display:grid;gap:16px}
     <div class="pbar"><i id="pBar"></i></div>
     <p id="pSt" style="margin:0;font-weight:600"></p>
     <div id="pForm" style="display:grid;gap:14px">
-      <fieldset><legend>Ne kadar ödedin</legend><div class="seg" id="pModes"><label><input type="radio" name="pMode" value="full" checked><span id="pFullL">Kalanın tamamını</span></label><label><input type="radio" name="pMode" value="part"><span>Bir kısmını</span></label></div></fieldset>
+      <fieldset><legend>Ne kadar ödedin<button class="q" data-q="kismi"></button></legend><div class="seg" id="pModes"><label><input type="radio" name="pMode" value="full" checked><span id="pFullL">Kalanın tamamını</span></label><label><input type="radio" name="pMode" value="part"><span>Bir kısmını</span></label></div></fieldset>
       <label class="fl" for="pAmt" id="pAmtRow">Ödediğin tutar<span class="mi"><span>₺</span><input id="pAmt" inputmode="decimal" autocomplete="off"></span></label>
       <label class="fl" for="pDate">Ödeme tarihi<input id="pDate" type="date"></label>
     </div>
@@ -395,8 +441,42 @@ dialog form{padding:22px;display:grid;gap:16px}
 <script>
 {
 const MN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
-const KIND={yap:'Kart yapılandırma',kart:'Kredi kartı',fatura:'Fatura',taksit:'Taksit',abone:'Abonelik',aile:'Aile borcu',diger:'Diğer',avans:'Avans'};
-const KT=[['yap','Yapılandırma','card'],['kart','Kredi kartı','card'],['fatura','Fatura','receipt'],['taksit','Taksit','cal'],['abone','Abonelik','play'],['aile','Aile borcu','people'],['diger','Diğer','dots']];
+const KIND={yap:'Kart yapılandırma',kart:'Kredi kartı',kredi:'Kredi',kmh:'Ek hesap',fatura:'Fatura',taksit:'Taksit',abone:'Abonelik',aile:'Aile borcu',diger:'Diğer',avans:'Avans'};
+const KT=[['yap','Yapılandırma','card'],['kart','Kredi kartı','card'],['kredi','Kredi','bank'],['kmh','Ek hesap (KMH)','wallet'],['fatura','Fatura','receipt'],['taksit','Taksit','cal'],['abone','Abonelik','play'],['aile','Aile borcu','people'],['diger','Diğer','dots']];
+const KH={yap:'Kart borcunu bankayla taksitlere böldüysen. Taksitli seç, toplam taksiti ve bu ay kaçıncı taksit olduğunu yaz.',kart:'Her ay gelen ekstre. Ödeyeceğin tutarı yaz; ekstre değişince “Sadece bu ay farklı tutar”a gerçek tutarı gir.',kredi:'Bankadan çektiğin ihtiyaç kredisi. Her ay aynı tutar, taksitli.',kmh:'Artı Para, Avans Hesap, Esnek Hesap gibi hesaba bağlı ek limit. Her ay en az ödemen gereken tutarı yaz.',fatura:'Telefon, elektrik, su, doğalgaz, internet faturası.',taksit:'Telefon taksidi gibi taksitle alınan bir şey.',abone:'YouTube, Netflix gibi her ay çekilen ücret.',aile:'Ailene ya da bir tanıdığa olan borç. “Kime” kısmına adını yazabilirsin (Ablam, Annem).',diger:'Başka bir ödeme.'};
+const GL={
+  sog:['Son ödeme günü','Bankanın (ya da kime borçluysan onun) o ayki ödemeyi en geç beklediği gün. 15 yazdıysan her ayın 15’ine kadar ödemen gerekir. Bu güne kadar ödersen gecikme faizi işlemez. Geçerse gecikme faizi eklenir ve kredi notun (Findeks) düşer; iki dönem üst üste ödenmezse kart ve ek hesap kullanıma kapanabilir. Uygulama bu güne göre “3 gün kaldı” der, gün geçince “Gecikti” yazar. Ay o kadar çekmiyorsa (31 Şubat gibi) ayın son günü sayılır. Hafta sonuna denk gelirse banka genelde ilk iş gününe kaydırır, yine de son güne bırakmamak en iyisi.'],
+  kesim:['Hesap kesim tarihi','Kredi kartında o ayın harcamalarının toplanıp ekstrenin çıktığı gün. Son ödeme günü bundan yaklaşık 10 gün sonradır. Uygulamaya kesim tarihini değil, son ödeme gününü yaz.'],
+  donem:['Dönem borcu','Kartın o ay kesilen ekstresindeki toplam borç. Tamamını son ödeme gününe kadar ödersen faiz işlemez.'],
+  asgari:['Asgari ödeme','Dönem borcunun en az ödenmesi gereken kısmı; kart limitine göre genelde %20 ya da %40. Sadece asgariyi ödersen kalan kısma faiz işler, borç büyür. Asgariyi de ödemezsen gecikmeye düşersin.'],
+  gecfaiz:['Gecikme faizi','Son ödeme günü geçince ödenmeyen kısma işleyen, normal faizden daha yüksek faiz. Her gün işler; geciken ödemeyi ilk fırsatta kapatmak bu yüzden önemli.'],
+  yap:['Yapılandırma','Ödeyemediğin kart ya da kredi borcunu bankayla anlaşıp sabit taksitlere bölmek. Kart genelde kapanır ya da limiti düşer; her ay aynı gün aynı tutar ödenir. Burada “Taksitli” seç, toplam taksiti ve bu ay kaçıncı taksitte olduğunu yaz.'],
+  kredi:['Kredi','Bankadan çekilen ihtiyaç kredisi. Her ay aynı gün sabit taksit ödenir. “Taksitli” seç.'],
+  kmh:['Ek hesap (KMH)','Vadesiz hesaba bağlı ek limit: hesaptaki para bitince bankanın parası kullanılır. Adı bankaya göre değişir: Akbank’ta Artı Para, Garanti BBVA’da Avans Hesap, Yapı Kredi’de Esnek Hesap. Kullandığın tutara her gün faiz işler; her ay en az faiz, vergi ve ana paranın bir kısmı istenir. Uygulamadaki “Avans” (işyerinden alınan) ile karıştırma.'],
+  taksit:['Taksit','Bir borcun aylara bölünmüş her bir parçası. “Taksit 3/12” demek: 12 taksitin 3’üncüsü, sonra 9 taksit daha var.'],
+  takip:['Yasal takip','Borç uzun süre (genelde 90 günden fazla) ödenmezse banka borcu takibe alır; bu kredi kaydına işler ve masraf çıkar. Bankadan “yasal süre dolmak üzere” mesajı geliyorsa yapılandırma için bankayı aramak gerekir.'],
+  tur:['Ödeme türleri','Kart yapılandırma: taksitlere bölünmüş kart borcu. Kredi kartı: her ay gelen ekstre. Kredi: bankadan çekilen kredi. Ek hesap: Artı Para, Avans Hesap gibi hesaba bağlı limit. Fatura, taksit, abonelik, aile borcu adı üstünde. Tür simgeyi ve önerilen süreyi belirler.'],
+  aylik:['Aylık tutar','Her ay ödediğin tutar. Yapılandırma ve kredide taksit tutarı. Kredi kartında her ay değişiyorsa ödemeyi düşündüğün tutarı yaz; ekstre gelince “Sadece bu ay farklı tutar”a gerçek tutarı gir.'],
+  sure:['Ne kadar sürecek','Taksitli: belli sayıda ay sonra biter (yapılandırma, kredi, telefon taksidi). Her ay: bitişi yok (fatura, abonelik). Tek sefer: sadece bu ay ödenecek (bir ekstre, tek seferlik borç).'],
+  taksitno:['Toplam taksit, kaçıncı taksit','Toplam taksit: borcun kaç aya bölündüğü. Bu ay kaçıncı: bu ay ödeyeceğin taksitin sırası. 24 taksitli yapılandırmanın 9’uncusundaysan 24 ve 9 yaz; önceki 8 taksit ödenmiş sayılır, kalan 16 taksit borca yazılır.'],
+  cep:['Elden ya da bankadan','Maaşın elden aldığın kısmı ile karta yatan kısmı iki ayrı cep gibi hesaplanır. Bir ödemeyi “elden” seçersen nakitten, “bankadan” seçersen karttaki paradan düşülür. Böylece nakitte ve kartta ayrı ayrı ne kaldığını görürsün.'],
+  farkli:['Sadece bu ay farklı tutar','Ödeme yalnız bu ay farklıysa (fatura yüksek geldi, ekstre değişti) normal tutarı bozmadan bu aya özel tutarı yaz. Sonraki aylar normal tutarla devam eder.'],
+  kismi:['Kısmi ödeme','Bir ödemenin sadece bir kısmını ödediysen kullan. Ödemenin adına dokun, “Bir kısmını” seç, tutarı ve tarihi yaz. Kalanı listede ödenecek olarak durur; tamamı ödenince kendiliğinden “Ödendi” olur.'],
+  kalan:['Tüm ödemelerden sonra kalan','Bu ayın geliri + geçen aydan devreden − bu ayın bütün ödemeleri (ödediklerin ve ödeyeceklerin) − harcamaların. Yani her şeyi ödediğinde ay sonunda elinde kalacak para. Harcama bütçesi yazdıysan bütçenin harcanmamış kısmı da ayrılır. Eksi çıkarsa bu ayın geliri ödemelere yetmiyor demektir.'],
+  elinde:['Şu an elinde olması gereken','Gelir + devreden − şimdiye kadar ödediklerin − harcamaların. Henüz ödemediklerin düşülmez. Cüzdanındaki nakit ile hesabındaki parayı topla ve bununla karşılaştır; tutmuyorsa yazmadığın bir harcama ya da işaretlemediğin bir ödeme vardır.'],
+  devreden:['Devreden','Geçen ayın sonunda elinde ve kartta kalan para; bu ayın gelirine eklenir. Uygulama kendisi hesaplar; gerçek tutar farklıysa elle yazabilirsin. Hesabın ekside ise başına eksi koy (−500 gibi).'],
+  odenecek:['Ödenen, ödenecek','Ödenen: bu ay ödendi diye işaretlediklerin, kısmi ödemeler dahil. Ödenecek: bu ayın ödemelerinden henüz ödenmemiş kısım.'],
+  gelir:['Gelir','Bu ay aldığın maaş: elden aldığın ve karta yatan kısım ayrı yazılır. Bir ay yazdığın tutar sonraki aylarda da geçerli sayılır; değişirse o ayda değiştir.'],
+  butce:['Harcama bütçesi','Market, yol, yemek gibi günlük harcamalara bu ay ayırdığın tutar. Yazarsan kalan bütçeyi kalan günlere bölüp “günde şu kadar harcayabilirsin” der. Yazmazsan ödemelerden sonra kalan parayı kalan günlere böler.'],
+  butcepayi:['Bütçe payı','Harcama bütçenden henüz harcanmamış kısım. Kalan paradan ayrılır; nakit ile kart arasında, ikisinde kalan paraya göre bölünür.'],
+  avans:['Avans','İşyerinden maaştan önce aldığın para. Aldığın ay gelire eklenir, sonraki ay ya da aylarda maaştan kesilir; uygulama geri ödemesini listeye kendisi ekler. Bankanın “Avans Hesap”ı başka bir şeydir, onu “Ek hesap” türüyle ekle.'],
+  toplamborc:['Toplam borç','Taksitli ve tek seferlik ödemelerin henüz ödenmemiş bütün taksitlerinin toplamı, avans geri ödemeleri dahil. Fatura, abonelik gibi her ay tekrar edenler borç sayılmaz. Faiz eklenmez; bankanın söylediği kapama tutarı biraz farklı olabilir. Uygulamayı kullanmaya başlamadan önceki taksitler ödenmiş sayılır.'],
+  bankagore:['Bankalara göre','Her ödemeye hangi bankaya ya da kime ait olduğunu yazarsan borçlar bankalara göre toplanır. Bir bankaya dokununca o bankadaki borçlar açılır. Banka yazmadıkların “Banka yazılmamış” altında durur; ödemeyi düzenleyip ekleyebilirsin.'],
+  hafta:['Önümüzdeki 7 gün','Son ödeme günü bugünden itibaren 7 gün içinde olan ödemeler, ayrıca bu ayın ve son iki ayın geciken ödemeleri. Kırmızı çerçeveliler gecikmiş.'],
+  liste:['Renkler ve yazılar','Pembe: ödenmedi. Yeşil: ödendi. Yarısı yeşil: bir kısmı ödendi. “5 gün kaldı”: son ödeme gününe kalan gün. “Gecikti”: son ödeme günü geçti, ödenmedi. Satırdaki “son gün 15 Ara” o ödemenin son ödeme günüdür.'],
+  plan:['Önümüzdeki 12 ay','Her ay ödemen gereken toplam. Taksitler bittikçe çubuk kısalır; “Son taksit” o ay biten borçları gösterir. Bir aya dokununca o aya gidersin.']};
+const GO=['sog','kesim','donem','asgari','gecfaiz','yap','kredi','kmh','taksit','takip','toplamborc','bankagore','kalan','elinde','devreden','odenecek','cep','butce','butcepayi','kismi','farkli','avans','hafta','plan','liste'];
+const BANKS=['Akbank','Garanti BBVA','Yapı Kredi','QNB','İş Bankası','Ziraat Bankası','Halkbank','VakıfBank','DenizBank','Enpara','TEB','ING','Kuveyt Türk','Fibabanka','Şekerbank'];
 const ECATS=['Market','Yemek','Yol','Sigara','Ev','Diğer'];
 const ICO={
   card:'<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 15h3"/>',
@@ -417,8 +497,12 @@ const ICO={
   wallet:'<path d="M4 7.5h14.5a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H5.5A2.5 2.5 0 0 1 3 17.5v-11A2.5 2.5 0 0 1 5.5 4H17"/><path d="M16.5 14h.01" stroke-width="3"/>',
   chart:'<path d="M3 20h18M6 16v-5M11 16V6M16 16v-8"/>',
   trend:'<path d="M3 7l6 6 4-4 8 8"/><path d="M21 12v5h-5"/>',
-  cart:'<path d="M3 4h2.5l2.2 10.5h10.6L21 7H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>'};
+  cart:'<path d="M3 4h2.5l2.2 10.5h10.6L21 7H7"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+  bank:'<path d="M3 9.5 12 4l9 5.5"/><path d="M5.5 10v7.5M10 10v7.5M14 10v7.5M18.5 10v7.5M3 20h18"/>',
+  chev:'<path d="M9 5.5l6.5 6.5L9 18.5"/>',
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
 const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+'</svg>';
+const Q=k=>'<button type="button" class="q" data-q="'+k+'" aria-expanded="false" aria-label="'+GL[k][0]+' ne demek?">?</button>';
 const K='odeme-takibi-v1';
 const GH=/github\.io$/.test(location.hostname);
 const $=s=>document.querySelector(s);
@@ -461,7 +545,7 @@ function pickIcon(d){
   if(/kira|aidat/.test(nm))return'home';
   if(/doğalgaz|dogalgaz|(^|\s)gaz/.test(nm))return'flame';
   if(/(^|\s)su(\s|$)/.test(nm))return'drop';
-  return{yap:'card',kart:'card',fatura:'receipt',taksit:'cal',abone:'play',aile:'people'}[d.kind]||'dots';
+  return{yap:'card',kart:'card',kredi:'bank',kmh:'wallet',fatura:'receipt',taksit:'cal',abone:'play',aile:'people'}[d.kind]||'dots';
 }
 
 function dueList(m,st){
@@ -484,13 +568,13 @@ function sample(){
   const c=CUR,st=k=>addM(c,-(k-1)),td=T.getDate();
   const s=blank();s.sample=true;
   s.items=[
-    {id:'k1',name:'Kredi kartı 1',kind:'yap',amt:3420,day:5,start:st(9),n:24,pocket:'banka',note:''},
-    {id:'k2',name:'Kredi kartı 2',kind:'yap',amt:1875,day:12,start:st(4),n:12,pocket:'banka',note:''},
+    {id:'k1',name:'Kredi kartı 1',kind:'yap',bank:'A Bankası',amt:3420,day:5,start:st(9),n:24,pocket:'banka',note:''},
+    {id:'k2',name:'Kredi kartı 2',kind:'yap',bank:'B Bankası',amt:1875,day:12,start:st(4),n:12,pocket:'banka',note:''},
     {id:'tf',name:'Telefon faturası',kind:'fatura',amt:690,day:18,start:addM(c,-11),n:0,pocket:'banka',note:''},
-    {id:'tt',name:'Telefon taksidi',kind:'taksit',amt:2250,day:10,start:st(7),n:12,pocket:'banka',note:''},
+    {id:'tt',name:'Telefon taksidi',kind:'taksit',bank:'Operatör',amt:2250,day:10,start:st(7),n:12,pocket:'banka',note:''},
     {id:'yt',name:'YouTube Premium',kind:'abone',amt:105,day:3,start:addM(c,-11),n:0,pocket:'banka',note:''},
-    {id:'ab',name:'Ablama kart borcu',kind:'aile',amt:1500,day:15,start:st(2),n:6,pocket:'elden',note:''},
-    {id:'an',name:'Anneme kart borcu',kind:'aile',amt:2000,day:25,start:st(3),n:5,pocket:'elden',note:''}];
+    {id:'ab',name:'Ablama kart borcu',kind:'aile',bank:'Ablam',amt:1500,day:15,start:st(2),n:6,pocket:'elden',note:''},
+    {id:'an',name:'Anneme kart borcu',kind:'aile',bank:'Annem',amt:2000,day:25,start:st(3),n:5,pocket:'elden',note:''}];
   s.adv=[{id:'v1',amt:6000,month:addM(c,-1),n:2,pocket:'elden'}];
   s.inc[addM(c,-1)]={cash:10000,bank:28000,extra:0};
   s.inc[c]={cash:10000,bank:28000,extra:0};
@@ -506,7 +590,7 @@ function sample(){
 function norm(v){
   const b=blank();if(!v||typeof v!=='object')return b;
   b.sample=!!v.sample;
-  b.items=(Array.isArray(v.items)?v.items:[]).filter(i=>i&&i.id&&RE.test(i.start)).map(i=>({id:String(i.id),name:String(i.name||'Ödeme'),kind:KIND[i.kind]?i.kind:'diger',amt:+i.amt||0,day:int(i.day,1,31,1),start:i.start,n:int(i.n,0,600,0),end:RE.test(i.end||'')?i.end:undefined,pocket:i.pocket==='elden'?'elden':'banka',note:String(i.note||'')}));
+  b.items=(Array.isArray(v.items)?v.items:[]).filter(i=>i&&i.id&&RE.test(i.start)).map(i=>({id:String(i.id),name:String(i.name||'Ödeme'),kind:KIND[i.kind]&&i.kind!=='avans'?i.kind:'diger',bank:String(i.bank||'').trim().slice(0,40),amt:+i.amt||0,day:int(i.day,1,31,1),start:i.start,n:int(i.n,0,600,0),end:RE.test(i.end||'')?i.end:undefined,pocket:i.pocket==='elden'?'elden':'banka',note:String(i.note||'')}));
   b.adv=(Array.isArray(v.adv)?v.adv:[]).filter(a=>a&&a.id&&RE.test(a.month)).map(a=>({id:String(a.id),amt:+a.amt||0,month:a.month,n:int(a.n,1,60,1),pocket:a.pocket==='banka'?'banka':'elden'}));
   for(const[m,a]of Object.entries(obj(v.exp)))if(RE.test(m)&&Array.isArray(a))b.exp[m]=a.filter(e=>e&&e.id).map(e=>({id:String(e.id),a:+e.a||0,c:String(e.c||'Harcama'),p:e.p==='banka'?'banka':'elden',d:RD.test(e.d||'')?e.d:''}));
   b.inc=obj(v.inc);b.paid=obj(v.paid);b.over=obj(v.over);b.bud=obj(v.bud);b.carry=obj(v.carry);b.part=obj(v.part);
@@ -569,7 +653,7 @@ function stat(d,m){
 function row(d){
   const st=stat(d),late=st==='Gecikti',pill=d.full?'pp':(late||st==='Bugün son gün')?'pl':'';
   const day=d.day?Math.min(d.day,dim(M)):0,partial=!d.full&&d.pa>0;
-  const meta=[KIND[d.kind]||'Diğer',day?day+' '+MN[toN(M)%12].slice(0,3):'maaştan',d.n===0?'her ay':d.n===1?'tek sefer':'taksit '+d.idx+'/'+d.n,d.pocket==='elden'?'elden':'bankadan'].concat(d.ov?['bu ay farklı tutar']:[]).join(' · ');
+  const meta=(d.it&&d.it.bank?[d.it.bank]:[]).concat([KIND[d.kind]||'Diğer',day?'son gün '+day+' '+MN[toN(M)%12].slice(0,3):'maaştan kesilir',d.n===0?'her ay':d.n===1?'tek sefer':'taksit '+d.idx+'/'+d.n,d.pocket==='elden'?'elden':'bankadan']).concat(d.ov?['bu ay farklı tutar']:[]).join(' · ');
   const extra=d.full&&d.when?'<span class="pd">Ödendi: '+fmtD(d.when)+'</span>':partial?'<span class="pd">'+money(d.pa)+' ödendi, '+money(d.rest)+' kaldı</span>':'';
   return'<li class="it '+(d.full?'ok':late?'late':'wait')+(partial?' part':'')+'"'+(partial?' style="--pp:'+(d.pa/d.amt*100).toFixed(1)+'%"':'')+' data-day="'+day+'"><button class="ic" data-t="'+esc(d.id)+'" aria-pressed="'+d.full+'" aria-label="'+esc(d.name)+(d.full?', ödenmedi yap':', tamamı ödendi işaretle')+'"><span class="cat">'+ic(pickIcon(d))+'</span><span class="ck">'+ic('check')+'</span></button><button class="inf" data-p="'+esc(d.id)+'"><b>'+esc(d.name)+'</b><span>'+esc(meta)+'</span>'+extra+(d.note?'<span class="nt">'+esc(d.note)+'</span>':'')+'</button><div class="am"><b>'+money(partial?d.rest:d.amt)+'</b><span class="pill '+pill+'">'+st+'</span></div>'+(d.adv?'<span></span>':'<button class="ed" data-e="'+esc(d.id)+'" aria-label="'+esc(d.name)+' düzenle">'+ic('pen')+'</button>')+'</li>';
 }
@@ -583,9 +667,9 @@ function render(){
   const L=$('#left');L.textContent=money(t.left);L.classList.toggle('neg',t.left<0);
   $('#leftLbl').textContent=t.left<0?'Bu ay gelir yetmiyor, açık':t.R>0?'Ödemeler ve harcama bütçesinden sonra kalan':'Tüm ödemelerden sonra kalan';
   let per=null;if(M>=CUR){const days=M===CUR?dm-T.getDate()+1:dm;per=Math.floor((t.B?t.R:Math.max(0,t.left))/days)}
-  $('#sub').innerHTML='Şu an elinde olması gereken: <b>'+money(t.now)+'</b>'+(per!=null?'<br>'+(t.B?'Harcama bütçene göre günde ':'Ay sonuna kadar günde ')+'<b>'+money(per)+'</b> harcayabilirsin':'');
-  const sts=[['d0','Gelir',t.inc]];if(t.car)sts.push(['d0','Devreden',t.car]);sts.push(['d1','Ödenen',t.paid],['d2','Ödenecek',t.open]);if(t.spent||t.B)sts.push(['d3','Harcanan',t.spent]);
-  $('#stats').innerHTML=sts.map(([k,l,v])=>'<div><dt><i class="dot '+k+'"></i>'+l+'</dt><dd>'+money(v)+'</dd></div>').join('');
+  $('#sub').innerHTML='Şu an elinde olması gereken: <b>'+money(t.now)+'</b>'+Q('elinde')+(per!=null?'<br>'+(t.B?'Harcama bütçene göre günde ':'Ay sonuna kadar günde ')+'<b>'+money(per)+'</b> harcayabilirsin':'');
+  const sts=[['d0','Gelir',t.inc]];if(t.car)sts.push(['d0','Devreden',t.car,'devreden']);sts.push(['d1','Ödenen',t.paid],['d2','Ödenecek',t.open,'odenecek']);if(t.spent||t.B)sts.push(['d3','Harcanan',t.spent]);
+  $('#stats').innerHTML=sts.map(([k,l,v,q])=>'<div><dt><i class="dot '+k+'"></i>'+l+(q?Q(q):'')+'</dt><dd>'+money(v)+'</dd></div>').join('');
   const n=c.list.length,np=c.list.filter(d=>d.full).length,p=t.due?t.paid/t.due*100:0;
   $('#rP').style.strokeDasharray=p.toFixed(2)+' 100';
   $('#rU').style.strokeDasharray=(t.due?100-p:0).toFixed(2)+' 100';
@@ -599,8 +683,8 @@ function render(){
     const dots='<i>'+ps.slice(0,3).map(x=>'<b class="'+(x.full?'p':'u')+'"></b>').join('')+'</i>';
     return ps.length?'<button class="'+cl+'" data-day="'+k+'" aria-label="'+esc(k+' '+ab+': '+ps.map(x=>x.name+(x.full?' ödendi':' ödenecek')).join(', '))+'"><span>'+k+'</span>'+dots+'</button>':'<span class="'+cl+'" aria-hidden="true"><span>'+k+'</span>'+dots+'</span>'}).join('');
   $('#wal').innerHTML=['elden','banka'].map(k=>{const q=c.P[k],l=q.left-q.res,o=q.due-q.paid,base=Math.max(q.inc+Math.max(0,q.car),q.due+q.sp+q.res)||1,w=x=>(Math.max(0,x)/base*100).toFixed(1)+'%';
-    const eq=['<span>'+money(q.inc)+' gelir</span>'];if(q.car)eq.push('<span>'+(q.car>0?'+ ':'− ')+money(Math.abs(q.car))+' devreden</span>');eq.push('<span>− '+money(q.due)+' ödeme</span>');if(q.sp)eq.push('<span>− '+money(q.sp)+' harcama</span>');if(q.res)eq.push('<span>− '+money(q.res)+' bütçe payı</span>');
-    return'<div class="wal"><div class="wh">'+ic(k==='elden'?'note':'card')+'<span>'+(k==='elden'?'Elden, nakit':'Banka, kart')+'</span></div><b class="wk'+(l<0?' neg':'')+'">'+money(l)+'</b><span class="wl">'+(l<0?'eksik kalıyor':'hepsinden sonra kalır')+'</span><div class="wbar"><i class="mp" style="width:'+w(q.paid)+'"></i><i class="mu" style="width:'+w(o)+'"></i><i class="ms" style="width:'+w(q.sp+q.res)+'"></i></div><span class="weq">'+eq.join(' ')+'</span><span class="wu">'+(q.due===0?'Bu cepten ödeme yok':o>0?money(o)+' ödeme henüz yapılmadı':'Bu cepteki ödemeler yapıldı')+'</span></div>'}).join('');
+    const eq=['<span>'+money(q.inc)+' gelir</span>'];if(q.car)eq.push('<span>'+(q.car>0?'+ ':'− ')+money(Math.abs(q.car))+' devreden</span>');eq.push('<span>− '+money(q.due)+' ödeme</span>');if(q.sp)eq.push('<span>− '+money(q.sp)+' harcama</span>');if(q.res)eq.push('<span>− '+money(q.res)+' bütçe payı'+Q('butcepayi')+'</span>');
+    return'<div class="wal"><div class="wh">'+ic(k==='elden'?'note':'card')+'<span class="lr">'+(k==='elden'?'Elden, nakit':'Banka, kart')+Q('cep')+'</span></div><b class="wk'+(l<0?' neg':'')+'">'+money(l)+'</b><span class="wl">'+(l<0?'eksik kalıyor':'hepsinden sonra kalır')+'</span><div class="wbar"><i class="mp" style="width:'+w(q.paid)+'"></i><i class="mu" style="width:'+w(o)+'"></i><i class="ms" style="width:'+w(q.sp+q.res)+'"></i></div><span class="weq">'+eq.join(' ')+'</span><span class="wu">'+(q.due===0?'Bu cepten ödeme yok':o>0?money(o)+' ödeme henüz yapılmadı':'Bu cepteki ödemeler yapıldı')+'</span></div>'}).join('');
   $('#mini').innerHTML='<span>'+esc(mName(M))+'</span><span>Kalan <b>'+money(t.left)+'</b></span><span>Ödenecek <b>'+money(t.open)+'</b></span>';
   $('#sampleNote').hidden=!S.sample;
   const un=c.list.filter(d=>!d.full),pd=c.list.filter(d=>d.full);
@@ -642,23 +726,38 @@ function renderPlan(){
   $('#plan').innerHTML=rows.map(r=>'<li><button class="'+(r.m===M?'cur':'')+'" data-m="'+r.m+'" aria-label="'+esc(mName(r.m)+': '+money(r.due))+'"><span class="pm">'+mShort(r.m)+'</span><span class="pb"><i style="width:'+(r.due/max*100).toFixed(1)+'%"></i></span><span class="pv">'+money(r.due)+'</span>'+(r.ends.length?'<span class="pe">Son taksit: '+esc(r.ends.join(', '))+'</span>':'')+'</button></li>').join('');
 }
 
-function progress(id,start,n,amtAt){let pn=0,rem=0;for(let k=0;k<n;k++){const m=addM(start,k);if(S.paid[m]?.[id])pn++;else{const a=amtAt(m,k);rem+=Math.max(0,a-partSum(m,id))}}return{pn,rem}}
+function progress(id,start,n,amtAt){let pn=0,rem=0;for(let k=0;k<n;k++){const m=addM(start,k);if(S.paid[m]?.[id]||m<START)pn++;else{const a=amtAt(m,k);rem+=Math.max(0,a-partSum(m,id))}}return{pn,rem}}
 
 function renderAdv(){
   const rows=S.adv.map(a=>({a,...progress('a'+a.id,addM(a.month,1),a.n,(m,k)=>part(a,k))})).filter(x=>x.rem>0||x.a.month===M).sort((x,y)=>y.a.month.localeCompare(x.a.month));
   $('#advList').innerHTML=rows.map(({a,pn,rem})=>'<li><span class="nm">'+money(a.amt)+' · '+esc(mShort(a.month))+'</span><span class="amt">'+(rem>0?money(rem)+' kaldı':'Bitti')+'</span><span class="mt">'+(a.n===1?'Toplu geri ödeme':a.n+' taksitte geri, '+pn+'/'+a.n+' ödendi')+' · '+(a.pocket==='elden'?'elden':'karta')+' alındı</span><button class="lnk" data-ad="'+esc(a.id)+'">Sil</button><span class="track"><i style="width:'+(pn/a.n*100).toFixed(1)+'%"></i></span></li>').join('');
 }
 
+const bankOf=i=>(i.bank||'').trim()||(i.kind==='aile'?'Aile':'');
+function debtRows(){
+  return S.items.filter(i=>i.n>=1).map(i=>({id:i.id,name:i.name,bank:bankOf(i),n:i.n,end:addM(i.start,i.n-1),...progress(i.id,i.start,i.n,m=>S.over[m]?.[i.id]??i.amt)}))
+    .concat(S.adv.map(a=>({id:'a'+a.id,name:'Avans, '+mShort(a.month),bank:'İşyeri avansı',n:a.n,end:addM(a.month,a.n),...progress('a'+a.id,addM(a.month,1),a.n,(m,k)=>part(a,k))})))
+    .filter(x=>x.rem>.004).sort((x,y)=>y.rem-x.rem);
+}
+function bankGroups(rows){
+  const g=new Map();
+  for(const x of rows){const k=x.bank?x.bank.toLocaleLowerCase('tr'):'';let e=g.get(k);if(!e)g.set(k,e={name:x.bank||'Banka yazılmamış',none:!x.bank,rows:[],rem:0,end:''});e.rows.push(x);e.rem+=x.rem;if(x.end>e.end)e.end=x.end}
+  return[...g.values()].sort((a,b)=>a.none-b.none||b.rem-a.rem);
+}
 function renderDebts(){
-  const d=S.items.filter(i=>i.n>=1).map(i=>({name:i.name,n:i.n,end:addM(i.start,i.n-1),...progress(i.id,i.start,i.n,m=>S.over[m]?.[i.id]??i.amt)}))
-    .concat(S.adv.map(a=>({name:'Avans, '+mShort(a.month),n:a.n,end:addM(a.month,a.n),...progress('a'+a.id,addM(a.month,1),a.n,(m,k)=>part(a,k))})))
-    .filter(x=>x.rem>0).sort((x,y)=>y.rem-x.rem);
-  $('#debts').innerHTML=d.length?d.map(x=>'<li><span class="nm">'+esc(x.name)+'</span><span class="amt">'+money(x.rem)+'</span><span class="mt">'+x.pn+'/'+x.n+' ödendi · son taksit '+esc(mShort(x.end))+'</span><span class="track"><i style="width:'+(x.pn/x.n*100).toFixed(1)+'%"></i></span></li>').join(''):'<li class="hint">Taksitli borç yok.</li>';
-  $('#debtTot').textContent=money(d.reduce((s,x)=>s+x.rem,0));
-  const last=d.map(x=>x.end).sort().pop();
-  $('#debtHint').textContent=last?'toplam kalan borç. Hepsi ödenirse son taksit '+mName(last)+' ayında bitiyor.':'toplam kalan borç';
+  const d=debtRows(),tot=r2(d.reduce((s,x)=>s+x.rem,0)),G=bankGroups(d),cl=calc(CUR).list;
+  const now=ids=>cl.filter(x=>ids.includes(x.id)).reduce((a,x)=>[a[0]+x.amt,a[1]+x.rest],[0,0]);
+  const item=x=>'<li><span class="nm">'+esc(x.name)+'</span><span class="amt">'+money(x.rem)+'</span><span class="mt">'+x.pn+'/'+x.n+' taksit ödendi · son taksit '+esc(mShort(x.end))+'</span><span class="track"><i style="width:'+(x.pn/x.n*100).toFixed(1)+'%"></i></span></li>';
+  $('#banks').innerHTML=G.length?G.map(g=>{const[du,re]=now(g.rows.map(x=>x.id));
+    const meta=[g.rows.length+' borç'].concat(du?[re>0?MN[toN(CUR)%12]+' ayında '+money(re)+' ödenecek':MN[toN(CUR)%12]+' ayınki ödendi']:[]).concat(['bitiş '+mShort(g.end)]).join(' · ');
+    return'<li class="'+(g.none?'none':'')+'"><details><summary><span class="nm">'+ic('chev')+esc(g.name)+'</span><span class="amt">'+money(g.rem)+'</span><span class="mt">'+esc(meta)+'</span><span class="pc">%'+Math.round(g.rem/tot*100)+'</span><span class="sh" aria-hidden="true"><i style="width:'+(g.rem/tot*100).toFixed(1)+'%"></i></span></summary><ul class="rows">'+g.rows.map(item).join('')+'</ul></details></li>'}).join(''):'<li class="hint">Taksitli borç yok.</li>';
+  $('#debtTot').textContent=money(tot);
+  const last=d.map(x=>x.end).sort().pop(),nb=G.filter(g=>!g.none).length;
+  $('#debtHint').textContent=last?'toplam kalan borç'+(nb>1?', '+nb+' ayrı yerde':'')+'. Hepsi zamanında ödenirse son taksit '+mName(last)+' ayında bitiyor.':'toplam kalan borç';
+  const ch=$('#dChip');ch.hidden=!tot;
+  if(tot)ch.innerHTML='<span>Toplam borcun <b>'+money(tot)+'</b>'+(G.length>1?' · '+G.length+' yerde':'')+'</span>'+ic('arrow');
   const fx=dueList(M,S).filter(x=>x.n===0);
-  $('#fixed').textContent=fx.length?'Her ay tekrarlayan giderler: '+money(fx.reduce((s,x)=>s+x.amt,0))+' ('+fx.map(x=>x.name).join(', ')+')':'';
+  $('#fixed').textContent=fx.length?'Borca sayılmayan, her ay tekrarlayan giderler: '+money(fx.reduce((s,x)=>s+x.amt,0))+' ('+fx.map(x=>x.name).join(', ')+')':'';
   $('#fixed').hidden=!fx.length;
 }
 
@@ -686,6 +785,25 @@ $('#tUndo').addEventListener('click',()=>{if(!undoSnap)return;S=norm(JSON.parse(
 document.querySelectorAll('.ch[data-i]').forEach(el=>el.insertAdjacentHTML('afterbegin',ic(el.dataset.i)));
 $('#kinds').innerHTML=KT.map(([v,l,i])=>'<label><input type="radio" name="fKind" value="'+v+'"><span>'+ic(i)+l+'</span></label>').join('');
 $('#eCats').innerHTML=ECATS.map(c=>'<label><input type="radio" name="eC" value="'+c+'"><span>'+c+'</span></label>').join('');
+document.querySelectorAll('button.q[data-q]').forEach(b=>{b.type='button';b.textContent='?';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label',GL[b.dataset.q][0]+' ne demek?')});
+$('#glList').innerHTML=GO.map(k=>'<div><dt>'+esc(GL[k][0])+'</dt><dd>'+esc(GL[k][1])+'</dd></div>').join('');
+
+/* explanation bubbles */
+const tip=document.createElement('div');tip.className='tip';tip.id='tip';tip.hidden=true;tip.setAttribute('role','status');document.body.appendChild(tip);
+let tipBtn=null;
+function hideTip(){if(tip.hidden)return;tip.hidden=true;if(tipBtn)tipBtn.setAttribute('aria-expanded','false');tipBtn=null}
+function showTip(b){
+  const g=GL[b.dataset.q];if(!g)return;
+  if(tipBtn===b){hideTip();return}
+  hideTip();(b.closest('dialog')||document.body).appendChild(tip);
+  tip.innerHTML='<b>'+esc(g[0])+'</b><p>'+esc(g[1])+'</p>';tip.hidden=false;tipBtn=b;b.setAttribute('aria-expanded','true');
+  const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,vw=document.documentElement.clientWidth,vh=innerHeight;
+  let y=r.bottom+10;if(y+h>vh-12&&r.top-10-h>12)y=r.top-10-h;
+  tip.style.left=Math.round(Math.min(Math.max(12,r.left+r.width/2-w/2),vw-w-12))+'px';tip.style.top=Math.round(Math.max(12,y))+'px';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button.q[data-q]');if(b){e.preventDefault();e.stopPropagation();showTip(b);return}if(!e.target.closest('#tip'))hideTip()},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!tip.hidden){e.preventDefault();e.stopPropagation();const b=tipBtn;hideTip();if(b)b.focus()}},true);
+addEventListener('scroll',hideTip,true);addEventListener('resize',hideTip);
 
 /* events */
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
@@ -693,6 +811,7 @@ const goTop=()=>window.scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'})
 $('#prev').addEventListener('click',()=>{M=addM(M,-1);render()});
 $('#next').addEventListener('click',()=>{M=addM(M,1);render()});
 $('#today').addEventListener('click',()=>{M=CUR;render()});
+$('#dChip').addEventListener('click',()=>{const c=$('#debtCard');c.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'start'});const f=c.querySelector('summary');if(f)setTimeout(()=>f.focus({preventScroll:true}),reduce.matches?0:500)});
 $('#strip').addEventListener('click',e=>{const b=e.target.closest('button[data-day]');if(!b)return;const r=document.querySelector('.it[data-day="'+b.dataset.day+'"]');if(!r)return;r.scrollIntoView({behavior:reduce.matches?'auto':'smooth',block:'center'});r.classList.remove('flash');void r.offsetWidth;r.classList.add('flash')});
 $('#plan').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;M=b.dataset.m;render();goTop()});
 $('#week').addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(b)openPay(b.dataset.pm,b.dataset.pid)});
@@ -736,7 +855,7 @@ function pModeVis(){$('#pAmtRow').hidden=rv('pMode')!=='part'}
 function openPay(m,id){
   memo={};const d=calc(m).list.find(x=>x.id===id);if(!d)return;payCtx={m,id};
   $('#pTitle').textContent=d.name;
-  $('#pInfo').textContent=mName(m)+' · '+money(d.amt)+(d.day?' · son gün '+Math.min(d.day,dim(m))+' '+MN[toN(m)%12].slice(0,3):' · maaştan kesilir');
+  $('#pInfo').textContent=(d.it&&d.it.bank?d.it.bank+' · ':'')+mName(m)+' · '+money(d.amt)+(d.day?' · son ödeme günü '+Math.min(d.day,dim(m))+' '+MN[toN(m)%12].slice(0,3):' · maaştan kesilir');
   $('#pBar').style.width=(d.amt?d.pa/d.amt*100:0).toFixed(1)+'%';
   $('#pSt').textContent=d.full?'Tamamı ödendi'+(d.when?', '+fmtD(d.when):''):d.pa>0?money(d.pa)+' ödendi, '+money(d.rest)+' kaldı':'Henüz ödenmedi';
   $('#pFullL').textContent=d.pa>0?'Kalanın tamamını ('+money(d.rest)+')':'Tamamını ('+money(d.amt)+')';
@@ -764,21 +883,32 @@ $('#pEdit').addEventListener('click',()=>{if(!payCtx)return;pdlg.close();if(M!==
 
 /* form */
 const dlg=$('#dlg'),F=id=>$('#'+id);
-function repVis(){F('nRow').hidden=rv('fRep')!=='taksit'}
+function repVis(){F('nRow').hidden=rv('fRep')!=='taksit';nUpd()}
+function nUpd(){
+  if(rv('fRep')!=='taksit'){F('nHint').textContent='';return}
+  const n=int(F('fN').value,2,120,12),k=int(F('fK').value,1,n,1),amt=num(F('fAmt').value),left=n-k+1;
+  F('nHint').textContent=left+' taksit kaldı, bu ay dahil'+(amt?' · kalan borç yaklaşık '+money(amt*left):'')+' · son taksit '+mName(addM(M,n-k))+(k>1?'. Önceki '+(k-1)+' taksit ödenmiş sayılır.':'.');
+}
+function kUpd(){F('kHint').textContent=KH[rv('fKind')]||''}
+function bankUse(){const m=new Map();for(const i of S.items){const b=(i.bank||'').trim();if(b&&!m.has(b.toLocaleLowerCase('tr')))m.set(b.toLocaleLowerCase('tr'),b)}return[...m.values()]}
 function openForm(id){
   const it=id?S.items.find(x=>x.id===id):null;editId=it?it.id:null;
   F('dTitle').textContent=it?'Ödemeyi düzenle':'Yeni ödeme';
   F('fName').value=it?it.name:'';sv('fKind',it?it.kind:'yap');F('fAmt').value=it?plain(it.amt):'';F('fDay').value=it?it.day:15;
   sv('fRep',!it?'taksit':it.n===0?'her':it.n===1?'tek':'taksit');
   F('fN').value=it&&it.n>1?it.n:12;F('fK').value=it&&it.n>1?Math.max(1,diffM(it.start,M)+1):1;
-  sv('fPock',it?it.pocket:'banka');F('fNote').value=it?it.note:'';
+  sv('fPock',it?it.pocket:'banka');F('fNote').value=it?it.note:'';F('fBank').value=it?it.bank||'':'';
+  const used=bankUse();F('bChips').innerHTML=used.map(b=>'<button type="button" data-b="'+esc(b)+'">'+esc(b)+'</button>').join('');F('bChips').hidden=!used.length;
+  F('bankList').innerHTML=[...new Set(used.concat(BANKS))].map(b=>'<option value="'+esc(b)+'">').join('');kUpd();
   const ov=it?S.over[M]?.[it.id]:null;F('fOver').value=ov!=null?plain(ov):'';
   F('overRow').hidden=!it;F('fDel').hidden=!it;F('fEnd').hidden=!(it&&it.n===0);F('fErr').hidden=true;
   repVis();dlg.showModal();if(!it)F('fName').focus();
 }
 $('#add').addEventListener('click',()=>openForm(null));
 F('reps').addEventListener('change',repVis);
-F('kinds').addEventListener('change',()=>{if(editId)return;const k=rv('fKind');sv('fRep',['abone','fatura','kart'].includes(k)?'her':k==='diger'?'tek':'taksit');repVis()});
+['fN','fK','fAmt'].forEach(x=>F(x).addEventListener('input',nUpd));
+F('bChips').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){F('fBank').value=b.dataset.b;F('fBank').focus()}});
+F('kinds').addEventListener('change',()=>{kUpd();if(editId)return;const k=rv('fKind');sv('fRep',['abone','fatura','kart','kmh'].includes(k)?'her':k==='diger'?'tek':'taksit');repVis()});
 F('fCancel').addEventListener('click',()=>dlg.close());
 F('f').addEventListener('submit',e=>{
   e.preventDefault();
@@ -789,11 +919,13 @@ F('f').addEventListener('submit',e=>{
   if(rep==='taksit'){n=int(F('fN').value,2,120,12);const k=int(F('fK').value,1,n,1);start=addM(M,-(k-1))}
   else if(rep==='her'){n=0;start=it&&it.n===0?it.start:M}
   else{n=1;start=it&&it.n===1?it.start:M}
-  const o={name,kind:rv('fKind')||'diger',amt,day:int(F('fDay').value,1,31,15),start,n,pocket:rv('fPock')||'banka',note:F('fNote').value.trim()};
+  const o={name,kind:rv('fKind')||'diger',bank:F('fBank').value.trim().slice(0,40),amt,day:int(F('fDay').value,1,31,15),start,n,pocket:rv('fPock')||'banka',note:F('fNote').value.trim()};
+  const id=it?it.id:uid(),old=it?it.start:null;
   mutate(()=>{
     if(it){Object.assign(it,o);if(n!==0)delete it.end;const ov=num(F('fOver').value);if(ov)(S.over[M]||(S.over[M]={}))[it.id]=ov;else if(S.over[M])delete S.over[M][it.id]}
-    else S.items.push({id:uid(),...o});
-  },it?name+' güncellendi':name+' eklendi');
+    else S.items.push({id,...o});
+    if(n>1)for(let m=start;m<M&&(!old||m<old);m=addM(m,1)){const p=S.paid[m]||(S.paid[m]={});if(!p[id])p[id]=1}
+  },(it?name+' güncellendi':name+' eklendi')+(n>1&&start<M&&(!old||start<old)?'. Önceki taksitler ödenmiş sayıldı.':''));
   dlg.close();
 });
 F('fDel').addEventListener('click',()=>{const id=editId,it=S.items.find(x=>x.id===id);if(!it)return;mutate(()=>{S.items=S.items.filter(x=>x.id!==id);for(const k of['paid','over','part'])for(const m in S[k])delete S[k][m][id]},it.name+' silindi');dlg.close()});
