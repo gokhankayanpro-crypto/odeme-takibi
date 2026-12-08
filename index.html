@@ -203,6 +203,7 @@ legend{padding:0;font-size:14px;font-weight:500;color:var(--mut);margin-bottom:6
 .plan .pe{grid-column:2/-1;font-size:13px;color:var(--pay);font-weight:600}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 .foot{font-size:14px;color:var(--mut);margin-top:26px}
+.ver{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}.ver .lnk{padding:6px 0}
 dialog{border:0;border-radius:20px;padding:0;width:min(580px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 24px 60px rgba(5,10,30,.45)}
 dialog::backdrop{background:rgba(5,10,30,.55)}
 dialog form{padding:22px;display:grid;gap:16px}
@@ -391,6 +392,7 @@ dialog form{padding:22px;display:grid;gap:16px}
       </aside>
     </div>
     <p class="foot" id="stat">Yükleniyor…</p>
+    <p class="foot ver" id="ver"><span id="verT"></span><button type="button" class="lnk" id="upd" hidden>Güncellemeyi denetle</button></p>
   </div>
 </div>
 
@@ -525,7 +527,7 @@ const ICO={
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
 const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+'</svg>';
 const Q=k=>'<button type="button" class="q" data-q="'+k+'" aria-expanded="false" aria-label="'+GL[k][0]+' ne demek?">?</button>';
-const K='odeme-takibi-v1';
+const K='odeme-takibi-v1',VER='9',VDATE='8 Aralık 2026';
 const GH=/github\.io$/.test(location.hostname);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -880,9 +882,9 @@ async function flush(){
   saving=false;if(again){again=false;flush()}
 }
 function mutate(fn,msg){const snap=JSON.stringify(S);fn();save();render();if(msg)toast(msg,snap)}
-function toast(msg,snap){
+function toast(msg,snap,ms){
   undoSnap=snap||null;$('#tMsg').textContent=msg;$('#tUndo').hidden=!snap;
-  $('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('show'),6000);
+  $('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('show'),ms||6000);
 }
 $('#tUndo').addEventListener('click',()=>{if(!undoSnap)return;S=norm(JSON.parse(undoSnap));undoSnap=null;save();render();toast('Geri alındı')});
 
@@ -1119,9 +1121,42 @@ io.observe($('#hero'));
 
 render();
 
+$('#verT').textContent='Sürüm '+VER+' · '+VDATE;
+
+/* one-tap import link: #ekle=<base64url JSON>; adds only items that are not in the app yet */
+function hashImport(){
+  const h=location.hash;if(!/^#ekle=/.test(h))return'';
+  history.replaceState(null,'',location.pathname+location.search);
+  let raw;try{const b=h.slice(6).replace(/-/g,'+').replace(/_/g,'/');raw=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}catch(e){return'Bağlantıdaki bilgiler okunamadı. Bağlantının tamamını açtığından emin ol.'}
+  if(!raw||!Array.isArray(raw.ekle))return'';
+  const nv=norm({items:raw.ekle,ekst:raw.ekst}),neu=nv.items.filter(i=>!S.items.some(x=>x.id===i.id)),have=nv.items.length-neu.length;
+  if(!neu.length)return'Bu bağlantıdaki '+nv.items.length+' ödemenin hepsi zaten uygulamada. Hiçbir şey değişmedi.';
+  if(!confirm('Bu bağlantıdan '+neu.length+' ödeme eklenecek'+(have?' ('+have+' tanesi zaten var, onlara dokunulmayacak)':'')+(S.sample?'. Örnek kayıtlar silinecek':'')+'. Devam edilsin mi?'))return'Ekleme iptal edildi.';
+  const wipe=S.sample;
+  mutate(()=>{if(wipe)S=blank();for(const it of neu)S.items.push(it);for(const[m,o]of Object.entries(nv.ekst))for(const[id,x]of Object.entries(o))if(neu.some(i=>i.id===id)&&!S.ekst[m]?.[id])(S.ekst[m]||(S.ekst[m]={}))[id]=x;if(RE.test(raw.since||'')&&(!S.since||raw.since<S.since))S.since=raw.since});
+  return neu.length+' ödeme eklendi'+(have?', zaten olan '+have+' ödemeye dokunulmadı':'')+'. Diğer kayıtların silinmedi.';
+}
+
 /* phone app: offline cache and install */
 if(GH){
-  try{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+  let swReg=null;
+  try{if('serviceWorker'in navigator){
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&swReg)swReg.update().catch(()=>{})});
+  }}catch(e){}
+  if(/[?&]g=\d/.test(location.search))history.replaceState(null,'',location.pathname+location.hash);
+  $('#upd').hidden=false;
+  $('#upd').addEventListener('click',async()=>{
+    save();setStat('En son sürüm yükleniyor… Kayıtların silinmez.');
+    try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
+    try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('odeme-takibi')).map(k=>caches.delete(k)))}catch(e){}
+    location.replace(location.pathname+'?g='+Date.now());
+  });
+  let seenV=null;try{seenV=localStorage.getItem(K+'-ver');localStorage.setItem(K+'-ver',VER)}catch(e){}
+  const upMsg=seenV!==VER&&!S.sample?'Uygulama güncellendi: Sürüm '+VER+'. Kredi kartında artık ekstre, asgari ödeme ve kart kapanma uyarısı var.':'';
+  const hashMsg=hashImport();
+  if(hashMsg||upMsg)toast(hashMsg||upMsg,null,10000);
+  addEventListener('hashchange',()=>{const m=hashImport();if(m)toast(m,null,10000)});
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setStat(LOCAL);
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
