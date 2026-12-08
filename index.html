@@ -763,7 +763,8 @@ function renderDebts(){
     return'<li class="'+(g.none?'none':'')+'"><details><summary><span class="nm">'+ic('chev')+esc(g.name)+'</span><span class="amt">'+(g.rem||!g.unk?money(g.rem):'Tutar yok')+'</span><span class="mt">'+esc(meta)+'</span><span class="pc">'+(tot&&g.rem?'%'+Math.round(g.rem/tot*100):'')+'</span><span class="sh" aria-hidden="true"><i style="width:'+(tot?g.rem/tot*100:0).toFixed(1)+'%"></i></span></summary><ul class="rows">'+g.rows.map(item).join('')+'</ul></details></li>'}).join(''):'<li class="hint">Taksitli borç yok.</li>';
   $('#debtTot').textContent=money(tot);
   const last=d.filter(x=>!x.unk).map(x=>x.end).sort().pop(),nb=G.filter(g=>!g.none).length;
-  $('#debtHint').textContent=(last?'toplam kalan borç'+(nb>1?', '+nb+' ayrı yerde':'')+'. Hepsi zamanında ödenirse son taksit '+mName(last)+' ayında bitiyor.':'toplam kalan borç')+(U?' '+U+' borcun tutarı henüz yazılmadı, bu toplama dahil değil.':'');
+  const noEnd=d.filter(x=>!x.end&&!x.unk).length;
+  $('#debtHint').textContent='toplam kalan borç'+(nb>1?', '+nb+' ayrı yerde':'')+'.'+(noEnd?' '+noEnd+' borcun aylık ödemesi henüz yazılmadı; yazınca ne zaman biteceği de görünür.':last?' Hepsi zamanında ödenirse son taksit '+mName(last)+' ayında bitiyor.':'')+(U?' '+U+' borcun tutarı henüz yazılmadı, bu toplama dahil değil.':'');
   const ch=$('#dChip');ch.hidden=!tot&&!U;
   if(tot||U)ch.innerHTML='<span>Toplam borcun <b>'+money(tot)+'</b>'+(G.length>1?' · '+G.length+' yerde':'')+(U?' · '+U+' tutarı yok':'')+'</span>'+ic('arrow');
   const fx=dueList(M,S).filter(x=>x.n===0&&!(x.it&&x.it.tot>0));
