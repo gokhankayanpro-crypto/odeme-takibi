@@ -136,6 +136,11 @@ svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-l
 .inf span{font-size:14px;color:var(--mut);line-height:1.4}
 .inf .nt{font-style:italic}
 .inf .pd{color:var(--pay);font-weight:600}
+.inf .cw{color:var(--due);font-weight:600;font-size:13px}
+.rows .cw{grid-column:1/-1;font-size:13px;color:var(--due);font-weight:600;line-height:1.4}
+.cbox{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.cbt{margin:0;font-weight:600;color:var(--ink);font-size:15px}
+.pw{margin:0;padding:10px 12px;border-radius:12px;background:var(--dueT);color:var(--ink);font-size:14px;line-height:1.45}
 .am{display:grid;justify-items:end;gap:5px}
 .am b{font:700 18px "Red Hat Display",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
 .pill{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;white-space:nowrap;background:var(--field);color:var(--due)}
@@ -397,16 +402,25 @@ dialog form{padding:22px;display:grid;gap:16px}
     <div class="fl"><span class="lr"><label for="fBank">Hangi banka ya da kime</label><button class="q" data-q="bankagore"></button></span><input id="fBank" list="bankList" autocomplete="off" placeholder="Örn. Akbank, Yapı Kredi, Ablam"><div class="chips" id="bChips"></div><span class="fh">Toplam borcun bankalara göre ayrılması için.</span></div>
     <datalist id="bankList"></datalist>
     <div class="g2">
-      <div class="fl"><span class="lr"><label for="fAmt">Aylık tutar</label><button class="q" data-q="aylik"></button></span><span class="mi"><span>₺</span><input id="fAmt" inputmode="decimal" autocomplete="off" placeholder="1.500"></span></div>
+      <div class="fl" id="amtF"><span class="lr"><label for="fAmt">Aylık tutar</label><button class="q" data-q="aylik"></button></span><span class="mi"><span>₺</span><input id="fAmt" inputmode="decimal" autocomplete="off" placeholder="1.500"></span></div>
       <div class="fl"><span class="lr"><label for="fDay">Son ödeme günü</label><button class="q" data-q="sog"></button></span><input id="fDay" type="number" min="1" max="31" inputmode="numeric"><span class="fh">Ayın kaçına kadar ödemen gerekiyor. Ekstrede “son ödeme tarihi” yazar. Bilmiyorsan boş bırak.</span></div>
     </div>
-    <fieldset><legend>Ne kadar sürecek<button class="q" data-q="sure"></button></legend><div class="seg" id="reps"><label><input type="radio" name="fRep" value="taksit"><span>Taksitli</span></label><label><input type="radio" name="fRep" value="her"><span>Her ay, bitişi yok</span></label><label><input type="radio" name="fRep" value="tek"><span>Tek sefer</span></label></div></fieldset>
+    <div class="cbox" id="cardBox" hidden>
+      <p class="cbt" id="cbT">Bu ayın ekstresi</p>
+      <div class="g2">
+        <div class="fl"><span class="lr"><label for="fEk">Dönem borcu</label><button class="q" data-q="donem"></button></span><span class="mi"><span>₺</span><input id="fEk" inputmode="decimal" autocomplete="off" placeholder="Ekstredeki toplam"></span></div>
+        <div class="fl"><span class="lr"><label for="fAs">Asgari ödeme</label><button class="q" data-q="asgari"></button></span><span class="mi"><span>₺</span><input id="fAs" inputmode="decimal" autocomplete="off" placeholder="Ekstrede yazar"></span></div>
+      </div>
+      <div class="fl"><span class="lr"><label for="fLim">Kart limiti (isteğe bağlı)</label><button class="q" data-q="limit"></button></span><span class="mi"><span>₺</span><input id="fLim" inputmode="decimal" autocomplete="off" placeholder="Örn. 10.000"></span></div>
+      <p class="fh" id="cbHint"></p>
+    </div>
+    <fieldset id="repF"><legend>Ne kadar sürecek<button class="q" data-q="sure"></button></legend><div class="seg" id="reps"><label><input type="radio" name="fRep" value="taksit"><span>Taksitli</span></label><label><input type="radio" name="fRep" value="her"><span>Her ay, bitişi yok</span></label><label><input type="radio" name="fRep" value="tek"><span>Tek sefer</span></label></div></fieldset>
     <div class="g2" id="nRow">
       <div class="fl"><span class="lr"><label for="fN">Toplam taksit</label><button class="q" data-q="taksitno"></button></span><input id="fN" type="number" min="2" max="120" inputmode="numeric"></div>
       <label class="fl" for="fK">Bu ay kaçıncı taksit<input id="fK" type="number" min="1" max="120" inputmode="numeric"></label>
       <p class="fh" id="nHint" style="grid-column:1/-1"></p>
     </div>
-    <div class="fl" id="totRow"><span class="lr"><label for="fTot">Toplam kalan borç (isteğe bağlı)</label><button class="q" data-q="kalanborc"></button></span><span class="mi"><span>₺</span><input id="fTot" inputmode="decimal" autocomplete="off" placeholder="Bankanın söylediği kalan borç"></span><span class="fh" id="tHint"></span></div>
+    <div class="fl" id="totRow"><span class="lr"><label for="fTot" id="tLbl">Toplam kalan borç (isteğe bağlı)</label><button class="q" data-q="kalanborc"></button></span><span class="mi"><span>₺</span><input id="fTot" inputmode="decimal" autocomplete="off" placeholder="Bankanın söylediği kalan borç"></span><span class="fh" id="tHint"></span></div>
     <fieldset><legend>Nereden ödenecek<button class="q" data-q="cep"></button></legend><div class="seg"><label><input type="radio" name="fPock" value="banka"><span>Bankadan, karttan</span></label><label><input type="radio" name="fPock" value="elden"><span>Elden, nakit</span></label></div></fieldset>
     <div class="fl" id="overRow"><span class="lr"><label for="fOver">Sadece bu ay farklı tutar</label><button class="q" data-q="farkli"></button></span><span class="mi"><span>₺</span><input id="fOver" inputmode="decimal" autocomplete="off"></span><span class="fh">Boş bırakırsan normal tutar geçerli.</span></div>
     <label class="fl" for="fNote">Not<input id="fNote" autocomplete="off" placeholder="İsteğe bağlı"></label>
@@ -422,11 +436,13 @@ dialog form{padding:22px;display:grid;gap:16px}
   <form id="pf" novalidate>
     <h2 id="pTitle"></h2>
     <p class="hint" id="pInfo"></p>
+    <p class="pw" id="pWarn" hidden></p>
     <div class="pbar"><i id="pBar"></i></div>
     <p id="pSt" style="margin:0;font-weight:600"></p>
     <div id="pForm" style="display:grid;gap:14px">
-      <fieldset><legend>Ne kadar ödedin<button class="q" data-q="kismi"></button></legend><div class="seg" id="pModes"><label><input type="radio" name="pMode" value="full" checked><span id="pFullL">Kalanın tamamını</span></label><label><input type="radio" name="pMode" value="part"><span>Bir kısmını</span></label></div></fieldset>
+      <fieldset><legend>Ne kadar ödedin<button class="q" data-q="kismi"></button></legend><div class="seg" id="pModes"></div></fieldset>
       <label class="fl" for="pAmt" id="pAmtRow">Ödediğin tutar<span class="mi"><span>₺</span><input id="pAmt" inputmode="decimal" autocomplete="off"></span></label>
+      <p class="fh" id="pHint" hidden></p>
       <label class="fl" for="pDate">Ödeme tarihi<input id="pDate" type="date"></label>
     </div>
     <ul class="hist" id="pHist"></ul>
@@ -445,24 +461,27 @@ dialog form{padding:22px;display:grid;gap:16px}
 const MN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
 const KIND={yap:'Kart yapılandırma',kart:'Kredi kartı',kredi:'Kredi',kmh:'Ek hesap',fatura:'Fatura',taksit:'Taksit',abone:'Abonelik',aile:'Aile borcu',diger:'Diğer',avans:'Avans'};
 const KT=[['yap','Yapılandırma','card'],['kart','Kredi kartı','card'],['kredi','Kredi','bank'],['kmh','Ek hesap (KMH)','wallet'],['fatura','Fatura','receipt'],['taksit','Taksit','cal'],['abone','Abonelik','play'],['aile','Aile borcu','people'],['diger','Diğer','dots']];
-const KH={yap:'Kart borcunu bankayla taksitlere böldüysen. Taksitli seç, toplam taksiti ve bu ay kaçıncı taksit olduğunu yaz.',kart:'Her ay gelen ekstre. Ödeyeceğin tutarı yaz; ekstre değişince “Sadece bu ay farklı tutar”a gerçek tutarı gir.',kredi:'Bankadan çektiğin ihtiyaç kredisi. Her ay aynı tutar, taksitli.',kmh:'Artı Para, Avans Hesap, Esnek Hesap gibi hesaba bağlı ek limit. Her ay en az ödemen gereken tutarı yaz.',fatura:'Telefon, elektrik, su, doğalgaz, internet faturası.',taksit:'Telefon taksidi gibi taksitle alınan bir şey.',abone:'YouTube, Netflix gibi her ay çekilen ücret.',aile:'Ailene ya da bir tanıdığa olan borç. “Kime” kısmına adını yazabilirsin (Ablam, Annem).',diger:'Başka bir ödeme.'};
+const KH={yap:'Kart borcunu bankayla taksitlere böldüysen. Taksitli seç, toplam taksiti ve bu ay kaçıncı taksit olduğunu yaz.',kart:'Her ay gelen kart ekstresi. Sabit aylık tutarı yok: ekstre gelince dönem borcunu ve asgariyi yaz, öderken asgariyi mi tamamını mı ödediğini seç. Ödenmeyen asgarileri sayıp kart kapanmadan önce uyarırım.',kredi:'Bankadan çektiğin ihtiyaç kredisi. Her ay aynı tutar, taksitli.',kmh:'Artı Para, Avans Hesap, Esnek Hesap gibi hesaba bağlı ek limit. Her ay en az ödemen gereken tutarı yaz.',fatura:'Telefon, elektrik, su, doğalgaz, internet faturası.',taksit:'Telefon taksidi gibi taksitle alınan bir şey.',abone:'YouTube, Netflix gibi her ay çekilen ücret.',aile:'Ailene ya da bir tanıdığa olan borç. “Kime” kısmına adını yazabilirsin (Ablam, Annem).',diger:'Başka bir ödeme.'};
 const GL={
-  sog:['Son ödeme günü','Bankanın (ya da kime borçluysan onun) o ayki ödemeyi en geç beklediği gün. 15 yazdıysan her ayın 15’ine kadar ödemen gerekir. Bu güne kadar ödersen gecikme faizi işlemez. Geçerse gecikme faizi eklenir ve kredi notun (Findeks) düşer; iki dönem üst üste ödenmezse kart ve ek hesap kullanıma kapanabilir. Uygulama bu güne göre “3 gün kaldı” der, gün geçince “Gecikti” yazar. Ay o kadar çekmiyorsa (31 Şubat gibi) ayın son günü sayılır. Hafta sonuna denk gelirse banka genelde ilk iş gününe kaydırır, yine de son güne bırakmamak en iyisi.'],
+  sog:['Son ödeme günü','Bankanın (ya da kime borçluysan onun) o ayki ödemeyi en geç beklediği gün. 15 yazdıysan her ayın 15’ine kadar ödemen gerekir. Bu güne kadar ödersen gecikme faizi işlemez. Geçerse gecikme faizi eklenir ve kredi notun (Findeks) düşer. Kredi kartında asgari bir yılda 3 kez ya da üst üste 3 kez ödenmezse kart kapanır (bkz. “Kart ne zaman kapanır”). Uygulama bu güne göre “3 gün kaldı” der, gün geçince “Gecikti” yazar. Ay o kadar çekmiyorsa (31 Şubat gibi) ayın son günü sayılır. Hafta sonuna denk gelirse banka genelde ilk iş gününe kaydırır, yine de son güne bırakmamak en iyisi.'],
   kesim:['Hesap kesim tarihi','Kredi kartında o ayın harcamalarının toplanıp ekstrenin çıktığı gün. Son ödeme günü bundan yaklaşık 10 gün sonradır. Uygulamaya kesim tarihini değil, son ödeme gününü yaz.'],
-  donem:['Dönem borcu','Kartın o ay kesilen ekstresindeki toplam borç. Tamamını son ödeme gününe kadar ödersen faiz işlemez.'],
-  asgari:['Asgari ödeme','Dönem borcunun en az ödenmesi gereken kısmı; kart limitine göre genelde %20 ya da %40. Sadece asgariyi ödersen kalan kısma faiz işler, borç büyür. Asgariyi de ödemezsen gecikmeye düşersin.'],
+  donem:['Dönem borcu','Kartın o ay kesilen ekstresindeki toplam borç. Tamamını son ödeme gününe kadar ödersen faiz işlemez. Kart kapandıysa yeniden açılması için bunun tamamının ödenmesi gerekir.'],
+  asgari:['Asgari ödeme','Kredi kartı ekstresinde en az ödemen gereken tutar. Oran kart limitine göre değişir: limit 100.000 TL’ye kadarsa dönem borcunun %20’si, 100.000–200.000 TL arasındaysa %30’u, daha yüksekse %40’ı (BDDK, Kasım 2026). Ekstrende yazan tutar geçerlidir; yazmazsan limitine göre hesaplarım. Sadece asgariyi ödemek kartı kapatmaz, ama kalan kısım sonraki ekstreye geçer ve ona faiz işler. Asgariyi de ödemezsen gecikmeye düşersin ve kartın kapanma sayacı işler.'],
+  kartkapan:['Kart ne zaman kapanır','Kartı kapatan şey asgariyi ödemek değil, asgariyi ödememektir. Son ödeme gününe kadar en az asgariyi ödemezsen bu sayılır: bir takvim yılında 3 kez olursa kart nakit avansa kapanır ve limitin artırılmaz; üst üste 3 kez olursa alışverişe de kapanır. Yeniden açılması için dönem borcunun tamamını ödemen gerekir; sadece geciken asgariyi yatırmak yetmez. Borç 90 günden uzun ödenmezse banka yasal takibe başlayabilir. Yazdığın ekstrelere ve ödemelere bakarak bunları sayar, kart kapanmadan önce uyarırım. Banka kartı başka nedenlerle de kapatabilir; kartının durumunu bankanın uygulamasından gör.'],
+  kfaiz:['Kart faizi','Dönem borcunun ödenmeyen kısmına işleyen aylık faiz. Aralık 2026’dan itibaren üst sınır: borç 30.000 TL’nin altındaysa %3,08, 30.000–180.000 TL arasında %3,58, üstünde %4,08; üstüne %30 vergi (KKDF ve BSMV) eklenir. Asgari de ödenmezse ödenmeyen kısma 0,30 puan fazlası, gecikme faizi işler. Uygulamadaki faiz tutarları bu oranlarla yapılmış yaklaşık hesaptır; kesin tutar sonraki ekstrende yazar.'],
+  limit:['Kart limiti','Kartla en fazla ne kadar borçlanabileceğin. Asgari ödeme oranı buna göre belirlenir. Kart uygulamasında ya da ekstrede yazar. Yazmazsan oranı %20 sayarım.'],
   gecfaiz:['Gecikme faizi','Son ödeme günü geçince ödenmeyen kısma işleyen, normal faizden daha yüksek faiz. Her gün işler; geciken ödemeyi ilk fırsatta kapatmak bu yüzden önemli.'],
   yap:['Yapılandırma','Ödeyemediğin kart ya da kredi borcunu bankayla anlaşıp sabit taksitlere bölmek. Kart genelde kapanır ya da limiti düşer; her ay aynı gün aynı tutar ödenir. Burada “Taksitli” seç, toplam taksiti ve bu ay kaçıncı taksitte olduğunu yaz.'],
   kredi:['Kredi','Bankadan çekilen ihtiyaç kredisi. Her ay aynı gün sabit taksit ödenir. “Taksitli” seç.'],
   kmh:['Ek hesap (KMH)','Vadesiz hesaba bağlı ek limit: hesaptaki para bitince bankanın parası kullanılır. Adı bankaya göre değişir: Akbank’ta Artı Para, Garanti BBVA’da Avans Hesap, Yapı Kredi’de Esnek Hesap. Kullandığın tutara her gün faiz işler; her ay en az faiz, vergi ve ana paranın bir kısmı istenir. Uygulamadaki “Avans” (işyerinden alınan) ile karıştırma.'],
   taksit:['Taksit','Bir borcun aylara bölünmüş her bir parçası. “Taksit 3/12” demek: 12 taksitin 3’üncüsü, sonra 9 taksit daha var.'],
   takip:['Yasal takip','Borç uzun süre (genelde 90 günden fazla) ödenmezse banka borcu takibe alır; bu kredi kaydına işler ve masraf çıkar. Bankadan “yasal süre dolmak üzere” mesajı geliyorsa yapılandırma için bankayı aramak gerekir.'],
-  tur:['Ödeme türleri','Kart yapılandırma: taksitlere bölünmüş kart borcu. Kredi kartı: her ay gelen ekstre. Kredi: bankadan çekilen kredi. Ek hesap: Artı Para, Avans Hesap gibi hesaba bağlı limit. Fatura, taksit, abonelik, aile borcu adı üstünde. Tür simgeyi ve önerilen süreyi belirler.'],
-  aylik:['Aylık tutar','Her ay ödediğin tutar. Yapılandırma ve kredide taksit tutarı. Kredi kartında her ay değişiyorsa ödemeyi düşündüğün tutarı yaz; ekstre gelince “Sadece bu ay farklı tutar”a gerçek tutarı gir.'],
-  sure:['Ne kadar sürecek','Taksitli: belli sayıda ay sonra biter (yapılandırma, kredi, telefon taksidi). Her ay: bitişi yok (fatura, abonelik). Tek sefer: sadece bu ay ödenecek (bir ekstre, tek seferlik borç).'],
+  tur:['Ödeme türleri','Kart yapılandırma: taksitlere bölünmüş kart borcu. Kredi kartı: her ay gelen ekstre; sabit tutarı yok, dönem borcu ve asgari yazılır. Kredi: bankadan çekilen kredi. Ek hesap: Artı Para, Avans Hesap gibi hesaba bağlı limit. Fatura, taksit, abonelik, aile borcu adı üstünde. Tür simgeyi ve önerilen süreyi belirler.'],
+  aylik:['Aylık tutar','Her ay ödediğin tutar. Yapılandırma ve kredide taksit tutarı, faturada fatura tutarı. Kredi kartında aylık tutar sorulmaz; onun yerine her ay ekstredeki dönem borcunu ve asgariyi yazarsın.'],
+  sure:['Ne kadar sürecek','Taksitli: belli sayıda ay sonra biter (yapılandırma, kredi, telefon taksidi). Her ay: bitişi yok (fatura, abonelik). Tek sefer: sadece bu ay ödenecek tek seferlik bir borç. Kredi kartında bu sorulmaz; kart her ay yeni ekstreyle devam eder.'],
   taksitno:['Toplam taksit, kaçıncı taksit','Toplam taksit: borcun kaç aya bölündüğü. Bu ay kaçıncı: bu ay ödeyeceğin taksitin sırası. 24 taksitli yapılandırmanın 9’uncusundaysan 24 ve 9 yaz; önceki 8 taksit ödenmiş sayılır, kalan 16 taksit borca yazılır.'],
   cep:['Elden ya da bankadan','Maaşın elden aldığın kısmı ile karta yatan kısmı iki ayrı cep gibi hesaplanır. Bir ödemeyi “elden” seçersen nakitten, “bankadan” seçersen karttaki paradan düşülür. Böylece nakitte ve kartta ayrı ayrı ne kaldığını görürsün.'],
-  farkli:['Sadece bu ay farklı tutar','Ödeme yalnız bu ay farklıysa (fatura yüksek geldi, ekstre değişti) normal tutarı bozmadan bu aya özel tutarı yaz. Sonraki aylar normal tutarla devam eder.'],
+  farkli:['Sadece bu ay farklı tutar','Ödeme yalnız bu ay farklıysa (fatura yüksek geldi gibi) normal tutarı bozmadan bu aya özel tutarı yaz. Sonraki aylar normal tutarla devam eder.'],
   kismi:['Kısmi ödeme','Bir ödemenin sadece bir kısmını ödediysen kullan. Ödemenin adına dokun, “Bir kısmını” seç, tutarı ve tarihi yaz. Kalanı listede ödenecek olarak durur; tamamı ödenince kendiliğinden “Ödendi” olur.'],
   kalan:['Tüm ödemelerden sonra kalan','Bu ayın geliri + geçen aydan devreden − bu ayın bütün ödemeleri (ödediklerin ve ödeyeceklerin) − harcamaların. Yani her şeyi ödediğinde ay sonunda elinde kalacak para. Harcama bütçesi yazdıysan bütçenin harcanmamış kısmı da ayrılır. Eksi çıkarsa bu ayın geliri ödemelere yetmiyor demektir.'],
   elinde:['Şu an elinde olması gereken','Gelir + devreden − şimdiye kadar ödediklerin − harcamaların. Henüz ödemediklerin düşülmez. Cüzdanındaki nakit ile hesabındaki parayı topla ve bununla karşılaştır; tutmuyorsa yazmadığın bir harcama ya da işaretlemediğin bir ödeme vardır.'],
@@ -472,13 +491,13 @@ const GL={
   butce:['Harcama bütçesi','Market, yol, yemek gibi günlük harcamalara bu ay ayırdığın tutar. Yazarsan kalan bütçeyi kalan günlere bölüp “günde şu kadar harcayabilirsin” der. Yazmazsan ödemelerden sonra kalan parayı kalan günlere böler.'],
   butcepayi:['Bütçe payı','Harcama bütçenden henüz harcanmamış kısım. Kalan paradan ayrılır; nakit ile kart arasında, ikisinde kalan paraya göre bölünür.'],
   avans:['Avans','İşyerinden maaştan önce aldığın para. Aldığın ay gelire eklenir, sonraki ay ya da aylarda maaştan kesilir; uygulama geri ödemesini listeye kendisi ekler. Bankanın “Avans Hesap”ı başka bir şeydir, onu “Ek hesap” türüyle ekle.'],
-  kalanborc:['Toplam kalan borç (formdaki)','Bu borç için bankanın (ya da kime borçluysan onun) söylediği, bugün itibarıyla kalan toplam tutar. Bu ayın ödemesini henüz yapmadıysan o da dahil olsun. Yazarsan “Toplam borcum”da taksitlerden hesaplanan tutar yerine bu kullanılır ve her ödeme işaretlediğinde kendiliğinden azalır. Bitişi olmayan kredi kartı ve ek hesap borçlarında da kullanabilirsin; aylık ödemene göre yaklaşık ne zaman biteceğini gösterir. Boş bırakırsan taksitlerden hesaplanır.'],
-  toplamborc:['Toplam borç','Taksitli ve tek seferlik ödemelerin henüz ödenmemiş bütün taksitlerinin toplamı, avans geri ödemeleri dahil. Fatura, abonelik gibi her ay tekrar edenler borç sayılmaz. Faiz eklenmez; bankanın söylediği tutar farklıysa ödemeyi düzenleyip “Toplam kalan borç”a onu yaz, o kullanılır. Uygulamayı kullanmaya başlamadan önceki taksitler ödenmiş sayılır.'],
+  kalanborc:['Toplam kalan borç (formdaki)','Bu borç için bankanın (ya da kime borçluysan onun) söylediği, bugün itibarıyla kalan toplam tutar. Bu ayın ödemesini henüz yapmadıysan o da dahil olsun. Yazarsan “Toplam borcum”da taksitlerden hesaplanan tutar yerine bu kullanılır ve her ödeme işaretlediğinde kendiliğinden azalır. Ek hesap gibi bitişi olmayan borçlarda da kullanabilirsin; aylık ödemene göre yaklaşık ne zaman biteceğini gösterir. Kredi kartında kartın güncel toplam borcunu yaz (ekstreden sonraki harcamalar ve taksitler dahil); yazmazsan son ekstre kullanılır. Boş bırakırsan taksitlerden hesaplanır.'],
+  toplamborc:['Toplam borç','Taksitli ve tek seferlik ödemelerin henüz ödenmemiş bütün taksitlerinin toplamı, avans geri ödemeleri dahil. Kredi kartında son ekstrenin ödenmemiş kısmı, yazdıysan kartın toplam borcu sayılır. Fatura, abonelik gibi her ay tekrar edenler borç sayılmaz. Faiz eklenmez; bankanın söylediği tutar farklıysa ödemeyi düzenleyip “Toplam kalan borç”a onu yaz, o kullanılır. Uygulamayı kullanmaya başlamadan önceki taksitler ödenmiş sayılır.'],
   bankagore:['Bankalara göre','Her ödemeye hangi bankaya ya da kime ait olduğunu yazarsan borçlar bankalara göre toplanır. Bir bankaya dokununca o bankadaki borçlar açılır. Banka yazmadıkların “Banka yazılmamış” altında durur; ödemeyi düzenleyip ekleyebilirsin.'],
   hafta:['Önümüzdeki 7 gün','Son ödeme günü bugünden itibaren 7 gün içinde olan ödemeler, ayrıca bu ayın ve son iki ayın geciken ödemeleri. Kırmızı çerçeveliler gecikmiş.'],
   liste:['Renkler ve yazılar','Pembe: ödenmedi. Yeşil: ödendi. Yarısı yeşil: bir kısmı ödendi. “5 gün kaldı”: son ödeme gününe kalan gün. “Gecikti”: son ödeme günü geçti, ödenmedi. Satırdaki “son gün 15 Ara” o ödemenin son ödeme günüdür.'],
   plan:['Önümüzdeki 12 ay','Her ay ödemen gereken toplam. Taksitler bittikçe çubuk kısalır; “Son taksit” o ay biten borçları gösterir. Bir aya dokununca o aya gidersin.']};
-const GO=['sog','kesim','donem','asgari','gecfaiz','yap','kredi','kmh','taksit','takip','toplamborc','kalanborc','bankagore','kalan','elinde','devreden','odenecek','cep','butce','butcepayi','kismi','farkli','avans','hafta','plan','liste'];
+const GO=['sog','kesim','donem','asgari','kartkapan','kfaiz','limit','gecfaiz','yap','kredi','kmh','taksit','takip','toplamborc','kalanborc','bankagore','kalan','elinde','devreden','odenecek','cep','butce','butcepayi','kismi','farkli','avans','hafta','plan','liste'];
 const BANKS=['Akbank','Garanti BBVA','Yapı Kredi','QNB','İş Bankası','Ziraat Bankası','Halkbank','VakıfBank','DenizBank','Enpara','TEB','ING','Kuveyt Türk','Fibabanka','Şekerbank'];
 const ECATS=['Market','Yemek','Yol','Sigara','Ev','Diğer'];
 const ICO={
@@ -523,17 +542,17 @@ const mShort=s=>MN[toN(s)%12].slice(0,3)+' '+Math.floor(toN(s)/12);
 const dim=s=>{const n=toN(s);return new Date(Math.floor(n/12),n%12+1,0).getDate()};
 const dStr=(m,day)=>m+'-'+String(Math.max(1,Math.min(day,dim(m)))).padStart(2,'0');
 const fmtD=s=>{if(typeof s!=='string'||!RD.test(s))return'';const p=s.split('-').map(Number);return p[2]+' '+MN[p[1]-1].slice(0,3)};
-const nf=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',minimumFractionDigits:0,maximumFractionDigits:2});
+const nf=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',minimumFractionDigits:0,maximumFractionDigits:0}),nf2=new Intl.NumberFormat('tr-TR',{style:'currency',currency:'TRY',minimumFractionDigits:2,maximumFractionDigits:2});
 const pf=new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2});
 const r2=x=>Math.round(x*100)/100;
-const money=n=>nf.format(r2(n));
+const money=n=>{const x=r2(n);return(Number.isInteger(x)?nf:nf2).format(x)};
 const plain=n=>n?pf.format(n):'';
 const num=v=>{let s=String(v??'').replace(/[₺\s]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');const x=parseFloat(s);return isFinite(x)&&x>0?r2(x):0};
 const numS=v=>{const s=String(v??'').replace(/[₺\s]/g,'');return /^[-−]/.test(s)?-num(s.slice(1)):num(s)};
 const int=(v,lo,hi,d)=>{const x=parseInt(v,10);return isFinite(x)?Math.min(hi,Math.max(lo,x)):d};
 const uid=()=>Math.random().toString(36).slice(2,10);
 const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
-const blank=()=>({sample:false,items:[],adv:[],inc:{},paid:{},over:{},exp:{},bud:{},carry:{},part:{}});
+const blank=()=>({sample:false,items:[],adv:[],inc:{},paid:{},over:{},exp:{},bud:{},carry:{},part:{},ekst:{}});
 const part=(a,k)=>{const per=r2(a.amt/a.n);return k===a.n-1?r2(a.amt-per*(a.n-1)):per};
 const rv=n=>(document.querySelector('input[name="'+n+'"]:checked')||{}).value;
 const sv=(n,v)=>{const el=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(el)el.checked=true};
@@ -551,13 +570,70 @@ function pickIcon(d){
   return{yap:'card',kart:'card',kredi:'bank',kmh:'wallet',fatura:'receipt',taksit:'cal',abone:'play',aile:'people'}[d.kind]||'dots';
 }
 
+/* kredi kartı: asgari ödeme, faiz, kapanma kuralı */
+const CCR=[[30000,3.08],[180000,3.58],[Infinity,4.08]]; // TCMB azami aylık akdi faiz, 1 Aralık 2026'dan itibaren; üstüne KKDF %15 + BSMV %15
+const asgP=l=>!(l>100000)?20:l<=200000?30:40; // BDDK, 19 Kasım 2026
+const asgOf=(e,l)=>r2(e*asgP(l)/100);
+const intEst=(e,rest)=>rest>.004?r2(rest*CCR.find(x=>e<x[0])[1]*1.3/100):0;
+const isCard=it=>!!it&&it.kind==='kart'&&it.n===0;
+function amtIn(it,m){const o=S.over[m]?.[it.id];if(o!=null)return o;const ek=isCard(it)&&S.ekst[m]?.[it.id];return ek?ek.a:it.amt}
+function cpaid(it,m){const ps=partSum(m,it.id);return r2(S.paid[m]?.[it.id]?Math.max(ps,amtIn(it,m)):ps)}
+const duePassed=(it,m)=>m<CUR||(m===CUR&&it.day>0&&T.getDate()>Math.min(it.day,dim(m)));
+function cardInfo(it){
+  const ms=Object.keys(S.ekst).filter(m=>RE.test(m)&&S.ekst[m]?.[it.id]).sort(),yc={};let consec=0,cash=false,all=false,prev='';
+  for(const m of ms){const ek=S.ekst[m][it.id],p=cpaid(it,m);
+    if(prev&&addM(prev,1)!==m)consec=0;prev=m;
+    if(p>=ek.e-.005){consec=0;cash=all=false;continue}
+    if(!duePassed(it,m))continue;
+    if(p>=ek.a-.005){consec=0;continue}
+    const y=m.slice(0,4);yc[y]=(yc[y]||0)+1;consec++;if(yc[y]>=3)cash=true;if(consec>=3)all=true}
+  const L=ms[ms.length-1]||'';
+  return{L,ek:L?S.ekst[L][it.id]:null,lp:L?cpaid(it,L):0,passed:L?duePassed(it,L):false,consec,cash,all,ny:L?yc[L.slice(0,4)]||0:0}
+}
+function cardDebt(it,ci){
+  ci=ci||cardInfo(it);
+  if(it.tot>0&&(!ci.L||(it.totM||CUR)>=ci.L))return{rem:statedRem(it),stated:true};
+  if(!ci.L)return{rem:0,unk:true};
+  return{rem:Math.max(0,r2(ci.ek.e-paidFrom(it,ci.L)))};
+}
+function cardWarn(ci,sh){
+  const w=[];if(!ci.L)return w;
+  const{ek,lp}=ci,mn=MN[toN(ci.L)%12],closed=ci.cash||ci.all;
+  const risk=(c,y)=>!ci.all&&c>=3?'üst üste 3. kez olur, kart alışverişe de kapanır.':!ci.cash&&y>=3?'bu yıl 3. kez olur, kart nakit avansa kapanır.':'';
+  if(ci.all)w.push(sh?'Asgari üst üste 3 kez ödenmedi: kart alışverişe ve nakde kapanır.':'Kayıtlarına göre asgari üst üste 3 kez ödenmedi: kart alışverişe ve nakit kullanıma kapanır. Açılması için dönem borcunun tamamı ödenmeli.');
+  else if(ci.cash)w.push(sh?'Bu yıl 3 kez asgari ödenmedi: kart nakit avansa kapanır.':'Kayıtlarına göre bu yıl 3 kez asgari ödenmedi: kart nakit avansa kapanır, limitin artırılmaz. Açılması için dönem borcunun tamamı ödenmeli.');
+  if(lp<ek.a-.005){
+    if(ci.passed){const nx=addM(ci.L,1),r=risk(ci.consec+1,nx.slice(0,4)===ci.L.slice(0,4)?ci.ny+1:1),cnt='bu yıl '+ci.ny+'. kez'+(ci.consec>1?', üst üste '+ci.consec+'. kez':'');
+      w.push(sh?mn+' asgarisi ödenmedi, '+cnt+'.'+(r?' Sonrakini de ödemezsen '+r:closed?'':' Yılda 3 ya da üst üste 3 olursa kart kapanır.')
+        :mn+' ekstresinin asgarisi ödenmedi, '+money(ek.a-lp)+' eksik. Kayıtlarına göre '+cnt+'. Gecikme faizi işliyor; ilk fırsatta öde.'+(r?' Bir sonrakini de ödemezsen '+r:closed?'':' Bir yılda 3 kez ya da üst üste 3 kez ödenmezse kart kapanır.'))}
+    else{const r=risk(ci.consec+1,ci.ny+1);
+      if(r)w.push((sh?'Bunu da ödemezsen ':'Bu asgariyi son ödeme gününe kadar ödemezsen ')+r);
+      else if(closed)w.push('Bu asgariyi de son ödeme gününe kadar öde.');
+      else if(ci.ny||ci.consec)w.push((sh?'':'Kayıtlarına göre ')+'bu yıl '+ci.ny+' kez asgari ödenmedi'+(ci.consec>1?', son '+ci.consec+' ekstrede üst üste':'')+'. Bu asgariyi son güne kadar öde.')}
+  }else if(lp<ek.e-.005)w.push(sh?'Asgari ödendi. Kalan '+money(ek.e-lp)+' devreder, ayda yaklaşık '+money(intEst(ek.e,ek.e-lp))+' faiz.':'Asgari ödendi, kart kapanmaz. Kalan '+money(ek.e-lp)+' sonraki ekstreye geçer, ayda yaklaşık '+money(intEst(ek.e,ek.e-lp))+' faiz işler.');
+  return w.map(x=>x.charAt(0).toLocaleUpperCase('tr')+x.slice(1));
+}
+function cardSync(m,id,date){
+  const ek=S.ekst[m]?.[id];if(!ek)return;const ps=partSum(m,id),p=S.paid[m]||(S.paid[m]={});
+  if(!ps&&p[id])return;
+  if(ps>=ek.a-.005&&ps>0){if(!p[id])p[id]=date||TD;(S.over[m]||(S.over[m]={}))[id]=r2(ps)}
+  else{delete p[id];if(S.over[m])delete S.over[m][id]}
+}
+function fixCards(b){
+  for(const it of b.items)if(it.kind==='kart'&&it.n===1&&it.amt>0){
+    const m=it.start,ek=b.ekst[m]||(b.ekst[m]={});if(!ek[it.id])ek[it.id]={e:it.amt,a:asgOf(it.amt,it.lim)};
+    const pa=obj(b.part[m])[it.id];
+    if(obj(b.paid[m])[it.id]&&obj(b.over[m])[it.id]==null&&!(Array.isArray(pa)&&pa.length))(b.over[m]=obj(b.over[m]))[it.id]=it.amt;
+    it.n=0;it.amt=0}
+}
+
 function dueList(m,st){
   const out=[];
   for(const it of st.items){
     const k=diffM(it.start,m);
     if(k<0||(it.n>0&&k>=it.n)||(it.end&&m>it.end))continue;
-    const ov=st.over[m]?.[it.id];
-    out.push({id:it.id,it,name:it.name,kind:it.kind,day:it.day,amt:ov??it.amt,ov:ov!=null,pocket:it.pocket,idx:k+1,n:it.n,note:it.note});
+    const ov=st.over[m]?.[it.id],card=isCard(it),ek=card?st.ekst?.[m]?.[it.id]||null:null;
+    out.push({id:it.id,it,name:it.name,kind:it.kind,day:it.day,amt:ov??(ek?ek.a:it.amt),ov:ov!=null&&!card,card,ek,pocket:it.pocket,idx:k+1,n:it.n,note:it.note});
   }
   for(const a of st.adv){
     const k=diffM(a.month,m)-1;
@@ -593,11 +669,13 @@ function sample(){
 function norm(v){
   const b=blank();if(!v||typeof v!=='object')return b;
   b.sample=!!v.sample;
-  b.items=(Array.isArray(v.items)?v.items:[]).filter(i=>i&&i.id&&RE.test(i.start)).map(i=>({id:String(i.id),name:String(i.name||'Ödeme'),kind:KIND[i.kind]&&i.kind!=='avans'?i.kind:'diger',bank:String(i.bank||'').trim().slice(0,40),...(+i.tot>0?{tot:r2(+i.tot),totM:RE.test(i.totM||'')?i.totM:CUR,totB:+i.totB||0}:{}),amt:+i.amt||0,day:int(i.day,0,31,1),start:i.start,n:int(i.n,0,600,0),end:RE.test(i.end||'')?i.end:undefined,pocket:i.pocket==='elden'?'elden':'banka',note:String(i.note||'')}));
+  b.items=(Array.isArray(v.items)?v.items:[]).filter(i=>i&&i.id&&RE.test(i.start)).map(i=>({id:String(i.id),name:String(i.name||'Ödeme'),kind:KIND[i.kind]&&i.kind!=='avans'?i.kind:'diger',bank:String(i.bank||'').trim().slice(0,40),...(+i.lim>0?{lim:r2(+i.lim)}:{}),...(+i.tot>0?{tot:r2(+i.tot),totM:RE.test(i.totM||'')?i.totM:CUR,totB:+i.totB||0}:{}),amt:+i.amt||0,day:int(i.day,0,31,1),start:i.start,n:int(i.n,0,600,0),end:RE.test(i.end||'')?i.end:undefined,pocket:i.pocket==='elden'?'elden':'banka',note:String(i.note||'')}));
   b.adv=(Array.isArray(v.adv)?v.adv:[]).filter(a=>a&&a.id&&RE.test(a.month)).map(a=>({id:String(a.id),amt:+a.amt||0,month:a.month,n:int(a.n,1,60,1),pocket:a.pocket==='banka'?'banka':'elden'}));
   for(const[m,a]of Object.entries(obj(v.exp)))if(RE.test(m)&&Array.isArray(a))b.exp[m]=a.filter(e=>e&&e.id).map(e=>({id:String(e.id),a:+e.a||0,c:String(e.c||'Harcama'),p:e.p==='banka'?'banka':'elden',d:RD.test(e.d||'')?e.d:''}));
   if(RE.test(v.since||''))b.since=v.since;
   b.inc=obj(v.inc);b.paid=obj(v.paid);b.over=obj(v.over);b.bud=obj(v.bud);b.carry=obj(v.carry);b.part=obj(v.part);
+  for(const[m,o]of Object.entries(obj(v.ekst)))if(RE.test(m)){const r={};for(const[id,x]of Object.entries(obj(o))){const e=r2(+obj(x).e||0),a=r2(+obj(x).a||0);if(e>0)r[id]={e,a:a>0?Math.min(a,e):asgOf(e,0)}}if(Object.keys(r).length)b.ekst[m]=r}
+  fixCards(b);
   return b;
 }
 
@@ -633,6 +711,7 @@ function calc(m){
   for(const d of list){
     const f=S.paid[m]?.[d.id];d.full=!!f;d.paid=d.full;d.when=typeof f==='string'&&RD.test(f)?f:'';
     d.pa=d.full?d.amt:Math.min(d.amt,partSum(m,d.id));d.rest=r2(d.amt-d.pa);
+    if(d.card&&d.ek&&!d.full)d.roll=Object.keys(S.ekst).some(k=>k>m&&S.ekst[k]?.[d.id]);
     P[d.pocket].due+=d.amt;P[d.pocket].paid+=d.pa;
   }
   for(const e of S.exp[m]||[])P[e.p==='banka'?'banka':'elden'].sp+=+e.a||0;
@@ -647,6 +726,8 @@ function calc(m){
 function stat(d,m){
   m=m||M;
   if(d.full)return'Ödendi';
+  if(d.card&&!d.ek&&!d.amt)return'Ekstre yok';
+  if(d.roll)return'Asgari ödenmedi';
   if(m<CUR)return'Gecikti';
   if(d.day===0)return d.adv?'Maaştan kesilecek':'Günü belli değil';
   if(m>CUR)return'Bekliyor';
@@ -655,11 +736,21 @@ function stat(d,m){
 }
 
 function row(d){
-  const st=stat(d),late=st==='Gecikti',pill=d.full?'pp':(late||st==='Bugün son gün')?'pl':'';
-  const day=d.day?Math.min(d.day,dim(M)):0,partial=!d.full&&d.pa>0;
-  const meta=(d.it&&d.it.bank?[d.it.bank]:[]).concat([KIND[d.kind]||'Diğer',day?'son gün '+day+' '+MN[toN(M)%12].slice(0,3):d.adv?'maaştan kesilir':'son günü belli değil',d.n===0?'her ay':d.n===1?'tek sefer':'taksit '+d.idx+'/'+d.n,d.pocket==='elden'?'elden':'bankadan']).concat(d.ov?['bu ay farklı tutar']:[]).concat(d.it&&d.it.tot>0?['kalan borç '+money(statedRem(d.it))]:[]).join(' · ');
-  const extra=d.full&&d.when?'<span class="pd">Ödendi: '+fmtD(d.when)+'</span>':partial?'<span class="pd">'+money(d.pa)+' ödendi, '+money(d.rest)+' kaldı</span>':'';
-  return'<li class="it '+(d.full?'ok':late?'late':'wait')+(partial?' part':'')+'"'+(partial?' style="--pp:'+(d.pa/d.amt*100).toFixed(1)+'%"':'')+' data-day="'+day+'"><button class="ic" data-t="'+esc(d.id)+'" aria-pressed="'+d.full+'" aria-label="'+esc(d.name)+(d.full?', ödenmedi yap':', tamamı ödendi işaretle')+'"><span class="cat">'+ic(pickIcon(d))+'</span><span class="ck">'+ic('check')+'</span></button><button class="inf" data-p="'+esc(d.id)+'"><b>'+esc(d.name)+'</b><span>'+esc(meta)+'</span>'+extra+(d.note?'<span class="nt">'+esc(d.note)+'</span>':'')+'</button><div class="am"><b>'+(d.amt?money(partial?d.rest:d.amt):'Tutar yok')+'</b><span class="pill '+pill+'">'+st+'</span></div>'+(d.adv?'<span></span>':'<button class="ed" data-e="'+esc(d.id)+'" aria-label="'+esc(d.name)+' düzenle">'+ic('pen')+'</button>')+'</li>';
+  const st=stat(d),late=st==='Gecikti'||st==='Asgari ödenmedi',pill=d.full?'pp':(late||st==='Bugün son gün')?'pl':'';
+  const day=d.day?Math.min(d.day,dim(M)):0,partial=!d.full&&d.pa>0,dayT=day?'son gün '+day+' '+MN[toN(M)%12].slice(0,3):d.adv?'maaştan kesilir':'son günü belli değil',pk=d.pocket==='elden'?'elden':'bankadan';
+  let meta,extra;
+  if(d.card){
+    const ci=cardInfo(d.it),cd=cardDebt(d.it,ci),cp=d.ek?cpaid(d.it,M):0;
+    meta=(d.it.bank?[d.it.bank]:[]).concat(['Kredi kartı',dayT]).concat(d.ek?['dönem borcu '+money(d.ek.e),'asgari '+money(d.ek.a)]:[]).concat([pk]).concat(!cd.unk&&(cd.stated||!d.ek||M!==ci.L)?['kart borcu '+money(cd.rem)]:[]).join(' · ');
+    extra=d.full?'<span class="pd">'+(cp>=d.ek.e-.005?'Tamamı ödendi':'Asgari ödendi')+(d.when?': '+fmtD(d.when):'')+(cp<d.ek.e-.005?' · '+money(d.ek.e-cp)+' sonraki ekstreye geçer':'')+'</span>':partial?'<span class="pd">'+money(d.pa)+' ödendi, asgari için '+money(d.rest)+' daha</span>':'';
+    if(d.roll)extra+='<span class="cw">Asgari ödenmedi; ödenmeyen kısım sonraki ekstreye eklendi.</span>';
+    else if(ci.L&&!(d.full&&M===ci.L)&&(M===ci.L||(!d.ek&&M>ci.L&&M===CUR))){const w=cardWarn(ci,1);if(w.length)extra+='<span class="cw">'+esc(w.join(' '))+'</span>'}
+    if(!d.ek&&!d.full)extra+='<span class="nt">Ekstre gelince kaleme dokunup dönem borcunu ve asgariyi yaz.</span>';
+  }else{
+    meta=(d.it&&d.it.bank?[d.it.bank]:[]).concat([KIND[d.kind]||'Diğer',dayT,d.n===0?'her ay':d.n===1?'tek sefer':'taksit '+d.idx+'/'+d.n,pk]).concat(d.ov?['bu ay farklı tutar']:[]).concat(d.it&&d.it.tot>0?['kalan borç '+money(statedRem(d.it))]:[]).join(' · ');
+    extra=d.full&&d.when?'<span class="pd">Ödendi: '+fmtD(d.when)+'</span>':partial?'<span class="pd">'+money(d.pa)+' ödendi, '+money(d.rest)+' kaldı</span>':'';
+  }
+  return'<li class="it '+(d.full?'ok':late?'late':'wait')+(partial?' part':'')+'"'+(partial?' style="--pp:'+(d.pa/d.amt*100).toFixed(1)+'%"':'')+' data-day="'+day+'"><button class="ic" data-t="'+esc(d.id)+'" aria-pressed="'+d.full+'" aria-label="'+esc(d.name)+(d.card?', ödeme yaz':d.full?', ödenmedi yap':', tamamı ödendi işaretle')+'"><span class="cat">'+ic(pickIcon(d))+'</span><span class="ck">'+ic('check')+'</span></button><button class="inf" data-p="'+esc(d.id)+'"><b>'+esc(d.name)+'</b><span>'+esc(meta)+'</span>'+extra+(d.note?'<span class="nt">'+esc(d.note)+'</span>':'')+'</button><div class="am"><b>'+(d.amt?money(partial?d.rest:d.amt):'Tutar yok')+'</b><span class="pill '+pill+'">'+st+'</span></div>'+(d.adv?'<span></span>':'<button class="ed" data-e="'+esc(d.id)+'" aria-label="'+esc(d.name)+' düzenle">'+ic('pen')+'</button>')+'</li>';
 }
 
 function render(){
@@ -714,8 +805,8 @@ function render(){
 
 function renderWeek(){
   const td=T.getDate(),dmc=dim(CUR),late=[],soon=[];
-  for(const k of[2,1]){const m=addM(CUR,-k);if(m<START)continue;for(const d of calc(m).list)if(!d.full)late.push({m,d,lab:mShort(m)+' ayından kaldı'})}
-  for(const d of calc(CUR).list){if(d.full||!d.day)continue;const x=Math.min(d.day,dmc)-td;if(x<0)late.push({m:CUR,d,lab:'Gecikti, '+(-x)+' gün'});else if(x<=6)soon.push({m:CUR,d,x})}
+  for(const k of[2,1]){const m=addM(CUR,-k);if(m<START)continue;for(const d of calc(m).list)if(!d.full&&!d.roll&&!(d.card&&!d.ek))late.push({m,d,lab:mShort(m)+' ayından kaldı'+(d.card?', asgari':'')})}
+  for(const d of calc(CUR).list){if(d.full||!d.day||d.roll)continue;const x=Math.min(d.day,dmc)-td;if(x<0){if(!(d.card&&!d.ek))late.push({m:CUR,d,lab:'Gecikti, '+(-x)+' gün'})}else if(x<=6)soon.push({m:CUR,d,x})}
   if(dmc-td<6){const nm=addM(CUR,1);for(const d of calc(nm).list){if(d.full||!d.day)continue;const x=dmc-td+Math.min(d.day,dim(nm));if(x<=6)soon.push({m:nm,d,x})}}
   soon.sort((a,b)=>a.x-b.x);for(const s of soon)s.lab=s.x===0?'Bugün son gün':s.x===1?'Yarın':s.x+' gün sonra';
   const all=late.concat(soon),sum=all.reduce((s,x)=>s+x.d.rest,0);
@@ -738,10 +829,12 @@ function renderAdv(){
 }
 
 const bankOf=i=>(i.bank||'').trim()||(i.kind==='aile'?'Aile':'');
-function paidFrom(it,from){let s=0;for(const m of new Set(Object.keys(S.paid).concat(Object.keys(S.part)))){if(m<from||!RE.test(m))continue;if(S.paid[m]?.[it.id])s+=S.over[m]?.[it.id]??it.amt;else s+=partSum(m,it.id)}return r2(s)}
+function paidFrom(it,from){let s=0;for(const m of new Set(Object.keys(S.paid).concat(Object.keys(S.part)))){if(m<from||!RE.test(m))continue;s+=cpaid(it,m)}return r2(s)}
 function statedRem(it){return Math.max(0,r2(it.tot-(paidFrom(it,it.totM||CUR)-(it.totB||0))))}
 function debtRows(){
-  return S.items.filter(i=>i.n>=1||i.tot>0).map(i=>{const p=i.n>=1?progress(i.id,i.start,i.n,m=>S.over[m]?.[i.id]??i.amt):{pn:0,rem:0,late:0},st=i.tot>0;
+  return S.items.filter(i=>i.n>=1||i.tot>0||isCard(i)).map(i=>{
+    if(isCard(i)){const ci=cardInfo(i),c=cardDebt(i,ci);return{id:i.id,name:i.name,bank:bankOf(i),n:0,amt:0,end:'',card:true,ci,stated:!!c.stated,rem:c.rem,pn:0,late:ci.L&&ci.passed&&ci.lp<ci.ek.a-.005?r2(ci.ek.a-ci.lp):0,unk:!!c.unk}}
+    const p=i.n>=1?progress(i.id,i.start,i.n,m=>S.over[m]?.[i.id]??i.amt):{pn:0,rem:0,late:0},st=i.tot>0;
     if(st)p.rem=statedRem(i);
     const end=i.n>=1?addM(i.start,i.n-1):st&&i.amt&&p.rem?addM(CUR,Math.max(1,Math.ceil(p.rem/i.amt))-1):'';
     return{id:i.id,name:i.name,bank:bankOf(i),n:i.n,amt:i.amt,end,est:i.n===0,stated:st,...p,unk:!st&&!i.amt&&p.pn<i.n}})
@@ -757,17 +850,18 @@ function renderDebts(){
   const d=debtRows(),tot=r2(d.reduce((s,x)=>s+x.rem,0)),G=bankGroups(d),cl=calc(CUR).list;
   const now=ids=>cl.filter(x=>ids.includes(x.id)).reduce((a,x)=>[a[0]+x.amt,a[1]+x.rest],[0,0]);
   const item=x=>'<li><span class="nm">'+esc(x.name)+'</span><span class="amt">'+(x.unk?'Tutar yok':money(x.rem))+'</span><span class="mt">'+(x.unk?'Tutarını bankadan öğrenip yaz · ':'')+(x.stated?'yazdığın toplamdan · ':'')+(x.late>.004?money(x.late)+' gecikmiş · ':'')+(x.n===0?(x.amt?'her ay '+money(x.amt):'aylık ödeme yazılmadı')+(x.end?' · tahmini bitiş '+esc(mShort(x.end)):''):x.n===1?'tek seferlik · '+esc(mShort(x.end)):x.pn+'/'+x.n+' taksit ödendi · son taksit '+esc(mShort(x.end)))+'</span>'+(x.n>1?'<span class="track"><i style="width:'+(x.pn/x.n*100).toFixed(1)+'%"></i></span>':'')+'</li>';
+  const citem=x=>{const ci=x.ci,w=cardWarn(ci,1);return'<li><span class="nm">'+esc(x.name)+'</span><span class="amt">'+(x.unk?'Tutar yok':money(x.rem))+'</span><span class="mt">'+esc(x.unk?'Kredi kartı · ekstreyi ya da kartın toplam borcunu yaz':['Kredi kartı',x.stated?'yazdığın toplamdan':'son ekstreden'].concat(x.late>.004?[money(x.late)+' gecikmiş']:[]).concat(ci.L?[mShort(ci.L)+' ekstresi '+money(ci.ek.e)+', asgari '+money(ci.ek.a)]:[]).join(' · '))+'</span>'+(w.length?'<span class="cw">'+esc(w[0])+'</span>':'')+'</li>'};
   const U=d.filter(x=>x.unk).length;
   $('#banks').innerHTML=G.length?G.map(g=>{const[du,re]=now(g.rows.map(x=>x.id));
     const meta=[g.rows.length+' borç'+(g.unk?(g.unk===g.rows.length?', tutarı yok':', '+g.unk+' tanesinin tutarı yok'):'')].concat(du?[re>0?MN[toN(CUR)%12]+' ayında '+money(re)+' ödenecek':MN[toN(CUR)%12]+' ayınki ödendi']:[]).concat(g.late>.004?[money(g.late)+' gecikmiş']:[]).concat(g.end?['bitiş '+mShort(g.end)]:[]).join(' · ');
-    return'<li class="'+(g.none?'none':'')+'"><details><summary><span class="nm">'+ic('chev')+esc(g.name)+'</span><span class="amt">'+(g.rem||!g.unk?money(g.rem):'Tutar yok')+'</span><span class="mt">'+esc(meta)+'</span><span class="pc">'+(tot&&g.rem?'%'+Math.round(g.rem/tot*100):'')+'</span><span class="sh" aria-hidden="true"><i style="width:'+(tot?g.rem/tot*100:0).toFixed(1)+'%"></i></span></summary><ul class="rows">'+g.rows.map(item).join('')+'</ul></details></li>'}).join(''):'<li class="hint">Taksitli borç yok.</li>';
+    return'<li class="'+(g.none?'none':'')+'"><details><summary><span class="nm">'+ic('chev')+esc(g.name)+'</span><span class="amt">'+(g.rem||!g.unk?money(g.rem):'Tutar yok')+'</span><span class="mt">'+esc(meta)+'</span><span class="pc">'+(tot&&g.rem?'%'+Math.round(g.rem/tot*100):'')+'</span><span class="sh" aria-hidden="true"><i style="width:'+(tot?g.rem/tot*100:0).toFixed(1)+'%"></i></span></summary><ul class="rows">'+g.rows.map(x=>x.card?citem(x):item(x)).join('')+'</ul></details></li>'}).join(''):'<li class="hint">Taksitli borç yok.</li>';
   $('#debtTot').textContent=money(tot);
   const last=d.filter(x=>!x.unk).map(x=>x.end).sort().pop(),nb=G.filter(g=>!g.none).length;
-  const noEnd=d.filter(x=>!x.end&&!x.unk).length;
-  $('#debtHint').textContent='toplam kalan borç'+(nb>1?', '+nb+' ayrı yerde':'')+'.'+(noEnd?' '+noEnd+' borcun aylık ödemesi henüz yazılmadı; yazınca ne zaman biteceği de görünür.':last?' Hepsi zamanında ödenirse son taksit '+mName(last)+' ayında bitiyor.':'')+(U?' '+U+' borcun tutarı henüz yazılmadı, bu toplama dahil değil.':'');
+  const noEnd=d.filter(x=>!x.end&&!x.unk&&!x.card).length,nc=d.filter(x=>x.card&&!x.unk).length;
+  $('#debtHint').textContent='toplam kalan borç'+(nb>1?', '+nb+' ayrı yerde':'')+'.'+(noEnd?' '+noEnd+' borcun aylık ödemesi henüz yazılmadı; yazınca ne zaman biteceği de görünür.':last?' Hepsi zamanında ödenirse son taksit '+mName(last)+' ayında bitiyor.':'')+(nc?' Kredi kartı borcunun bitişi yok: ödedikçe azalır, sadece asgari ödersen faiz eklenir.':'')+(U?' '+U+' borcun tutarı henüz yazılmadı, bu toplama dahil değil.':'');
   const ch=$('#dChip');ch.hidden=!tot&&!U;
   if(tot||U)ch.innerHTML='<span>Toplam borcun <b>'+money(tot)+'</b>'+(G.length>1?' · '+G.length+' yerde':'')+(U?' · '+U+' tutarı yok':'')+'</span>'+ic('arrow');
-  const fx=dueList(M,S).filter(x=>x.n===0&&!(x.it&&x.it.tot>0));
+  const fx=dueList(M,S).filter(x=>x.n===0&&!(x.it&&(x.it.tot>0||isCard(x.it))));
   $('#fixed').textContent=fx.length?'Borca sayılmayan, her ay tekrarlayan giderler: '+money(fx.reduce((s,x)=>s+x.amt,0))+' ('+fx.map(x=>x.name).join(', ')+')':'';
   $('#fixed').hidden=!fx.length;
 }
@@ -832,6 +926,7 @@ $('#list').addEventListener('click',e=>{
   if(pp){openPay(M,pp.dataset.p);return}
   if(!t)return;
   const id=t.dataset.t,d=dueList(M,S).find(x=>x.id===id);if(!d)return;
+  if(d.card){openPay(M,id);return}
   const was=!!S.paid[M]?.[id];
   mutate(()=>{const p=S.paid[M]||(S.paid[M]={});if(was)delete p[id];else p[id]=M===CUR?TD:dStr(M,d.day||1)},d.name+(was?': ödenmedi olarak geri alındı':': ödendi'));
 });
@@ -862,39 +957,81 @@ $('#advList').addEventListener('click',e=>{const b=e.target.closest('[data-ad]')
 
 /* pay dialog */
 const pdlg=$('#pdlg');
-function pModeVis(){$('#pAmtRow').hidden=rv('pMode')!=='part'}
+const rdo=(v,l)=>'<label><input type="radio" name="pMode" value="'+v+'"><span>'+esc(l)+'</span></label>';
+function pModeVis(){$('#pAmtRow').hidden=rv('pMode')!=='part';pHintUpd()}
+function pHintUpd(){
+  const h=$('#pHint'),c=payCtx&&payCtx.card;h.hidden=!c;if(!c)return;
+  const{ek,cp}=payCtx,mo=rv('pMode'),x=mo==='asg'?ek.a-cp:mo==='all'?ek.e-cp:Math.min(num($('#pAmt').value),ek.e-cp),t=r2(cp+x);
+  h.textContent=mo==='part'&&!x?'Ödediğin tutarı yaz: asgariden az, asgari ile dönem borcu arası ya da tamamı olabilir.':t>=ek.e-.005?'Dönem borcunun tamamı: faiz işlemez'+(payCtx.closed?', kapanan kart yeniden açılabilir':'')+'.':t>=ek.a-.005?'Asgari karşılanır, kart kapanmaz. Kalan '+money(ek.e-t)+' sonraki ekstreye geçer, ayda yaklaşık '+money(intEst(ek.e,ek.e-t))+' faiz işler.':'Asgarinin altında kalır, '+money(ek.a-t)+' eksik. Son ödeme gününe kadar tamamlamazsan asgari ödenmemiş sayılır ve gecikme faizi işler.';
+}
 function openPay(m,id){
-  memo={};const d=calc(m).list.find(x=>x.id===id);if(!d)return;payCtx={m,id};
+  memo={};const d=calc(m).list.find(x=>x.id===id);if(!d)return;
+  const card=!!(d.card&&d.ek),ci=d.card?cardInfo(d.it):null;payCtx={m,id,card};
   $('#pTitle').textContent=d.name;
-  $('#pInfo').textContent=(d.it&&d.it.bank?d.it.bank+' · ':'')+mName(m)+' · '+(d.amt?money(d.amt):'tutar yazılmadı, Düzenle’den gir')+(d.day?' · son ödeme günü '+Math.min(d.day,dim(m))+' '+MN[toN(m)%12].slice(0,3):d.adv?' · maaştan kesilir':' · son günü belli değil');
-  $('#pBar').style.width=(d.amt?d.pa/d.amt*100:0).toFixed(1)+'%';
-  $('#pSt').textContent=d.full?'Tamamı ödendi'+(d.when?', '+fmtD(d.when):''):d.pa>0?money(d.pa)+' ödendi, '+money(d.rest)+' kaldı':'Henüz ödenmedi';
-  $('#pFullL').textContent=d.pa>0?'Kalanın tamamını ('+money(d.rest)+')':'Tamamını ('+money(d.amt)+')';
-  $('#pDate').value=m===CUR?TD:dStr(m,d.day||1);
-  sv('pMode','full');$('#pAmt').value='';pModeVis();
-  const h=(S.part[m]?.[id]||[]).map(x=>(fmtD(x.d)||'Tarihsiz')+': '+money(+x.a||0));if(d.full)h.push((d.when?fmtD(d.when):'Tarihsiz')+': tamamı ödendi');
+  const dayT=d.day?' · son ödeme günü '+Math.min(d.day,dim(m))+' '+MN[toN(m)%12].slice(0,3):d.adv?' · maaştan kesilir':' · son günü belli değil',bk=d.it&&d.it.bank?d.it.bank+' · ':'';
+  const w=ci&&ci.L&&(m===ci.L||(!d.ek&&m>ci.L&&m===CUR))?cardWarn(ci):[];
+  $('#pWarn').textContent=w.join(' ');$('#pWarn').hidden=!w.length;
+  $('#pDate').value=m===CUR?TD:dStr(m,d.day||1);$('#pAmt').value='';$('#pErr').hidden=true;$('#pEdit').hidden=!!d.adv;
+  const h=(S.part[m]?.[id]||[]).map(x=>(fmtD(x.d)||'Tarihsiz')+': '+money(+x.a||0));
+  if(card){
+    const ek=d.ek,cp=cpaid(d.it,m),ma=r2(ek.a-cp),mf=r2(ek.e-cp),done=mf<=.004;
+    Object.assign(payCtx,{ek,cp,closed:!!(ci.cash||ci.all)});
+    $('#pInfo').textContent=bk+mName(m)+' ekstresi · dönem borcu '+money(ek.e)+' · asgari '+money(ek.a)+dayT;
+    $('#pBar').style.width=Math.min(100,cp/ek.e*100).toFixed(1)+'%';
+    $('#pSt').textContent=done?'Dönem borcunun tamamı ödendi':cp>=ek.a-.005?'Asgari ödendi, toplam '+money(cp)+'. Kalan '+money(mf)+' sonraki ekstreye geçecek.':cp>0?money(cp)+' ödendi. Asgari için '+money(ma)+' daha ödemen gerekiyor.':'Henüz ödenmedi';
+    $('#pModes').innerHTML=(ma>.004?rdo('asg','Asgariyi ('+money(ma)+')'):'')+rdo('all',(cp>0?'Kalanın tamamını':'Tamamını')+' ('+money(mf)+')')+rdo('part','Başka tutar');
+    sv('pMode',ma>.004?'asg':'all');
+    if(S.paid[m]?.[id]&&!h.length)h.push((RD.test(S.paid[m][id]||'')?fmtD(S.paid[m][id]):'Tarihsiz')+': '+money(cp));
+    $('#pForm').hidden=done;$('#pSave').hidden=done;$('#pUndo').hidden=!(cp>0);
+  }else{
+    const no=d.card&&!d.amt&&!d.full;
+    $('#pInfo').textContent=bk+mName(m)+' · '+(no?'ekstre yazılmadı. Ekstre gelince “Düzenle”ye dokun, dönem borcunu ve asgariyi yaz':d.amt?money(d.amt):'tutar yazılmadı, Düzenle’den gir')+dayT;
+    $('#pBar').style.width=(d.amt?d.pa/d.amt*100:0).toFixed(1)+'%';
+    $('#pSt').textContent=d.full?'Tamamı ödendi'+(d.when?', '+fmtD(d.when):''):d.pa>0?money(d.pa)+' ödendi, '+money(d.rest)+' kaldı':'Henüz ödenmedi';
+    $('#pModes').innerHTML=rdo('full',d.pa>0?'Kalanın tamamını ('+money(d.rest)+')':'Tamamını ('+money(d.amt)+')')+rdo('part','Bir kısmını');
+    sv('pMode','full');
+    if(d.full)h.push((d.when?fmtD(d.when):'Tarihsiz')+': tamamı ödendi');
+    $('#pForm').hidden=d.full||no;$('#pSave').hidden=d.full||no;$('#pUndo').hidden=!(d.full||d.pa>0);
+  }
   $('#pHist').innerHTML=h.length?'<li><b>Ödeme geçmişi</b></li>'+h.map(x=>'<li>'+esc(x)+'</li>').join(''):'';
-  $('#pForm').hidden=d.full;$('#pSave').hidden=d.full;$('#pUndo').hidden=!(d.full||d.pa>0);$('#pEdit').hidden=!!d.adv;$('#pErr').hidden=true;
-  pdlg.showModal();
+  pModeVis();pdlg.showModal();
 }
 $('#pModes').addEventListener('change',()=>{pModeVis();if(rv('pMode')==='part')$('#pAmt').focus()});
+$('#pAmt').addEventListener('input',pHintUpd);
 $('#pCancel').addEventListener('click',()=>pdlg.close());
 $('#pf').addEventListener('submit',e=>{
   e.preventDefault();if(!payCtx)return;
   const{m,id}=payCtx;memo={};const d=calc(m).list.find(x=>x.id===id);if(!d)return;
   const date=RD.test($('#pDate').value)?$('#pDate').value:TD;
+  if(payCtx.card&&d.ek){
+    const ek=d.ek,cp=cpaid(d.it,m),mo=rv('pMode'),mf=r2(ek.e-cp),x=mo==='asg'?r2(ek.a-cp):mo==='all'?mf:Math.min(num($('#pAmt').value),mf);
+    if(!(x>0)){$('#pErr').textContent='Ödediğin tutarı yaz.';$('#pErr').hidden=false;return}
+    const t=r2(cp+x),pv=S.paid[m]?.[id];
+    mutate(()=>{const pm=S.part[m]||(S.part[m]={});if(pv&&!(pm[id]&&pm[id].length))pm[id]=[{a:cp,d:RD.test(pv||'')?pv:date}];(pm[id]||(pm[id]=[])).push({a:x,d:date});cardSync(m,id,date)},d.name+': '+money(x)+' ödendi'+(t>=ek.e-.005?', dönem borcu kapandı':t>=ek.a-.005?', asgari karşılandı':'. Asgari için '+money(ek.a-t)+' daha lazım'));
+    pdlg.close();return;
+  }
   if(rv('pMode')==='part'){
     const a=Math.min(num($('#pAmt').value),d.rest);if(!a){$('#pErr').textContent='Ödediğin tutarı yaz.';$('#pErr').hidden=false;return}
     mutate(()=>{const pm=S.part[m]||(S.part[m]={});(pm[id]||(pm[id]=[])).push({a,d:date});if(partSum(m,id)>=d.amt-.005)(S.paid[m]||(S.paid[m]={}))[id]=date},d.name+': '+money(a)+' ödendi');
   }else mutate(()=>{(S.paid[m]||(S.paid[m]={}))[id]=date},d.name+': ödendi');
   pdlg.close();
 });
-$('#pUndo').addEventListener('click',()=>{if(!payCtx)return;const{m,id}=payCtx;mutate(()=>{if(S.paid[m])delete S.paid[m][id];if(S.part[m])delete S.part[m][id]},'Ödeme geri alındı');pdlg.close()});
+$('#pUndo').addEventListener('click',()=>{if(!payCtx)return;const{m,id}=payCtx;const cd=payCtx.card;mutate(()=>{if(S.paid[m])delete S.paid[m][id];if(S.part[m])delete S.part[m][id];if(cd&&S.over[m])delete S.over[m][id]},'Ödeme geri alındı');pdlg.close()});
 $('#pEdit').addEventListener('click',()=>{if(!payCtx)return;pdlg.close();if(M!==payCtx.m){M=payCtx.m;render()}openForm(payCtx.id)});
 
 /* form */
 const dlg=$('#dlg'),F=id=>$('#'+id);
-function repVis(){F('nRow').hidden=rv('fRep')!=='taksit';nUpd();tUpd()}
+function repVis(){
+  const c=rv('fKind')==='kart';
+  F('amtF').hidden=c;F('repF').hidden=c;F('cardBox').hidden=!c;F('overRow').hidden=c||!editId;F('nRow').hidden=c||rv('fRep')!=='taksit';
+  F('tLbl').textContent=c?'Kartın toplam borcu (isteğe bağlı)':'Toplam kalan borç (isteğe bağlı)';F('fTot').placeholder=c?'Bankanın gösterdiği güncel borç':'Bankanın söylediği kalan borç';
+  nUpd();tUpd();cUpd()}
+function cUpd(){
+  if(rv('fKind')!=='kart')return;
+  const e=num(F('fEk').value),a=num(F('fAs').value),l=num(F('fLim').value),ca=e?asgOf(e,l):0,A=a||ca;
+  F('cbT').textContent='Son ödemesi '+mName(M)+' ayında olan ekstre';F('fAs').placeholder=ca?plain(ca):'Ekstrede yazar';
+  F('cbHint').textContent=!e?'Ekstre gelince yaz: ekstrede “dönem borcu” ve “asgari ödeme tutarı” yazar. Henüz bilmiyorsan boş bırak, sonra eklersin.':(a?'':(l?'Asgari, limitine göre %'+asgP(l):'Limit yazmadığın için asgari %'+asgP(l))+' hesaplandı: '+money(ca)+'. Ekstrede farklı yazıyorsa onu yaz. ')+(A<e?'Sadece asgariyi ödersen kalan '+money(e-A)+' sonraki ekstreye geçer, ayda yaklaşık '+money(intEst(e,e-A))+' faiz işler. Asgariyi hiç ödemezsen kartın kapanma sayacı işler.':'');
+}
 function nUpd(){
   if(rv('fRep')!=='taksit'){F('nHint').textContent='';return}
   const n=int(F('fN').value,2,120,12),k=int(F('fK').value,1,n,1),amt=num(F('fAmt').value),left=n-k+1;
@@ -905,6 +1042,7 @@ function tUpd(){
   if(rep==='taksit'){const n=int(F('fN').value,2,120,12),k=int(F('fK').value,1,n,1),c=amt*(n-k+1);h=(tv?'Toplam borcunda bu tutar kullanılır, her ödemede azalır.':'Boş bırakırsan taksitlerden hesaplanır'+(amt?': '+money(c):'')+'.')+' Bankanın söylediği kalan borç farklıysa (faiz yüzünden) onu yaz.'}
   else if(rep==='her')h=tv&&amt?'Ayda '+money(amt)+' ödersen yaklaşık '+Math.ceil(tv/amt)+' ayda biter. Her ödemede kendiliğinden azalır.':'Bitişi olmayan bir borçsa (kredi kartı, ek hesap) toplam borcunu yaz; toplam borcuna eklenir, her ödemede azalır. Fatura ve abonelikte boş bırak.';
   else h='Tek seferlik ödemede boş bırakabilirsin; tutarın kendisi borç sayılır.';
+  if(rv('fKind')==='kart')h='Bankanın uygulamasında “güncel borç” ya da “toplam borç” yazar; ekstreden sonraki harcamalar ve gelecek taksitler dahil. Yazarsan toplam borcunda bu kullanılır, ödedikçe azalır. Boş bırakırsan son ekstrenin dönem borcu kullanılır.';
   F('tHint').textContent=h;
 }
 function kUpd(){F('kHint').textContent=KH[rv('fKind')]||''}
@@ -919,6 +1057,7 @@ function openForm(id){
   const used=bankUse();F('bChips').innerHTML=used.map(b=>'<button type="button" data-b="'+esc(b)+'">'+esc(b)+'</button>').join('');F('bChips').hidden=!used.length;
   F('bankList').innerHTML=[...new Set(used.concat(BANKS))].map(b=>'<option value="'+esc(b)+'">').join('');kUpd();
   totShown=it&&it.tot>0?statedRem(it):null;F('fTot').value=totShown!=null?plain(totShown):'';
+  const ek=it&&isCard(it)?S.ekst[M]?.[it.id]:null;F('fEk').value=ek?plain(ek.e):'';F('fAs').value=ek?plain(ek.a):'';F('fLim').value=it&&it.lim?plain(it.lim):'';
   const ov=it?S.over[M]?.[it.id]:null;F('fOver').value=ov!=null?plain(ov):'';
   F('overRow').hidden=!it;F('fDel').hidden=!it;F('fEnd').hidden=!(it&&it.n===0);F('fErr').hidden=true;
   repVis();dlg.showModal();if(!it)F('fName').focus();
@@ -926,23 +1065,30 @@ function openForm(id){
 $('#add').addEventListener('click',()=>openForm(null));
 F('reps').addEventListener('change',repVis);
 ['fN','fK','fAmt','fTot'].forEach(x=>F(x).addEventListener('input',()=>{nUpd();tUpd()}));
+['fEk','fAs','fLim'].forEach(x=>F(x).addEventListener('input',cUpd));
 F('bChips').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){F('fBank').value=b.dataset.b;F('fBank').focus()}});
-F('kinds').addEventListener('change',()=>{kUpd();if(editId)return;const k=rv('fKind');sv('fRep',['abone','fatura','kart','kmh'].includes(k)?'her':k==='diger'?'tek':'taksit');repVis()});
+F('kinds').addEventListener('change',()=>{kUpd();if(!editId){const k=rv('fKind');sv('fRep',['abone','fatura','kart','kmh'].includes(k)?'her':k==='diger'?'tek':'taksit')}repVis()});
 F('fCancel').addEventListener('click',()=>dlg.close());
 F('f').addEventListener('submit',e=>{
   e.preventDefault();
-  const name=F('fName').value.trim(),amt=num(F('fAmt').value),tv=num(F('fTot').value);
-  if(!name||(!amt&&!tv)){F('fErr').textContent=!name?'Ödemeye bir ad ver.':'Aylık tutarı ya da toplam kalan borcu yaz.';F('fErr').hidden=false;return}
+  const card=rv('fKind')==='kart',name=F('fName').value.trim(),amt=card?0:num(F('fAmt').value),tv=num(F('fTot').value);
+  const ce=card?num(F('fEk').value):0,ca=card?num(F('fAs').value):0,cl=card?num(F('fLim').value):0;
+  const bad=!name?'Ödemeye bir ad ver.':card?(ca&&!ce?'Dönem borcunu da yaz; ekstrede asgarinin yanında yazar.':ca>ce+.005?'Asgari ödeme dönem borcundan büyük olamaz.':''):(!amt&&!tv?'Aylık tutarı ya da toplam kalan borcu yaz.':'');
+  if(bad){F('fErr').textContent=bad;F('fErr').hidden=false;return}
   const it=editId?S.items.find(x=>x.id===editId):null,rep=rv('fRep')||'taksit';
   let n,start;
-  if(rep==='taksit'){n=int(F('fN').value,2,120,12);const k=int(F('fK').value,1,n,1);start=addM(M,-(k-1))}
+  if(card){n=0;start=it&&isCard(it)?(M<it.start?M:it.start):M}
+  else if(rep==='taksit'){n=int(F('fN').value,2,120,12);const k=int(F('fK').value,1,n,1);start=addM(M,-(k-1))}
   else if(rep==='her'){n=0;start=it&&it.n===0?it.start:M}
   else{n=1;start=it&&it.n===1?it.start:M}
   const o={name,kind:rv('fKind')||'diger',bank:F('fBank').value.trim().slice(0,40),amt,day:F('fDay').value.trim()===''?0:int(F('fDay').value,1,31,15),start,n,pocket:rv('fPock')||'banka',note:F('fNote').value.trim()};
   const id=it?it.id:uid(),old=it?it.start:null;
   mutate(()=>{
-    if(it){Object.assign(it,o);if(n!==0)delete it.end;const ov=num(F('fOver').value);if(ov)(S.over[M]||(S.over[M]={}))[it.id]=ov;else if(S.over[M])delete S.over[M][it.id]}
+    if(it){Object.assign(it,o);if(n!==0)delete it.end;if(!card){const ov=num(F('fOver').value);if(ov)(S.over[M]||(S.over[M]={}))[it.id]=ov;else if(S.over[M])delete S.over[M][it.id]}}
     else S.items.push({id,...o});
+    const c=S.items.find(x=>x.id===id);
+    if(card){if(cl)c.lim=cl;else delete c.lim;if(ce)(S.ekst[M]||(S.ekst[M]={}))[id]={e:ce,a:ca||asgOf(ce,cl)};else if(S.ekst[M])delete S.ekst[M][id];cardSync(M,id)}
+    else delete c.lim;
     if(n>1)for(let m=start;m<M&&(!old||m<old);m=addM(m,1)){const p=S.paid[m]||(S.paid[m]={});if(!p[id])p[id]=1}
     const t=S.items.find(x=>x.id===id);
     if(!tv){delete t.tot;delete t.totM;delete t.totB}
@@ -950,7 +1096,7 @@ F('f').addEventListener('submit',e=>{
   },(it?name+' güncellendi':name+' eklendi')+(n>1&&start<M&&(!old||start<old)?'. Önceki taksitler ödenmiş sayıldı.':''));
   dlg.close();
 });
-F('fDel').addEventListener('click',()=>{const id=editId,it=S.items.find(x=>x.id===id);if(!it)return;mutate(()=>{S.items=S.items.filter(x=>x.id!==id);for(const k of['paid','over','part'])for(const m in S[k])delete S[k][m][id]},it.name+' silindi');dlg.close()});
+F('fDel').addEventListener('click',()=>{const id=editId,it=S.items.find(x=>x.id===id);if(!it)return;mutate(()=>{S.items=S.items.filter(x=>x.id!==id);for(const k of['paid','over','part','ekst'])for(const m in S[k])delete S[k][m][id]},it.name+' silindi');dlg.close()});
 F('fEnd').addEventListener('click',()=>{const it=S.items.find(x=>x.id===editId);if(!it)return;mutate(()=>{it.end=M},it.name+' '+mName(M)+' ayından sonra listeden çıkacak');dlg.close()});
 
 /* backup */
@@ -958,10 +1104,10 @@ $('#bCopy').addEventListener('click',async()=>{const txt=JSON.stringify(S);try{a
 $('#bLoad').addEventListener('click',()=>{
   let raw;try{raw=JSON.parse($('#bTxt').value)}catch(e){toast('Metin okunamadı, tamamını yapıştırdığından emin ol');return}
   if(raw&&Array.isArray(raw.ekle)){
-    const add=norm({items:raw.ekle}).items;if(!add.length){toast('Eklenecek ödeme bulunamadı');return}
+    const nv=norm({items:raw.ekle,ekst:raw.ekst}),add=nv.items;if(!add.length){toast('Eklenecek ödeme bulunamadı');return}
     const wipe=S.sample&&confirm('Uygulamada hâlâ örnek kayıtlar var. Önce örnekler silinsin mi? (Tamam: sil ve ekle, İptal: örneklerin yanına ekle)');
     const base=wipe?[]:S.items,nU=add.filter(it=>base.some(x=>x.id===it.id)).length,nA=add.length-nU;
-    mutate(()=>{if(wipe)S=blank();for(const it of add){const k=S.items.findIndex(x=>x.id===it.id);if(k>=0)S.items[k]=it;else S.items.push(it)}if(RE.test(raw.since||'')&&(!S.since||raw.since<S.since))S.since=raw.since},(nA?nA+' ödeme eklendi':'')+(nA&&nU?', ':'')+(nU?nU+' ödeme güncellendi':'')+'. Diğer kayıtların silinmedi.');
+    mutate(()=>{if(wipe)S=blank();for(const it of add){const k=S.items.findIndex(x=>x.id===it.id);if(k>=0)S.items[k]=it;else S.items.push(it)}for(const[m,o]of Object.entries(nv.ekst))for(const[id,x]of Object.entries(o))if(add.some(i=>i.id===id))(S.ekst[m]||(S.ekst[m]={}))[id]=x;if(RE.test(raw.since||'')&&(!S.since||raw.since<S.since))S.since=raw.since},(nA?nA+' ödeme eklendi':'')+(nA&&nU?', ':'')+(nU?nU+' ödeme güncellendi':'')+'. Diğer kayıtların silinmedi.');
     $('#bTxt').value='';return;
   }
   const v=norm(raw);mutate(()=>{S=v},'Yedek yüklendi');
