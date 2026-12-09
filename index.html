@@ -527,7 +527,7 @@ const ICO={
   arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
 const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+'</svg>';
 const Q=k=>'<button type="button" class="q" data-q="'+k+'" aria-expanded="false" aria-label="'+GL[k][0]+' ne demek?">?</button>';
-const K='odeme-takibi-v1',VER='9',VDATE='8 Aralık 2026';
+const K='odeme-takibi-v1',VER='10',VDATE='9 Aralık 2026',VNEW='Bilgi bağlantıları artık var olan kayıtları da güncelleyebiliyor.';
 const GH=/github\.io$/.test(location.hostname);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -708,17 +708,18 @@ function carryOf(m){
 function calc(m){
   if(memo[m])return memo[m];
   const list=dueList(m,S),inc=incOf(m),advIn=S.adv.filter(a=>a.month===m),car=carryOf(m),B=budOf(m);
-  const P={elden:{inc:inc.cash,car:car.elden,due:0,paid:0,sp:0},banka:{inc:inc.bank+inc.extra,car:car.banka,due:0,paid:0,sp:0}};
+  const P={elden:{inc:inc.cash,car:car.elden,due:0,paid:0,sp:0,pre:0},banka:{inc:inc.bank+inc.extra,car:car.banka,due:0,paid:0,sp:0,pre:0}},pre0=!inc.own&&!inc.from;
   for(const a of advIn)P[a.pocket].inc+=a.amt;
   for(const d of list){
     const f=S.paid[m]?.[d.id];d.full=!!f;d.paid=d.full;d.when=typeof f==='string'&&RD.test(f)?f:'';
     d.pa=d.full?d.amt:Math.min(d.amt,partSum(m,d.id));d.rest=r2(d.amt-d.pa);
     if(d.card&&d.ek&&!d.full)d.roll=Object.keys(S.ekst).some(k=>k>m&&S.ekst[k]?.[d.id]);
     P[d.pocket].due+=d.amt;P[d.pocket].paid+=d.pa;
+    if(d.full&&f===1&&pre0)P[d.pocket].pre+=d.pa; // taksit assumed paid before any salary was entered: not taken from tracked money
   }
   for(const e of S.exp[m]||[])P[e.p==='banka'?'banka':'elden'].sp+=+e.a||0;
   const spent=P.elden.sp+P.banka.sp,R=Math.max(0,B-spent);
-  for(const k of['elden','banka']){const q=P[k];q.cash=q.inc+q.car-q.paid-q.sp;q.left=q.inc+q.car-q.due-q.sp}
+  for(const k of['elden','banka']){const q=P[k];q.cash=q.inc+q.car-(q.paid-q.pre)-q.sp;q.left=q.inc+q.car-(q.due-q.pre)-q.sp}
   const sh=share(P.elden.left,P.banka.left,R);P.elden.res=sh[0];P.banka.res=sh[1];
   const t={inc:P.elden.inc+P.banka.inc,car:P.elden.car+P.banka.car,due:P.elden.due+P.banka.due,paid:P.elden.paid+P.banka.paid,spent,B,R};
   t.open=r2(t.due-t.paid);t.left=P.elden.left+P.banka.left-R;t.now=P.elden.cash+P.banka.cash;
@@ -1123,18 +1124,33 @@ render();
 
 $('#verT').textContent='Sürüm '+VER+' · '+VDATE;
 
-/* one-tap import link: #ekle=<base64url JSON>; adds only items that are not in the app yet */
+/* one-tap link: #ekle=<base64url JSON> with {ekle:[add if missing], guncelle:[replace or add], sil:[ids], ekst:{}, since} */
 function hashImport(){
   const h=location.hash;if(!/^#ekle=/.test(h))return'';
   history.replaceState(null,'',location.pathname+location.search);
   let raw;try{const b=h.slice(6).replace(/-/g,'+').replace(/_/g,'/');raw=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}catch(e){return'Bağlantıdaki bilgiler okunamadı. Bağlantının tamamını açtığından emin ol.'}
-  if(!raw||!Array.isArray(raw.ekle))return'';
-  const nv=norm({items:raw.ekle,ekst:raw.ekst}),neu=nv.items.filter(i=>!S.items.some(x=>x.id===i.id)),have=nv.items.length-neu.length;
-  if(!neu.length)return'Bu bağlantıdaki '+nv.items.length+' ödemenin hepsi zaten uygulamada. Hiçbir şey değişmedi.';
-  if(!confirm('Bu bağlantıdan '+neu.length+' ödeme eklenecek'+(have?' ('+have+' tanesi zaten var, onlara dokunulmayacak)':'')+(S.sample?'. Örnek kayıtlar silinecek':'')+'. Devam edilsin mi?'))return'Ekleme iptal edildi.';
+  if(!raw||typeof raw!=='object')return'';
+  const ek=Array.isArray(raw.ekle)?raw.ekle:[],gu=Array.isArray(raw.guncelle)?raw.guncelle:[],del=(Array.isArray(raw.sil)?raw.sil:[]).map(String);
+  const N=norm({items:ek.concat(gu),ekst:raw.ekst}),gid=new Set(gu.filter(i=>i&&i.id).map(i=>String(i.id))),by=new Map();for(const it of N.items)by.set(it.id,it);
+  const cur=id=>S.items.find(x=>x.id===id),js=x=>JSON.stringify(x);
+  const ekSame=id=>Object.entries(N.ekst).every(([m,o])=>!o[id]||js(S.ekst[m]?.[id])===js(o[id]));
+  const add=[...by.values()].filter(i=>!cur(i.id)),upd=[...by.values()].filter(i=>gid.has(i.id)&&cur(i.id)&&!(js(norm({items:[cur(i.id)]}).items[0])===js(i)&&ekSame(i.id))),rm=S.items.filter(x=>del.includes(x.id)&&!by.has(x.id));
+  if(!add.length&&!upd.length&&!rm.length)return'Bu bağlantıdaki bilgilerin hepsi zaten uygulamada. Hiçbir şey değişmedi.';
+  const nm=a=>a.map(i=>'• '+i.name).join('\n');
+  if(!confirm('Bu bağlantıyla:'+(add.length?'\n\nEklenecek:\n'+nm(add):'')+(upd.length?'\n\nYeni bilgilerle güncellenecek:\n'+nm(upd):'')+(rm.length?'\n\nSilinecek:\n'+nm(rm):'')+(S.sample?'\n\nÖrnek kayıtlar da silinecek.':'')+'\n\nDevam edilsin mi?'))return'İptal edildi, hiçbir şey değişmedi.';
   const wipe=S.sample;
-  mutate(()=>{if(wipe)S=blank();for(const it of neu)S.items.push(it);for(const[m,o]of Object.entries(nv.ekst))for(const[id,x]of Object.entries(o))if(neu.some(i=>i.id===id)&&!S.ekst[m]?.[id])(S.ekst[m]||(S.ekst[m]={}))[id]=x;if(RE.test(raw.since||'')&&(!S.since||raw.since<S.since))S.since=raw.since});
-  return neu.length+' ödeme eklendi'+(have?', zaten olan '+have+' ödemeye dokunulmadı':'')+'. Diğer kayıtların silinmedi.';
+  mutate(()=>{
+    if(wipe)S=blank();
+    S.items=S.items.filter(x=>!rm.some(r=>r.id===x.id));
+    for(const r of rm)for(const k of['paid','over','part','ekst'])for(const m in S[k])delete S[k][m][r.id];
+    for(const it of upd){const k=S.items.findIndex(x=>x.id===it.id);if(k>=0)S.items[k]=it}
+    for(const it of add)S.items.push(it);
+    const done=new Set(add.concat(upd).map(i=>i.id));
+    for(const[m,o]of Object.entries(N.ekst))for(const[id,x]of Object.entries(o))if(done.has(id)&&(gid.has(id)||!S.ekst[m]?.[id])){(S.ekst[m]||(S.ekst[m]={}))[id]=x;cardSync(m,id)}
+    for(const it of add.concat(upd))if(it.n>1)for(let m=it.start;m<CUR;m=addM(m,1)){const p=S.paid[m]||(S.paid[m]={});if(!p[it.id])p[it.id]=1}
+    if(RE.test(raw.since||'')&&(!S.since||raw.since<S.since))S.since=raw.since;
+  });
+  return[add.length?add.length+' ödeme eklendi':'',upd.length?upd.length+' ödeme güncellendi':'',rm.length?rm.length+' ödeme silindi':''].filter(Boolean).join(', ')+'. Diğer kayıtların silinmedi.';
 }
 
 /* phone app: offline cache and install */
@@ -1153,7 +1169,7 @@ if(GH){
     location.replace(location.pathname+'?g='+Date.now());
   });
   let seenV=null;try{seenV=localStorage.getItem(K+'-ver');localStorage.setItem(K+'-ver',VER)}catch(e){}
-  const upMsg=seenV!==VER&&!S.sample?'Uygulama güncellendi: Sürüm '+VER+'. Kredi kartında artık ekstre, asgari ödeme ve kart kapanma uyarısı var.':'';
+  const upMsg=seenV!==VER&&!S.sample?'Uygulama güncellendi: Sürüm '+VER+'. '+VNEW:'';
   const hashMsg=hashImport();
   if(hashMsg||upMsg)toast(hashMsg||upMsg,null,10000);
   addEventListener('hashchange',()=>{const m=hashImport();if(m)toast(m,null,10000)});
