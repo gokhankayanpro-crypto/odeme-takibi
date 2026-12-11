@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ödeme Takibi</title>
-<meta name="claude:search" content="A Turkish monthly payment tracker for bills, rent, loans and credit cards. Bottom tabs switch between this month, debts, wallet and settings; a blue header shows what is left after all payments with a line of the month's due days, and each payment is ticked off in a list. Adding a payment starts by picking its type from tiles such as electricity, water, gas, phone, rent or credit card.">
+<meta name="claude:search" content="A Turkish monthly payment tracker for bills, rent, loans and credit cards, with a glossy 3D look and a plain option. Bottom tabs switch between this month, debts, wallet and settings; a blue-to-violet header card shows what is left after all payments above a line of the month's due days, and each payment is ticked off in a list, with confetti when the month is done. A payment is added by picking a type tile, and can be put in Google Calendar or backed up with a copied text.">
 <meta name="theme-color" content="#2563eb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ödemeler">
@@ -576,7 +576,7 @@ dialog::backdrop{background:rgba(10,18,40,.42);-webkit-backdrop-filter:blur(6px)
       </section>
       <section class="card" aria-labelledby="rt">
         <div class="ch" data-i="cal"><h2 id="rt">Hatırlatıcılar</h2></div>
-        <p class="hint">Telefonunun takvimi her ödemeyi son gününden bir gün önce ve son günü saat 10:00 hatırlatsın. Tek bir ödeme için ödemenin adına dokunup “Takvime ekle”yi de kullanabilirsin.</p>
+        <p class="hint" id="calH">Telefonunun takvimi her ödemeyi son gününden bir gün önce ve son günü saat 10:00 hatırlatsın. Tek bir ödeme için ödemenin adına dokunup “Takvime ekle”yi de kullanabilirsin.</p>
         <div class="ib"><button class="btn gh" id="calAll" type="button">Tümünü takvime ekle</button></div>
         <p class="hint" id="calT">İnen takvim dosyasını açıp “Ekle”ye dokun. Son ödeme günü yazılmamış ödemeler eklenmez.</p>
       </section>
@@ -1494,7 +1494,14 @@ function renderBk(){
   $('#bkN').hidden=!show;
   if(show)$('#bkNt').textContent=(at?'Son yedeğin '+days+' gün önce alındı. ':'Henüz yedek almadın. ')+'Kayıtların yalnızca bu cihazda duruyor; telefon değişir ya da tarayıcı verileri silinirse kaybolur. Yedeği WhatsApp, Drive ya da e-postayla kendine gönder.';
   $('#bkLast').textContent=at?'Son yedek: '+new Date(at).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})+'.':'Henüz yedek alınmadı.';
-  $('#bkSh').hidden=!SHF;$('#bkNsh').hidden=!SHF;
+  $('#bkSh').hidden=!SHF||!LOCALONLY;$('#bkNsh').hidden=!SHF;
+}
+/* inside Claude the page cannot download files or open the share sheet: offer only what works there */
+if(!LOCALONLY){
+  $('#bkDl').hidden=true;$('#calAll').hidden=true;$('#pIcs').hidden=true;
+  $('#bkInfo').textContent='Kayıtların Claude hesabında duruyor. Bir kopyasını da saklamak istersen aşağıdaki “Yedeği kopyala” ile kopyalayıp kendine gönder. Bir yedek dosyasını “Dosyadan yükle” ile geri yükleyebilirsin.';
+  $('#calH').textContent='Claude içinde takvim dosyası inmez. Tek bir ödemeyi, adına dokunup “Google Takvim” ile ekleyebilirsin.';
+  $('#calT').innerHTML='Hepsini birden eklemek için <a href="https://gokhankayanpro-crypto.github.io/odeme-takibi/" target="_blank" rel="noopener">uygulamanın telefon sürümünü</a> aç.';
 }
 $('#bkDl').addEventListener('click',bkDownload);$('#bkNdl').addEventListener('click',bkDownload);
 $('#bkSh').addEventListener('click',bkShare);$('#bkNsh').addEventListener('click',bkShare);
