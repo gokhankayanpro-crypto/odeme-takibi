@@ -48,3 +48,9 @@ NODE_PATH=$(npm root -g) node test/smoke.js . [eski-sürüm-klasörü|-] [ekran-
 ```
 
 Playwright ile rehberi, 3B ve sade görünümü, yedeği, takvim dosyasını, 360 piksel genişlikte taşmayı ve eski sürümle aynı rakamları kontrol eder.
+
+```
+NODE_PATH=$(npm root -g) node test/claude.js .
+```
+
+Claude içinde açıldığında dosya düğmelerinin yalnızca indirme izni varken göründüğünü, vazgeçilen ya da kaydedilemeyen dosya için yanlış "indirildi" denmediğini kontrol eder.
