@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ödeme Takibi</title>
 <meta name="claude:search" content="A Turkish monthly payment tracker for bills, rent, loans and credit cards. Bottom tabs switch between this month, debts, wallet and settings; a blue header shows what is left after all payments with a line of the month's due days, and each payment is ticked off in a list. Adding a payment starts by picking its type from tiles such as electricity, water, gas, phone, rent or credit card.">
-<meta name="theme-color" content="#0a5cff">
+<meta name="theme-color" content="#2563eb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ödemeler">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -85,7 +85,7 @@ body[data-tab=home] .tdy{border-color:rgba(255,255,255,.55)}
 .dchip small{font-size:14px;color:var(--mut)}
 .dchip b{font-weight:800;font-size:20px;white-space:nowrap}
 .dchip>svg{width:20px;height:20px;color:var(--mut)}
-.gh{display:flex;align-items:center;gap:8px;margin:10px 0 0}
+div.gh{display:flex;align-items:center;gap:8px;margin:10px 0 0}
 .gh h2{font-size:20px}
 .gh>span{color:var(--mut);font-weight:600}
 .gh b{margin-left:auto;font-weight:800;font-size:18px;white-space:nowrap}
@@ -255,6 +255,7 @@ dialog::backdrop{background:rgba(8,12,24,.55)}
 .pbar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--pay)}
 .pst{margin:0;font-weight:700}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.hist:empty{display:none}
 .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
 .acts div{display:flex;flex-wrap:wrap;gap:8px}
 .err{color:var(--due);font-size:14px;margin:0;font-weight:600}
@@ -291,7 +292,154 @@ body[data-tab=home] .tdy{border-color:var(--edge)}
 .wrap{padding-bottom:110px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* parts of the 3B look (.d3) are hidden in the Sade look; .n3 only in Sade */
+.d3{display:none!important}
+.hq{width:40px;height:40px;border-radius:50%;border:1px solid var(--edge);background:transparent;color:inherit;font:800 18px/1 Figtree,system-ui,sans-serif;cursor:pointer;display:grid;place-items:center;padding:0;flex:none}
+body[data-tab=home] .hq{border-color:rgba(255,255,255,.55)}
+#today:not([hidden])~.hq{display:none}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:st}
+.steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;counter-increment:st;line-height:1.45}
+.steps li::before{content:counter(st);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--blueT);color:var(--blue);font-weight:800}
+.steps b{display:block;font-size:17px}
+.steps li>span>span{display:block;color:var(--mut);font-size:15px}
+.cal{display:flex;flex-wrap:wrap;gap:8px}
+a.btn{text-decoration:none}
+.gzl{margin:0;font-size:14px;line-height:1.45;padding:10px 12px;border-radius:12px;background:var(--blueT)}
+.gzl a{font-weight:700;color:var(--blue)}
+a.sis{display:flex;align-items:center;gap:14px;color:var(--ink);text-decoration:none}
+.sis>span:nth-child(2){flex:1;display:grid;gap:2px;line-height:1.35}
+.sis small{font-size:14px;color:var(--mut)}
+.sis b{font-size:18px;font-weight:800}
+.sis>svg{width:20px;height:20px;color:var(--mut)}
+.bkn>span:first-child{flex:1 1 220px}
+fieldset .seg span{min-height:44px}
+@media(min-width:900px){body[data-tab=home] .hq{border-color:var(--edge)}}
+/* large text (Diğer › Görünüm › Yazı boyutu): everything about 12% larger */
+:root[data-yazi=b] .wrap,:root[data-yazi=b] .s1,:root[data-yazi=b] dialog form{zoom:1.12}
+:root[data-yazi=b] .tabs button{font-size:14.5px}
+:root[data-yazi=b] .fab{font-size:19px}
+:root[data-yazi=b] .toast,:root[data-yazi=b] .tip{font-size:16px}
 </style>
+<style id="t3b">
+/* 3B görünüm: ışık, derinlik ve gölge. Diğer › Görünüm › “Sade” seçilince bu sayfa kapanır (media="not all").
+   Hesaplar ve yazılar aynı; yalnızca görünüş değişir. Zemin açık kalır, yazılar düz zeminde durur. */
+:root{--bg:light-dark(#edf1fa,#070b15);--panel:light-dark(#fff,#111a2c);--field:light-dark(#f6f8fd,#0c1322);--line:light-dark(#e3e8f2,#222c40);--edge:light-dark(#ccd4e2,#34415b);
+ --c1:light-dark(#fff,#142036);--c2:light-dark(#f5f8ff,#0f1828);--hl:light-dark(rgba(255,255,255,.95),rgba(255,255,255,.07));
+ --sh3:0 1px 0 var(--hl) inset,0 1px 2px light-dark(rgba(20,35,90,.06),rgba(0,0,0,.4)),0 12px 24px -12px light-dark(rgba(30,60,160,.24),rgba(0,0,0,.85)),0 30px 52px -36px light-dark(rgba(30,60,160,.42),rgba(0,0,0,.9));
+ --sh2:0 1px 0 var(--hl) inset,0 0 0 1px light-dark(rgba(30,50,110,.07),rgba(255,255,255,.06)) inset,0 2px 0 light-dark(rgba(30,50,110,.1),rgba(0,0,0,.5)),0 8px 16px -10px light-dark(rgba(30,60,160,.32),rgba(0,0,0,.8));
+ --au1:light-dark(rgba(96,165,250,.34),rgba(37,99,235,.3));--au2:light-dark(rgba(192,132,252,.26),rgba(124,58,237,.24));--au3:light-dark(rgba(52,211,153,.18),rgba(16,185,129,.13));
+ --hg1:light-dark(#2563eb,#1d4ed8);--hg2:light-dark(#4338ca,#3730a3);--hg3:light-dark(#7c3aed,#5b21b6);--key:#1e3a8a}
+.d3{display:block!important}.n3{display:none!important}
+/* the luminous ground */
+html{background:var(--bg)}
+body{background:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 42% at 0% 0%,var(--au1),transparent 72%),radial-gradient(60% 38% at 100% 8%,var(--au2),transparent 72%),radial-gradient(80% 46% at 50% 108%,var(--au3),transparent 72%)}
+h1,h2{letter-spacing:-.025em}
+/* top bar: frosted glass, blue on the month screen */
+.top{background:color-mix(in srgb,var(--bg) 70%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px);border-bottom-color:transparent}
+.mb,.tdy,.hq{transition:transform .12s}
+.mb:active,.tdy:active,.hq:active{transform:scale(.94)}
+.hq{background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:var(--sh2);border:0}
+/* month screen: a lit glass field */
+.hero{background:radial-gradient(80% 60% at 100% 0%,rgba(255,255,255,.24),transparent 60%),radial-gradient(70% 55% at 0% 100%,rgba(236,72,153,.3),transparent 65%),repeating-radial-gradient(circle at 100% 0%,rgba(255,255,255,.05) 0 1px,transparent 1px 26px),linear-gradient(160deg,var(--hg1),var(--hg2) 58%,var(--hg3));overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 -3px 0 rgba(0,0,0,.12) inset,0 24px 40px -20px rgba(67,56,202,.65)}
+.hero>*{position:relative;z-index:1}
+.hero .big{text-shadow:0 2px 0 rgba(0,0,0,.12),0 12px 30px rgba(0,0,40,.35)}
+.art{position:absolute!important;z-index:0!important;top:0;right:2px;width:112px;height:112px;pointer-events:none;animation:fo3 6s ease-in-out infinite;filter:drop-shadow(0 12px 16px rgba(10,10,60,.4))}
+.art svg{display:block;width:100%;height:100%;overflow:visible;fill:revert;stroke:revert;stroke-width:revert}
+@keyframes fo3{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-2deg)}}
+.hero .hl{max-width:calc(100% - 96px)}
+.hbtn{background:linear-gradient(180deg,#fff,#e6eeff);color:#1d4ed8;box-shadow:0 1px 0 #fff inset,0 -3px 0 rgba(29,78,216,.16) inset,0 4px 0 rgba(10,20,60,.3),0 14px 24px -10px rgba(0,0,30,.55);transition:transform .12s,box-shadow .12s}
+.hbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #fff inset,0 1px 0 rgba(10,20,60,.3)}
+.pg{height:12px;border-radius:6px;background:rgba(0,0,40,.24);box-shadow:inset 0 2px 3px rgba(0,0,40,.4),0 1px 0 rgba(255,255,255,.2)}
+.pg i{border-radius:6px;background:linear-gradient(180deg,#d1fae5,#34d399 50%,#059669);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(52,211,153,.65)}
+.d1{background:radial-gradient(circle at 35% 30%,#d1fae5,#34d399 60%,#059669);box-shadow:0 0 6px rgba(52,211,153,.7)}
+.ml .tr{height:6px;top:29px;border-radius:3px;background:rgba(0,0,40,.22);box-shadow:inset 0 1px 2px rgba(0,0,40,.4)}
+.ml .tr i{border-radius:3px;background:linear-gradient(180deg,#fff,rgba(255,255,255,.62));box-shadow:0 0 10px rgba(255,255,255,.5)}
+.ml .s{background:radial-gradient(circle at 35% 30%,#bfdbfe,#3b82f6 55%,#1e3a8a);box-shadow:0 0 0 3px #fff,0 5px 10px rgba(0,0,40,.5)}
+.ml .s.p{background:radial-gradient(circle at 35% 30%,#d1fae5,#34d399 55%,#047857)}
+.ml .s.l{background:radial-gradient(circle at 35% 30%,#fee2e2,#ef4444 55%,#991b1b);animation:pu3 1.8s ease-in-out infinite}
+@keyframes pu3{0%,100%{box-shadow:0 0 0 3px #fff,0 5px 10px rgba(0,0,40,.5)}50%{box-shadow:0 0 0 3px #fff,0 0 0 8px rgba(255,90,82,.35),0 5px 10px rgba(0,0,40,.5)}}
+.pk div{background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.08));box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 0 0 1px rgba(255,255,255,.14) inset,0 12px 20px -12px rgba(0,0,40,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hero .q,.dh .q{box-shadow:0 2px 6px rgba(0,0,40,.3)}
+/* clay icons */
+.cat{background:linear-gradient(145deg,color-mix(in srgb,var(--c,var(--blue)) 48%,#fff),var(--c,var(--blue)) 72%);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(0,0,0,.14) inset,0 7px 14px -6px color-mix(in srgb,var(--c,var(--blue)) 70%,transparent)}
+.cat svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.28))}
+.ok .cat{filter:saturate(.3);opacity:.75}
+/* payments: each one a raised card */
+.list{display:grid;gap:10px;margin-top:10px}
+.it{padding:12px;border-bottom:0!important;border-radius:20px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:var(--sh2)}
+.it.late{box-shadow:var(--sh2),inset 4px 0 0 var(--due)}
+.it.ok{background:color-mix(in srgb,var(--c1) 64%,transparent)}
+.ck{border:0;background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:0 0 0 2px var(--edge) inset,0 1px 0 var(--hl),0 5px 12px -6px light-dark(rgba(20,40,110,.5),rgba(0,0,0,.8));transition:transform .12s,box-shadow .12s}
+.ck:hover{box-shadow:0 0 0 2px var(--pay) inset,0 5px 12px -6px rgba(22,163,74,.5)}
+.ck:active{transform:scale(.9)}
+.ok .ck{background:radial-gradient(circle at 35% 28%,#a7f3d0,#16a34a 58%,#14532d);box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 14px -4px rgba(22,163,74,.7);color:#fff}
+.pill{background:light-dark(#eef2fb,#1a2338);box-shadow:0 0 0 1px light-dark(rgba(60,80,140,.12),rgba(255,255,255,.08)) inset}
+.pill.soon{background:var(--ambT);box-shadow:0 0 0 1px color-mix(in srgb,var(--ambI) 22%,transparent) inset}
+.pill.ok{background:var(--payT);box-shadow:0 0 0 1px color-mix(in srgb,var(--pay) 22%,transparent) inset}
+.pill.late{background:linear-gradient(180deg,#f87171,#dc2626);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 3px 8px -3px rgba(220,38,38,.6)}
+.done{background:linear-gradient(135deg,var(--payT),color-mix(in srgb,var(--payT) 82%,var(--pay)));box-shadow:var(--sh2)}
+.done svg{filter:drop-shadow(0 2px 3px rgba(0,160,90,.4))}
+.empty{background:color-mix(in srgb,var(--c1) 60%,transparent)}
+.dchip,.note,.inst,.tchip{border:0;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:var(--sh2)}
+/* cards */
+.card{border-radius:26px;background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:var(--sh3)}
+.dh{background:radial-gradient(80% 70% at 100% 0%,rgba(255,255,255,.22),transparent 60%),linear-gradient(155deg,#4338ca,#7c3aed 58%,#db2777);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 22px 40px -20px rgba(124,58,237,.6)}
+.dh .big{text-shadow:0 2px 0 rgba(0,0,0,.12),0 12px 30px rgba(0,0,40,.35)}
+.wal,.bks summary{border:0;background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:var(--sh2)}
+/* bars: tubes lit from above */
+.btrack,.wbar,.track,.pp,.pbar,.bks .sh,.plan .pb{box-shadow:inset 0 2px 3px light-dark(rgba(20,40,110,.16),rgba(0,0,0,.5))}
+.btrack i,.bks .sh i,.plan .cur .pb i,.wbar .mu{background:linear-gradient(180deg,#93c5fd,#2563eb 55%,#1d4ed8);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.plan .pb i{background:linear-gradient(180deg,color-mix(in srgb,#93c5fd 70%,var(--panel)),color-mix(in srgb,#2563eb 55%,var(--panel)))}
+.track i,.pp i,.pbar i,.wbar .mp{background:linear-gradient(180deg,#86efac,#16a34a 55%,#15803d);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.btrack.over i{background:linear-gradient(180deg,#fca5a5,#dc2626 55%,#991b1b)}
+.wbar .ms{background:linear-gradient(180deg,#cbd5e1,#64748b 55%,#475569)}
+.dot.mp,.dot.mu,.dot.ms{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.3)}
+/* buttons: keys that press down */
+.btn{background:linear-gradient(180deg,#6aa5ff,#2563eb 52%,#1d4ed8);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 -2px 0 rgba(0,0,40,.18) inset,0 3px 0 var(--key),0 12px 20px -10px rgba(37,99,235,.85);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 1px 0 var(--key)}
+.btn.gh{border:0;color:var(--ink);background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:var(--sh2)}
+.btn.gh:active{box-shadow:0 0 0 1px var(--line) inset}
+.btn.dn{border:0;color:var(--due);background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:var(--sh2),0 0 0 1.5px color-mix(in srgb,var(--due) 55%,transparent) inset}
+.fab{background:linear-gradient(180deg,#6aa5ff,#2563eb 52%,#1d4ed8);box-shadow:0 1px 0 rgba(255,255,255,.45) inset,0 -2px 0 rgba(0,0,40,.18) inset,0 4px 0 var(--key),0 16px 28px -10px rgba(37,99,235,.85);transition:transform .12s,box-shadow .12s}
+.fab:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 1px 0 var(--key),0 6px 12px -8px rgba(37,99,235,.8)}
+.fab svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+/* choices and fields */
+.seg span{border:0;background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:var(--sh2)}
+.seg input:checked+span{background:linear-gradient(180deg,#6aa5ff,#2563eb 55%,#1d4ed8);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 3px 0 var(--key),0 10px 18px -10px rgba(37,99,235,.8)}
+.tile{border:0;background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:var(--sh2);transition:transform .12s}
+.tile:hover{background:linear-gradient(180deg,var(--c1),var(--c1))}
+.tile:active{transform:translateY(2px)}
+.tile[aria-pressed=true]{box-shadow:0 0 0 2px var(--blue) inset,var(--sh2)}
+.tile .cat{width:48px;height:48px;border-radius:16px}
+input:not([type=radio]),select,textarea{border-color:var(--line);background:linear-gradient(180deg,var(--field),var(--c1));box-shadow:inset 0 2px 4px light-dark(rgba(20,40,110,.08),rgba(0,0,0,.4))}
+.chips button{border:0;background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:var(--sh2)}
+.cbox{background:linear-gradient(135deg,var(--blueT),color-mix(in srgb,var(--blueT) 40%,var(--c1)));box-shadow:0 0 0 1px color-mix(in srgb,var(--blue) 16%,transparent) inset}
+.x{background:linear-gradient(180deg,var(--c1),var(--field));box-shadow:var(--sh2)}
+/* dialogs: lit panels over a soft blur */
+dialog{background:linear-gradient(180deg,var(--c1),var(--c2));box-shadow:0 1px 0 var(--hl) inset,0 30px 80px -20px rgba(10,20,60,.6)}
+dialog::backdrop{background:rgba(10,18,40,.42);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.toast{background:color-mix(in srgb,#0b1226 88%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 16px 32px -12px rgba(0,0,30,.6)}
+.tip{background:linear-gradient(180deg,var(--c1),var(--c2));border:0;box-shadow:0 0 0 1px var(--line),0 18px 40px -12px rgba(5,10,30,.4)}
+.steps li::before{background:radial-gradient(circle at 35% 28%,#bfdbfe,#3b82f6 55%,#1e3a8a);color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 6px 12px -4px rgba(37,99,235,.6);text-shadow:0 1px 1px rgba(0,0,0,.3)}
+/* a burst of confetti when the month is fully paid */
+.confetti{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-16px;left:var(--l);width:9px;height:14px;border-radius:2px;background:var(--cc);box-shadow:inset 0 1px 0 rgba(255,255,255,.6);animation:cf3 var(--du) cubic-bezier(.25,.6,.4,1) var(--dl) forwards}
+.confetti i:nth-child(3n){border-radius:50%;width:10px;height:10px}
+@keyframes cf3{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(var(--dx),108vh) rotate(var(--r))}}
+@media(max-width:899px){
+ body{padding-bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+ body[data-tab=home] .top{background:var(--hg1)}
+ body[data-tab=home] .hq{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.4) inset}
+ .hero{position:relative}
+ .tabs{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:6px;border:0;border-radius:24px;background:color-mix(in srgb,var(--c1) 80%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);box-shadow:0 1px 0 var(--hl) inset,0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent) inset,0 18px 40px -14px rgba(20,40,120,.45)}
+ .fab{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+ .toast{bottom:calc(94px + env(safe-area-inset-bottom,0px))}
+}
+.tabs [aria-current=page] svg{background:linear-gradient(180deg,color-mix(in srgb,var(--blueT) 70%,var(--c1)),var(--blueT));box-shadow:0 1px 0 var(--hl) inset,0 4px 10px -6px rgba(37,99,235,.7)}
+@media(min-width:900px){.tabs{background:color-mix(in srgb,var(--c1) 70%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-right-color:transparent;box-shadow:1px 0 0 var(--line)}.hero{border-radius:30px}}
+</style>
+<script>try{var d=document.documentElement,p='odeme-takibi-v1-',g=localStorage.getItem(p+'gorunum')==='sade',r=localStorage.getItem(p+'renk');if(g){document.getElementById('t3b').media='not all';document.querySelector('meta[name=theme-color]').content='#0a5cff'}if(r==='l')d.dataset.theme='light';else if(r==='d')d.dataset.theme='dark';if(localStorage.getItem(p+'yazi')==='b')d.dataset.yazi='b'}catch(e){}</script>
 </head>
 <body data-tab="home">
 <header class="top">
@@ -301,13 +449,15 @@ body[data-tab=home] .tdy{border-color:var(--edge)}
       <h1 id="mon" aria-live="polite">Ödemeler</h1>
       <button class="mb" id="next" data-ic="chev" aria-label="Sonraki ay"></button>
     </div>
-    <button class="tdy" id="today" hidden>Bu aya dön</button>
+    <button class="tdy" id="today" hidden aria-label="Bu aya dön" title="Bu aya dön">Bu ay</button>
+    <button class="hq" id="helpB" type="button" aria-label="Nasıl kullanılır?">?</button>
   </div>
 </header>
 
 <main class="wrap">
   <section class="view" id="v-home" aria-label="Bu ay">
     <div class="hero" id="hero">
+      <div class="art d3" aria-hidden="true"><svg viewBox="0 0 120 120"><defs><linearGradient id="hcA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient><linearGradient id="hcB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#7c3aed"/></linearGradient><linearGradient id="hcG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#92400e"/><stop offset=".42" stop-color="#fcd34d"/><stop offset="1" stop-color="#92400e"/></linearGradient><radialGradient id="hcT" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fffbeb"/><stop offset=".5" stop-color="#fcd34d"/><stop offset="1" stop-color="#d97706"/></radialGradient><linearGradient id="hcC" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fef3c7"/><stop offset="1" stop-color="#d97706"/></linearGradient></defs><g transform="rotate(-18 60 44)"><rect x="16" y="22" width="80" height="50" rx="9" fill="url(#hcB)"/><rect x="16" y="22" width="80" height="50" rx="9" fill="url(#hcA)"/><rect x="16.5" y="22.5" width="79" height="49" rx="8.5" fill="none" stroke="#fff" stroke-opacity=".55"/><rect x="26" y="35" width="15" height="11" rx="2.5" fill="url(#hcC)"/><path d="M26 40.5h15M33.5 35v11" stroke="#b45309" stroke-opacity=".5" stroke-width=".8"/><rect x="26" y="57" width="30" height="4" rx="2" fill="#fff" opacity=".8"/><rect x="60" y="57" width="14" height="4" rx="2" fill="#fff" opacity=".55"/><circle cx="80" cy="38" r="6" fill="#fbbf24" opacity=".9"/><circle cx="87" cy="38" r="6" fill="#f87171" opacity=".8"/></g><path d="M58 98V104A22 7 0 0 0 102 104V98Z" fill="url(#hcG)"/><ellipse cx="80" cy="98" rx="22" ry="7" fill="url(#hcT)"/><ellipse cx="80" cy="98" rx="16" ry="4.6" fill="none" stroke="#b45309" stroke-opacity=".35" stroke-width="1"/><path d="M58 88V94A22 7 0 0 0 102 94V88Z" fill="url(#hcG)"/><ellipse cx="80" cy="88" rx="22" ry="7" fill="url(#hcT)"/><ellipse cx="80" cy="88" rx="16" ry="4.6" fill="none" stroke="#b45309" stroke-opacity=".35" stroke-width="1"/><path d="M58 78V84A22 7 0 0 0 102 84V78Z" fill="url(#hcG)"/><ellipse cx="80" cy="78" rx="22" ry="7" fill="url(#hcT)"/><ellipse cx="80" cy="78" rx="16" ry="4.6" fill="none" stroke="#b45309" stroke-opacity=".35" stroke-width="1"/><text x="80" y="81.5" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-weight="800" font-size="10" fill="#92400e">₺</text><path d="M24 92l2.2 5.3L31.5 99.5l-5.3 2.2L24 107l-2.2-5.3-5.3-2.2 5.3-2.2z" fill="#fff" opacity=".85"/><path d="M106 18l1.3 3.2 3.2 1.3-3.2 1.3L106 27l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#fff" opacity=".7"/></svg></div>
       <p class="hl"><span id="leftLbl">Ay sonunda kalacak</span><button class="q" id="leftQ" data-q="kalan"></button></p>
       <strong class="big" id="left">₺0</strong>
       <p class="hs" id="sub"></p>
@@ -323,6 +473,7 @@ body[data-tab=home] .tdy{border-color:var(--edge)}
     <div class="hb">
       <div class="inst" id="inst" hidden><span id="instT"></span><span class="ib"><button class="btn" id="instB" hidden>Uygulamayı yükle</button><button class="btn gh" id="instX">Kapat</button></span></div>
       <div class="note" id="sampleNote" hidden><span>Bunlar <b>örnek kayıtlar</b>. Düzenleyebilir ya da hepsini silip kendi ödemelerinle başlayabilirsin.</span><button class="btn gh" id="clearSample">Örnekleri sil</button></div>
+      <div class="note bkn" id="bkN" hidden><span><b>Yedeğini al</b><br><span id="bkNt"></span></span><span class="ib"><button class="btn" id="bkNsh" type="button" hidden>Yedeği gönder</button><button class="btn gh" id="bkNdl" type="button">Yedeği indir</button><button class="btn gh" id="bkNx" type="button">Sonra</button></span></div>
       <button class="dchip" id="dChip" hidden></button>
       <div id="list"></div>
       <p class="hint" id="lHint">Ödediğinde sağdaki daireye dokun. Bir kısmını ödediysen, tarih yazmak ya da düzenlemek istersen ödemenin adına dokun.</p>
@@ -411,19 +562,40 @@ body[data-tab=home] .tdy{border-color:var(--edge)}
   <section class="view" id="v-more" hidden aria-label="Diğer">
     <div class="col">
       <section class="card" aria-labelledby="yt">
-        <div class="ch" data-i="save"><h2 id="yt">Yedek al, yedekten yükle</h2></div>
-        <p class="hint">Yedeği kopyalayıp bir yere sakla. Telefon değiştirirken de bununla taşırsın.</p>
-        <p class="hint">Claude'un verdiği <b>ekleme metnini</b> buraya yapıştırıp “Yedekten yükle”ye basarsan mevcut kayıtların silinmez, sadece o ödemeler eklenir.</p>
-        <textarea id="bTxt" aria-label="Yedek metni"></textarea>
-        <div class="acts"><div><button class="btn gh" id="bCopy">Yedeği kopyala</button><button class="btn gh" id="bLoad">Yedekten yükle</button></div></div>
+        <div class="ch" data-i="save"><h2 id="yt">Yedek</h2></div>
+        <p class="hint" id="bkInfo">Kayıtların bu cihazda duruyor. Telefon değiştirirken ya da tarayıcı verilerini silmeden önce yedek al; yeni telefonda “Dosyadan yükle” ile kaldığın yerden devam edersin.</p>
+        <div class="ib"><button class="btn" id="bkSh" type="button" hidden>Yedeği gönder</button><button class="btn gh" id="bkDl" type="button">Yedeği indir</button><button class="btn gh" id="bkUp" type="button">Dosyadan yükle</button></div>
+        <input type="file" id="bkFile" accept=".json,.txt,application/json,text/plain" hidden>
+        <p class="hint" id="bkLast"></p>
+        <div class="sep">
+          <p class="hint">Metinle de olur: Claude’un verdiği <b>ekleme metnini</b> buraya yapıştırıp “Yedekten yükle”ye basarsan mevcut kayıtların silinmez, sadece o ödemeler eklenir. Kopyaladığın bir yedeği de buradan yükleyebilirsin.</p>
+          <textarea id="bTxt" aria-label="Yedek ya da ekleme metni"></textarea>
+          <div class="acts"><div><button class="btn gh" id="bCopy">Yedeği kopyala</button><button class="btn gh" id="bLoad">Yedekten yükle</button></div></div>
+        </div>
+        <div class="sep"><div class="ib"><button class="btn dn" id="wipeAll" type="button">Bütün kayıtları sil</button></div></div>
+      </section>
+      <section class="card" aria-labelledby="rt">
+        <div class="ch" data-i="cal"><h2 id="rt">Hatırlatıcılar</h2></div>
+        <p class="hint">Telefonunun takvimi her ödemeyi son gününden bir gün önce ve son günü saat 10:00 hatırlatsın. Tek bir ödeme için ödemenin adına dokunup “Takvime ekle”yi de kullanabilirsin.</p>
+        <div class="ib"><button class="btn gh" id="calAll" type="button">Tümünü takvime ekle</button></div>
+        <p class="hint" id="calT">İnen takvim dosyasını açıp “Ekle”ye dokun. Son ödeme günü yazılmamış ödemeler eklenmez.</p>
+      </section>
+      <section class="card" aria-labelledby="gvt" id="gorC">
+        <div class="ch" data-i="palette"><h2 id="gvt">Görünüm</h2></div>
+        <fieldset><legend>Tasarım</legend><div class="seg"><label><input type="radio" name="gGor" value="3b"><span>3B, renkli</span></label><label><input type="radio" name="gGor" value="sade"><span>Sade</span></label></div></fieldset>
+        <fieldset><legend>Renk</legend><div class="seg"><label><input type="radio" name="gRenk" value="a"><span>Otomatik</span></label><label><input type="radio" name="gRenk" value="l"><span>Açık</span></label><label><input type="radio" name="gRenk" value="d"><span>Koyu</span></label></div></fieldset>
+        <fieldset><legend>Yazı boyutu</legend><div class="seg"><label><input type="radio" name="gYazi" value="n"><span>Normal</span></label><label><input type="radio" name="gYazi" value="b"><span>Büyük</span></label></div></fieldset>
+        <p class="hint">Hesaplar her görünümde aynıdır, yalnızca görünüş değişir. Göz yoruluyorsa “Sade”yi ya da “Koyu”yu, yazılar zor okunuyorsa “Büyük”ü seç. Bu ayarlar yalnızca bu cihazda saklanır.</p>
       </section>
       <section class="card" aria-labelledby="ut">
         <div class="ch" data-i="phone"><h2 id="ut">Uygulama</h2></div>
         <p class="hint" id="stat">Yükleniyor…</p>
+        <div class="ib"><button class="btn gh" id="helpB2" type="button">Nasıl kullanılır?</button></div>
         <p class="ver" id="ver"><span id="verT"></span><button type="button" class="lnk" id="upd" hidden>Güncellemeyi denetle</button></p>
       </section>
     </div>
     <div class="col">
+      <a class="card sis" id="gtLink" href="https://gokhankayanpro-crypto.github.io/gaz-takip/" target="_blank" rel="noopener"><span class="cat" style="--c:#f4511e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.4 1.3-3.8 2.5-5 .3 1.8 1.2 2.8 2.3 3.2C11.2 8.6 11.3 5.6 12 3z"/></svg></span><span><small>Kardeş uygulama</small><b>Gaz Takip</b><small>Doğalgaz sayacını her akşam oku, kademe limitini aşma; faturan pahalı kademeden gelmesin.</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></a>
       <section class="card" aria-labelledby="gt">
         <div class="ch" data-i="book"><h2 id="gt">Bu kelimeler ne demek?</h2></div>
         <p class="hint">Uygulamadaki <b>?</b> işaretlerine dokununca da aynı açıklamayı görürsün.</p>
@@ -507,12 +679,29 @@ body[data-tab=home] .tdy{border-color:var(--edge)}
       <label class="fl" for="pDate">Ödeme tarihi<input id="pDate" type="date"></label>
     </div>
     <ul class="hist" id="pHist"></ul>
+    <div class="cal" id="pCal"><button type="button" class="btn gh" id="pIcs">Takvime ekle</button><a class="btn gh" id="pGc" target="_blank" rel="noopener">Google Takvim</a></div>
+    <p class="gzl" id="pGas" hidden>Doğalgaz faturan pahalı kademeden gelmesin: sayacını her akşam <a href="https://gokhankayanpro-crypto.github.io/gaz-takip/" target="_blank" rel="noopener">Gaz Takip</a> ile takip et.</p>
     <p class="err" id="pErr" hidden></p>
     <div class="acts">
       <div><button type="button" class="btn dn" id="pUndo">Ödemeyi geri al</button><button type="button" class="btn gh" id="pEdit">Düzenle</button></div>
       <div><button type="button" class="btn gh" id="pCancel">Kapat</button><button type="submit" class="btn" id="pSave">Kaydet</button></div>
     </div>
   </form>
+</dialog>
+
+<dialog id="hdlg" aria-labelledby="hT">
+  <div class="s1">
+    <div class="sh"><h2 id="hT">Nasıl kullanılır?</h2><button type="button" class="x" id="hX" data-ic="x" aria-label="Kapat"></button></div>
+    <ol class="steps">
+      <li><span><b>Ödemelerini ekle</b><span>Alttaki “Ekle”ye bas, türünü seç (elektrik, kira, kredi kartı, kredi…), tutarı ve son ödeme gününü yaz.</span></span></li>
+      <li><span><b>Ödeyince işaretle</b><span>Listede sağdaki daireye dokun, ödeme yeşil olur. Bir kısmını ödediysen ya da tarih yazmak istersen ödemenin adına dokun.</span></span></li>
+      <li><span><b>Maaşını yaz</b><span>Cüzdan’da elden ve karta yatan maaşını yaz. “Bu ay” ekranı, her şeyi ödedikten sonra ay sonunda ne kalacağını gösterir.</span></span></li>
+      <li><span><b>Borçlarını gör</b><span>Borçlar’da toplam borcun, bankalara göre dağılımı ve önümüzdeki 12 ayın ödemeleri var.</span></span></li>
+      <li><span><b>Hatırlatıcı kur, yedek al</b><span>Ödemenin adına dokunup “Takvime ekle” ile son günü takvimine ekle. Kayıtların bu cihazda durur; Diğer › Yedek bölümünden yedeğini kendine gönder.</span></span></li>
+    </ol>
+    <p class="hint">Renkler: kırmızı “Gecikti”, sarı son güne 3 gün ya da daha az kaldı, yeşil ödendi. Anlamadığın bir kelimenin yanındaki <b>?</b> işaretine dokun. İlk açılışta gördüklerin örnek kayıtlar; “Örnekleri sil” ile kendi ödemelerine geçersin.</p>
+    <button type="button" class="btn" id="hOk">Anladım</button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status"><span id="tMsg"></span><button id="tUndo">Geri al</button></div>
@@ -608,10 +797,11 @@ const ICO={
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
   save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
   book:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19"/>',
-  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>'};
+  arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',
+  palette:'<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-.9.8-1.7 1.7-1.7H17a4 4 0 0 0 4-4c0-4.6-4-8.2-9-8.2z"/><path d="M7.5 11h.01M10.5 7h.01M15 7.5h.01" stroke-width="3"/>'};
 const ic=k=>'<svg viewBox="0 0 24 24" aria-hidden="true">'+ICO[k]+'</svg>';
 const Q=k=>'<button type="button" class="q" data-q="'+k+'" aria-expanded="false" aria-label="'+GL[k][0]+' ne demek?">?</button>';
-const K='odeme-takibi-v1',VER='11',VDATE='9 Aralık 2026',VNEW='Yeni, sade tasarım: alttaki sekmelerle gezin, “Ekle” ile elektrik, su, doğalgaz, telefon, kira gibi türü seçerek ödeme ekle.';
+const K='odeme-takibi-v1',VER='12',VDATE='11 Aralık 2026',VNEW='Yeni 3B görünüm (istersen Diğer › Görünüm’den Sade’ye dönebilirsin), ödemeleri takvime hatırlatıcı olarak ekleme, dosyayla yedek ve “Nasıl kullanılır?” rehberi.';
 const GH=/github\.io$/.test(location.hostname);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -922,7 +1112,7 @@ function render(){
   setv('#eBud',plain(budOf(M)));
   const ex=(S.exp[M]||[]).slice().sort((a,b)=>b.d.localeCompare(a.d)),shown=showAllEx?ex:ex.slice(0,5);
   $('#eList').innerHTML=shown.map(e=>'<li><span class="nm">'+esc(e.c)+(e.d?' · '+esc(fmtD(e.d)):'')+'</span><span class="amt">'+money(e.a)+'</span><span class="mt">'+(e.p==='banka'?'karttan':'elden')+'</span><button class="lnk" data-ex="'+esc(e.id)+'">Sil</button></li>').join('')+(ex.length>5?'<li><button class="lnk" id="eMore" style="justify-self:start">'+(showAllEx?'Daha az göster':'Tümünü göster ('+ex.length+')')+'</button></li>':'');
-  renderPlan();renderAdv();renderDebts();
+  renderPlan();renderAdv();renderDebts();renderBk();
 }
 
 function renderPlan(){
@@ -990,7 +1180,22 @@ async function flush(){
   catch(e){setStat(e&&e.code==='quota_exceeded'?'Kaydedilemedi: depolama alanı doldu. Yedeği kopyala.':'Kaydedilemedi, bir sonraki değişiklikte tekrar denenecek. Bu tarayıcıda saklı.')}
   saving=false;if(again){again=false;flush()}
 }
-function mutate(fn,msg){const snap=JSON.stringify(S);fn();save();render();if(msg)toast(msg,snap)}
+const allDone=m=>{const l=calc(m).list;return l.length>0&&l.every(d=>d.full)};
+function mutate(fn,msg){
+  const snap=JSON.stringify(S);memo={};const was=allDone(M);
+  fn();save();render();
+  if(allDone(M)&&!was){msg=(msg?msg+'. ':'')+'Tebrikler! '+(M===CUR?'Bu ayın':mName(M)+' ayının')+' bütün ödemeleri yapıldı.';cheer()}
+  if(msg)toast(msg,snap);
+}
+const buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p||12)}catch(e){}};
+/* a burst of confetti (3B look only, never with reduced motion) */
+function cheer(){
+  buzz([20,60,30]);
+  try{if($('#t3b').media==='not all'||matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){return}
+  const c=document.createElement('div'),C=['#2563eb','#34d399','#fbbf24','#f472b6','#a78bfa','#38bdf8','#fb7185'];c.className='confetti';c.setAttribute('aria-hidden','true');
+  for(let i=0;i<44;i++){const e=document.createElement('i');e.style.cssText='--l:'+(Math.random()*100).toFixed(1)+'%;--cc:'+C[i%C.length]+';--dx:'+Math.round(Math.random()*160-80)+'px;--r:'+Math.round(Math.random()*900-450)+'deg;--du:'+(1.6+Math.random()*1.2).toFixed(2)+'s;--dl:'+(Math.random()*.35).toFixed(2)+'s';c.appendChild(e)}
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3400);
+}
 function toast(msg,snap,ms){
   undoSnap=snap||null;$('#tMsg').textContent=msg;$('#tUndo').hidden=!snap;
   $('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('show'),ms||6000);
@@ -1043,7 +1248,7 @@ $('#list').addEventListener('click',e=>{
   if(!t)return;
   const id=t.dataset.t,d=dueList(m,S).find(x=>x.id===id);if(!d)return;
   if(d.card){openPay(m,id);return}
-  const was=!!S.paid[m]?.[id];
+  const was=!!S.paid[m]?.[id];if(!was)buzz();
   mutate(()=>{const p=S.paid[m]||(S.paid[m]={});if(was)delete p[id];else p[id]=m===CUR?TD:dStr(m,d.day||1)},d.name+(was?': ödenmedi olarak geri alındı':': ödendi'));
 });
 $('#clearSample').addEventListener('click',()=>mutate(()=>{S=blank()},'Örnekler silindi. Gelirini ve ödemelerini girerek başla.'));
@@ -1109,6 +1314,9 @@ function openPay(m,id){
     if(d.full)h.push((d.when?fmtD(d.when):'Tarihsiz')+': tamamı ödendi');
     $('#pForm').hidden=d.full||no;$('#pSave').hidden=d.full||no;$('#pUndo').hidden=!(d.full||d.pa>0);
   }
+  const cp=calPlan(d.it);$('#pCal').hidden=!cp||!!d.adv;
+  if(cp&&!d.adv)$('#pGc').href=gcalUrl(d.it,cp);
+  $('#pGas').hidden=catOf(d)!=='dogalgaz';
   $('#pHist').innerHTML=h.length?'<li><b>Ödeme geçmişi</b></li>'+h.map(x=>'<li>'+esc(x)+'</li>').join(''):'';
   pModeVis();pdlg.showModal();
 }
@@ -1252,17 +1460,110 @@ F('fEnd').addEventListener('click',()=>{const it=S.items.find(x=>x.id===editId);
 
 /* backup */
 $('#bCopy').addEventListener('click',async()=>{const txt=JSON.stringify(S);try{await navigator.clipboard.writeText(txt);toast('Yedek kopyalandı')}catch(e){$('#bTxt').value=txt;$('#bTxt').select();toast('Yedek kutuya yazıldı, oradan kopyala')}});
-$('#bLoad').addEventListener('click',()=>{
-  let raw;try{raw=JSON.parse($('#bTxt').value)}catch(e){toast('Metin okunamadı, tamamını yapıştırdığından emin ol');return}
+function loadRaw(raw){
   if(raw&&Array.isArray(raw.ekle)){
     const nv=norm({items:raw.ekle,ekst:raw.ekst}),add=nv.items;if(!add.length){toast('Eklenecek ödeme bulunamadı');return}
     const wipe=S.sample&&confirm('Uygulamada hâlâ örnek kayıtlar var. Önce örnekler silinsin mi? (Tamam: sil ve ekle, İptal: örneklerin yanına ekle)');
     const base=wipe?[]:S.items,nU=add.filter(it=>base.some(x=>x.id===it.id)).length,nA=add.length-nU;
     mutate(()=>{if(wipe)S=blank();for(const it of add){const k=S.items.findIndex(x=>x.id===it.id);if(k>=0)S.items[k]=it;else S.items.push(it)}for(const[m,o]of Object.entries(nv.ekst))for(const[id,x]of Object.entries(o))if(add.some(i=>i.id===id))(S.ekst[m]||(S.ekst[m]={}))[id]=x;if(RE.test(raw.since||'')&&(!S.since||raw.since<S.since))S.since=raw.since},(nA?nA+' ödeme eklendi':'')+(nA&&nU?', ':'')+(nU?nU+' ödeme güncellendi':'')+'. Diğer kayıtların silinmedi.');
-    $('#bTxt').value='';return;
+    $('#bTxt').value='';return true;
   }
-  const v=norm(raw);mutate(()=>{S=v},'Yedek yüklendi');
+  const src=raw&&raw.app==='odeme-takibi'&&raw.s&&typeof raw.s==='object'?raw.s:raw;
+  if(!src||typeof src!=='object'||!Array.isArray(src.items)){toast('Bu bir Ödeme Takibi yedeği değil. Uygulamadan aldığın yedeği seç.');return false}
+  const v=norm(src);
+  if(!S.sample&&S.items.length&&!confirm('Yedekteki '+v.items.length+' ödeme yüklensin mi? Şu anki kayıtların yerine yedektekiler gelir.'))return false;
+  mutate(()=>{S=v},'Yedek yüklendi: '+v.items.length+' ödeme');return true;
+}
+$('#bLoad').addEventListener('click',()=>{
+  let raw;try{raw=JSON.parse($('#bTxt').value)}catch(e){toast('Metin okunamadı, tamamını yapıştırdığından emin ol');return}
+  if(loadRaw(raw))$('#bTxt').value='';
 });
+const PK=K+'-',lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
+const bkName=()=>'odeme-takibi-yedek-'+TD+'.json';
+const bkBlob=()=>new Blob([JSON.stringify({app:'odeme-takibi',v:1,at:Date.now(),s:S})],{type:'application/json'});
+const SHF=(()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'a.json',{type:'application/json'})]}))}catch(e){return false}})();
+function saveFile(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+function bkDone(){lsS(PK+'bk',String(Date.now()));renderBk()}
+function bkDownload(){saveFile(bkBlob(),bkName());bkDone();toast('Yedek indirildi: '+bkName()+'. Dosyayı kendine gönder ya da Drive’a koy.')}
+async function bkShare(){try{await navigator.share({files:[new File([bkBlob()],bkName(),{type:'application/json'})],title:'Ödeme Takibi yedeği'});bkDone();toast('Yedek gönderildi')}catch(e){if(e&&e.name==='AbortError')return;bkDownload()}}
+/* backup reminder: only where the records live on this device alone */
+const LOCALONLY=GH||!(window.claude&&window.claude.use);
+function renderBk(){
+  const at=+lsG(PK+'bk')||0,sn=+lsG(PK+'bks')||0,now=Date.now(),days=at?Math.floor((now-at)/864e5):0;
+  const show=LOCALONLY&&TAB==='home'&&!S.sample&&S.items.length>=3&&(!at||days>=30)&&now>=sn;
+  $('#bkN').hidden=!show;
+  if(show)$('#bkNt').textContent=(at?'Son yedeğin '+days+' gün önce alındı. ':'Henüz yedek almadın. ')+'Kayıtların yalnızca bu cihazda duruyor; telefon değişir ya da tarayıcı verileri silinirse kaybolur. Yedeği WhatsApp, Drive ya da e-postayla kendine gönder.';
+  $('#bkLast').textContent=at?'Son yedek: '+new Date(at).toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})+'.':'Henüz yedek alınmadı.';
+  $('#bkSh').hidden=!SHF;$('#bkNsh').hidden=!SHF;
+}
+$('#bkDl').addEventListener('click',bkDownload);$('#bkNdl').addEventListener('click',bkDownload);
+$('#bkSh').addEventListener('click',bkShare);$('#bkNsh').addEventListener('click',bkShare);
+$('#bkNx').addEventListener('click',()=>{lsS(PK+'bks',String(Date.now()+7*864e5));renderBk();toast('Bir hafta sonra yeniden hatırlatırım')});
+$('#bkUp').addEventListener('click',()=>$('#bkFile').click());
+$('#bkFile').addEventListener('change',async()=>{
+  const f=$('#bkFile').files[0];$('#bkFile').value='';if(!f)return;
+  let raw;try{raw=JSON.parse(await f.text())}catch(e){toast('Dosya okunamadı. Ödeme Takibi’nden indirdiğin yedek dosyasını seç.');return}
+  loadRaw(raw);
+});
+$('#wipeAll').addEventListener('click',()=>{if(confirm('Bütün ödemeler, gelirler ve harcamalar bu cihazdan silinsin mi? Önce yedek almak istersen İptal’e bas.'))mutate(()=>{S=blank()},'Bütün kayıtlar silindi')});
+
+/* calendar: each payment on its due day at 10:00 (Istanbul), reminders a day before and on the day */
+function calPlan(it){
+  if(!it||!(it.day>0))return null;
+  let from=it.start>CUR?it.start:CUR;
+  const last=it.n>=1?addM(it.start,it.n-1):it.end||'';
+  if(from===CUR&&(Math.min(it.day,dim(CUR))<T.getDate()||S.paid[CUR]?.[it.id]))from=addM(CUR,1);
+  if(last&&from>last)return null;
+  const cnt=last?diffM(from,last)+1:0,d=it.day,md=d>=29?Array.from({length:d-27},(_,i)=>28+i).join(','):String(d);
+  return{from,cnt,rule:cnt===1?'':'FREQ=MONTHLY;BYMONTHDAY='+md+(d>=29?';BYSETPOS=-1':'')+(cnt?';COUNT='+cnt:''),dt:from.replace('-','')+String(Math.min(d,dim(from))).padStart(2,'0')+'T070000Z'};
+}
+const calDesc=it=>(isCard(it)?'Kredi kartı ekstresi: asgariyi ve dönem borcunu uygulamada gör.':it.amt?'Tutar: '+money(it.amt)+'.':'')+(it.bank?' '+it.bank+'.':'')+' Ödeme Takibi';
+const icsEsc=x=>String(x).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const icsFold=l=>{const a=[...l],o=[];for(let i=0;i<a.length;i+=60)o.push(a.slice(i,i+60).join(''));return o.join('\r\n ')};
+function icsOf(list){
+  const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Odeme Takibi//TR','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+  for(const[it,c]of list)L.push('BEGIN:VEVENT','UID:odeme-'+it.id+'-'+c.from+'@odeme-takibi','DTSTAMP:'+st,'DTSTART:'+c.dt,'DURATION:PT30M',...(c.rule?['RRULE:'+c.rule]:[]),
+    'SUMMARY:'+icsEsc('Son ödeme günü: '+it.name),'DESCRIPTION:'+icsEsc(calDesc(it)),
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Yarın son ödeme günü: '+it.name),'TRIGGER:-P1D','END:VALARM',
+    'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsEsc('Bugün son ödeme günü: '+it.name),'TRIGGER:PT0M','END:VALARM','END:VEVENT');
+  L.push('END:VCALENDAR');
+  return L.map(icsFold).join('\r\n')+'\r\n';
+}
+const gcalUrl=(it,c)=>{const e=c.dt.replace('T070000Z','T073000Z');return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Son ödeme günü: '+it.name)+'&dates='+c.dt+'/'+e+'&details='+encodeURIComponent(calDesc(it))+(c.rule?'&recur='+encodeURIComponent('RRULE:'+c.rule):'')+'&ctz=Europe%2FIstanbul'};
+$('#pIcs').addEventListener('click',()=>{if(!payCtx)return;const it=S.items.find(x=>x.id===payCtx.id),c=calPlan(it);if(!c)return;
+  saveFile(new Blob([icsOf([[it,c]])],{type:'text/calendar'}),'odeme-'+it.id+'.ics');
+  toast('Takvim dosyası indi. Açıp “Ekle”ye dokun; '+(c.cnt===1?'son ödeme gününde':c.cnt?c.cnt+' ay boyunca her ay':'her ay')+' hatırlatır.',null,8000)});
+$('#calAll').addEventListener('click',()=>{
+  const L=S.items.map(it=>[it,calPlan(it)]).filter(x=>x[1]);
+  if(!L.length){toast('Takvime eklenecek ödeme yok. Ödemelere son ödeme gününü yazınca eklenebilir.');return}
+  saveFile(new Blob([icsOf(L)],{type:'text/calendar'}),'odemeler.ics');
+  toast(L.length+' ödemenin hatırlatıcısı takvim dosyasına yazıldı. Dosyayı açıp “Ekle”ye dokun.',null,8000);
+});
+
+/* look: 3B or Sade, colours, text size; this device's own settings */
+function gorApply(){
+  const h=document.documentElement,g=lsG(PK+'gorunum')==='sade',r=lsG(PK+'renk'),y=lsG(PK+'yazi')==='b',mt=document.querySelector('meta[name=theme-color]');
+  $('#t3b').media=g?'not all':'all';if(mt)mt.content=g?'#0a5cff':'#2563eb';
+  if(r==='l')h.dataset.theme='light';else if(r==='d')h.dataset.theme='dark';else delete h.dataset.theme;
+  if(y)h.dataset.yazi='b';else delete h.dataset.yazi;
+  sv('gGor',g?'sade':'3b');sv('gRenk',r==='l'||r==='d'?r:'a');sv('gYazi',y?'b':'n');
+}
+$('#gorC').addEventListener('change',e=>{
+  const t=e.target;if(!t||t.type!=='radio')return;
+  if(t.name==='gGor'){lsS(PK+'gorunum',t.value==='sade'?'sade':null);toast(t.value==='sade'?'Sade görünüm açıldı':'3B görünüm açıldı')}
+  else if(t.name==='gRenk'){lsS(PK+'renk',t.value==='l'||t.value==='d'?t.value:null);toast(t.value==='l'?'Renkler hep açık':t.value==='d'?'Renkler hep koyu':'Renkler cihazın ayarına uyuyor')}
+  else if(t.name==='gYazi'){lsS(PK+'yazi',t.value==='b'?'b':null);toast(t.value==='b'?'Yazılar büyütüldü':'Yazılar normal boyutta')}
+  gorApply();
+});
+gorApply();
+
+/* how to use: a short guide, opened once for a new user */
+const hdlg=$('#hdlg');
+const helpOpen=()=>{hideTip();hdlg.showModal()};
+$('#helpB').addEventListener('click',helpOpen);$('#helpB2').addEventListener('click',helpOpen);
+['hX','hOk'].forEach(x=>$('#'+x).addEventListener('click',()=>hdlg.close()));
+hdlg.addEventListener('close',()=>lsS(PK+'help','1'));
 
 render();
 
@@ -1332,6 +1633,8 @@ if(GH){
   }
   $('#instX').addEventListener('click',()=>{$('#inst').hidden=true;try{localStorage.setItem(K+'-inst','x')}catch(e){}});
 }
+
+if(S.sample&&!lsG(PK+'help')&&!document.querySelector('dialog[open]'))setTimeout(()=>{if(S.sample&&!document.querySelector('dialog[open]'))helpOpen()},500);
 
 /* account storage (Claude) */
 if(!GH)(async()=>{
