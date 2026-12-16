@@ -30,7 +30,7 @@ const open = async (url, o) => {
 };
 const txt = (page, sel) => page.evaluate(q => { const e = document.querySelector(q); return e ? e.textContent.replace(/\s+/g, ' ').trim() : null; }, sel);
 const vis = (page, sel) => page.evaluate(q => { const e = document.querySelector(q); return !!e && !e.hidden && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none'; }, sel);
-const closeHelp = async page => { if (await page.evaluate(() => document.getElementById('hdlg').open)) { await page.click('#hOk'); await page.waitForTimeout(100); } };
+const closeHelp = async page => { if (await page.evaluate(() => { const d = document.getElementById('hdlg'); return !!d && d.open; })) { await page.click('#hOk'); await page.waitForTimeout(100); } };
 const payOpen = async (page, id) => { await page.evaluate(() => { const d = document.getElementById('pdg'); if (d) d.open = true; }); await page.click('#list [data-p="' + id + '"]'); await page.waitForTimeout(200); };
 const tab = async (page, t) => { await page.click('#tabs [data-tab=' + t + ']'); await page.waitForTimeout(150); };
 const overflow = page => page.evaluate(() => {
@@ -74,7 +74,7 @@ const figures = async page => {
     await page.click('#hOk'); await page.waitForTimeout(150);
     ok('A rehber bir kez açılıyor', (await page.evaluate(() => localStorage.getItem('odeme-takibi-v1-help'))) === '1');
     ok('A 3B varsayılan: çizim görünüyor, stil açık', await vis(page, '#hero .art') && (await page.evaluate(() => document.getElementById('t3b').media)) === 'all');
-    ok('A sürüm 12', /Sürüm 12 · 11 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
+    ok('A sürüm 13', /Sürüm 13 · 16 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
     ok('A örnek veride yedek hatırlatması yok', !(await vis(page, '#bkN')));
     if (shots) await page.screenshot({ path: path.join(shots, 'o1-buay.png'), fullPage: true });
     // the samples are saved on the first change; an unchanged salary input saves them as they are
@@ -99,7 +99,7 @@ const figures = async page => {
     const S = JSON.parse(sampleS || '{}'); if (S && S.items) { S.sample = false; seeds.push(['kendi kayıtları', { 'odeme-takibi-v1': JSON.stringify(S), 'odeme-takibi-v1-help': '1' }]); }
     for (const [nm, seed] of seeds) {
       const A = await open(url2, { seed }), B = await open(url, { seed: Object.assign({ 'odeme-takibi-v1-help': '1' }, seed) });
-      await closeHelp(B.page);
+      await closeHelp(A.page); await closeHelp(B.page);
       const fa = await figures(A.page), fb = await figures(B.page);
       const diff = []; for (const t in fa) for (const k in fa[t]) if (JSON.stringify(fa[t][k]) !== JSON.stringify(fb[t][k])) diff.push(t + '.' + k + ': ' + JSON.stringify(fa[t][k]).slice(0, 120) + ' ≠ ' + JSON.stringify(fb[t][k]).slice(0, 120));
       ok('B ' + nm + ': bütün sekmelerdeki rakamlar eski sürümle aynı', !diff.length, diff.join(' | '));

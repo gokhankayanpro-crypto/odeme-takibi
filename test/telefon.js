@@ -1,0 +1,131 @@
+// "Telefona ekle": the home bar and the card at the top of Diğer, on the app's real address (served from this folder) and inside Claude.
+// Usage: NODE_PATH=$(npm root -g) node test/telefon.js <app-folder> [screenshot-folder]
+const fs = require('fs'), path = require('path'), http = require('http');
+const { chromium } = require('playwright');
+
+const root = path.resolve(process.argv[2] || '.'), shots = process.argv[3];
+const NOW = new Date('2026-12-16T12:00:00+03:00').getTime();
+const SITE = 'https://gokhankayanpro-crypto.github.io/odeme-takibi/';
+const ANDROID = 'Mozilla/5.0 (Linux; Android 14; SM-A546B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1';
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png' };
+const res = []; const ok = (n, c, i) => res.push([c ? 'OK  ' : 'FAIL', n, i == null ? '' : String(i)]);
+const file = p => { if (p === '' || p.endsWith('/')) p += 'index.html'; const f = path.join(root, p); return f.startsWith(root) && fs.existsSync(f) ? f : null; };
+const serve = () => new Promise(r => { const s = http.createServer((q, w) => { const f = file(decodeURIComponent(q.url.split('?')[0]).slice(1)); if (!f) { w.writeHead(404); w.end(); return; } w.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(w); }); s.listen(0, '127.0.0.1', () => r(s)); });
+
+let b;
+// site: open the real address (answered from this folder); otherwise the local copy, which acts as the copy inside Claude
+const open = async (o) => {
+  const ctx = await b.newContext(Object.assign({ viewport: { width: 390, height: 844 }, locale: 'tr-TR', timezoneId: 'Europe/Istanbul', serviceWorkers: 'block' }, o.ctx || {}));
+  await ctx.clock.setFixedTime(NOW);
+  await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+  await ctx.route(u => u.href.startsWith(SITE), r => { const f = file(new URL(r.request().url()).pathname.replace('/odeme-takibi/', '')); return f ? r.fulfill({ path: f, contentType: TYPES[path.extname(f)] }) : r.fulfill({ status: 404 }); });
+  await ctx.addInitScript(([sa, seed]) => {
+    if (sa) Object.defineProperty(navigator, 'standalone', { get: () => true });
+    if (!sessionStorage.getItem('seeded')) { for (const k in seed) localStorage.setItem(k, seed[k]); sessionStorage.setItem('seeded', '1'); }
+  }, [!!o.standalone, Object.assign({ 'odeme-takibi-v1-ver': '13', 'odeme-takibi-v1-help': '1' }, o.seed || {})]);
+  const page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/fonts\.|ERR_FAILED|net::|404/.test(m.text())) errs.push('console: ' + m.text()); });
+  page.on('dialog', d => d.accept());
+  await page.goto(o.url || SITE); await page.waitForTimeout(700);
+  if (await page.evaluate(() => { const d = document.getElementById('hdlg'); return d && d.open; })) { await page.click('#hOk'); await page.waitForTimeout(100); }
+  return { page, errs, close: () => ctx.close() };
+};
+const state = page => page.evaluate(() => {
+  const g = id => document.getElementById(id), v = id => { const e = g(id); return !!e && !e.hidden && e.getClientRects().length > 0; };
+  return {
+    bar: v('inst'), barT: g('instT').textContent, barB: v('instB') ? g('instB').textContent : null,
+    card: !g('instC').hidden, cardT: g('instCT').textContent, steps: g('instL').hidden ? [] : [...g('instL').children].map(l => l.textContent),
+    away: g('instA').hidden ? '' : g('instA').textContent, chrome: g('instCh').hidden ? null : g('instCh').getAttribute('href'),
+    go: g('instGo').hidden ? null : g('instGo').getAttribute('href'), btn: !g('instB2').hidden, note: g('instN').hidden ? '' : g('instN').textContent,
+    tab: document.body.dataset.tab, first: document.querySelector('#v-more .col > section:not([hidden])')?.id || ''
+  };
+});
+const fire = (page, outcome) => page.evaluate(o => { const e = new Event('beforeinstallprompt', { cancelable: true }); e.prompt = () => { window.__prompted = (window.__prompted || 0) + 1; }; e.userChoice = Promise.resolve({ outcome: o }); dispatchEvent(e); }, outcome);
+const tab = async (page, t) => { await page.click('#tabs [data-tab=' + t + ']'); await page.waitForTimeout(150); };
+const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+
+(async () => {
+  b = await chromium.launch();
+  const srv = await serve(), local = 'http://127.0.0.1:' + srv.address().port + '/index.html';
+
+  // A. Android, the browser has not offered to install (or the page is inside another app's browser)
+  { const r = await open({ ctx: { userAgent: ANDROID, isMobile: true, hasTouch: true } }), p = r.page;
+    let s = await state(p);
+    ok('A ana sayfada bar var, düğme "Nasıl eklenir?"', s.bar && s.barB === 'Nasıl eklenir?' && /^Telefona ekle:/.test(s.barT), JSON.stringify([s.barT, s.barB]));
+    if (shots) await p.screenshot({ path: path.join(shots, 'tel-bar.png') });
+    await p.click('#instB'); await p.waitForTimeout(500);
+    s = await state(p);
+    ok('A "Nasıl eklenir?" Diğer’deki bölümü açıyor; bölüm en üstte', s.tab === 'more' && s.card && s.first === 'instC', s.tab + ' ' + s.first);
+    ok('A üç adım: ⋮ › Ana ekrana ekle › Yükle', s.steps.length === 3 && /⋮/.test(s.steps[0]) && /“Ana ekrana ekle” ya da “Uygulamayı yükle”/.test(s.steps[1]) && /Ödemeler simgesi/.test(s.steps[2]), s.steps.join(' / '));
+    ok('A başka uygulamanın içindeyse "Chrome’da aç"', /\(Claude, WhatsApp, Gmail\)/.test(s.away) && /^intent:\/\/gokhankayanpro-crypto\.github\.io\/odeme-takibi\/#Intent;scheme=https;package=com\.android\.chrome;S\.browser_fallback_url=https%3A%2F%2Fgokhankayanpro-crypto\.github\.io%2Fodeme-takibi%2F;end$/.test(s.chrome || ''), s.chrome);
+    ok('A Samsung İnternet ve "zaten yüklü" notu; tek dokunuş düğmesi ve tarayıcı bağlantısı yok', /Samsung İnternet’te/.test(s.note) && /zaten yüklü/.test(s.note) && !s.btn && s.go === null, s.note);
+    ok('A taşma yok', (await overflow(p)) <= 0);
+    if (shots) { await p.evaluate(() => scrollTo(0, 0)); await p.waitForTimeout(100); await p.screenshot({ path: path.join(shots, 'tel-kart.png') }); }
+    // the browser offers to install
+    await fire(p, 'dismissed'); await p.waitForTimeout(150);
+    s = await state(p);
+    ok('A teklif gelince bölümde tek düğme, adımlar gizli', s.btn && !s.steps.length && s.chrome === null && !s.away && !s.note && /^Tek dokunuşla/.test(s.cardT), JSON.stringify(s));
+    await tab(p, 'home'); s = await state(p);
+    ok('A teklif gelince bar düğmesi "Telefona ekle"', s.bar && s.barB === 'Telefona ekle', s.barB);
+    await p.click('#instB'); await p.waitForTimeout(200);
+    ok('A bar düğmesi kurma penceresini açıyor', (await p.evaluate(() => window.__prompted)) === 1);
+    s = await state(p);
+    ok('A vazgeçilince bar yine "Nasıl eklenir?"', s.bar && s.barB === 'Nasıl eklenir?', s.barB);
+    await fire(p, 'accepted'); await p.waitForTimeout(100); await tab(p, 'more'); await p.click('#instB2'); await p.waitForTimeout(200);
+    ok('A bölümdeki düğme de kurma penceresini açıyor', (await p.evaluate(() => window.__prompted)) === 2);
+    await p.evaluate(() => dispatchEvent(new Event('appinstalled'))); await p.waitForTimeout(150);
+    s = await state(p);
+    ok('A eklenince bar ve bölüm gizleniyor', !s.card && !(await p.evaluate(() => !document.getElementById('inst').hidden)) && /ana ekrana eklendi/.test(await p.evaluate(() => document.getElementById('tMsg').textContent)));
+    ok('A hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); }
+
+  // B. "Kapat" hides the bar for good; the section in Diğer stays
+  { const r = await open({ ctx: { userAgent: ANDROID, isMobile: true, hasTouch: true } }), p = r.page;
+    await p.click('#instX'); await p.waitForTimeout(150);
+    ok('B Kapat: bar gizli, nerede olduğu söyleniyor', !(await state(p)).bar && /Diğer › Telefona ekle/.test(await p.evaluate(() => document.getElementById('tMsg').textContent)));
+    await p.reload(); await p.waitForTimeout(600);
+    let s = await state(p);
+    ok('B yeniden açınca bar yine gizli', !s.bar && (await p.evaluate(() => localStorage.getItem('odeme-takibi-v1-inst'))) === 'x');
+    await tab(p, 'more'); s = await state(p);
+    ok('B Diğer’de bölüm duruyor', s.card && s.steps.length === 3 && s.first === 'instC');
+    ok('B hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); }
+
+  // C. opened from the home-screen icon
+  { const r = await open({ standalone: true }), p = r.page;
+    await tab(p, 'more'); const s = await state(p);
+    ok('C simgeden açılınca bar ve bölüm yok', !s.bar && !s.card && s.first !== 'instC', s.first);
+    ok('C hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); }
+
+  // D. iPhone Safari
+  { const r = await open({ ctx: { userAgent: IPHONE, isMobile: true, hasTouch: true } }), p = r.page;
+    await tab(p, 'more'); const s = await state(p);
+    ok('D iPhone: Paylaş › Ana Ekrana Ekle › Ekle', s.steps.length === 3 && /^Paylaş düğmesine dokun/.test(s.steps[0]) && /“Ana Ekrana Ekle”/.test(s.steps[1]) && /“Ekle”/.test(s.steps[2]), s.steps.join(' / '));
+    ok('D iPhone: kayıtlar ayrı notu, Chrome düğmesi yok', /Safari’deki kayıtları görmez/.test(s.note) && s.chrome === null && !s.away, s.note);
+    ok('D hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); }
+
+  // E. the copy inside Claude (any other address): it cannot be added; open the real address
+  for (const dark of [false, true]) {
+    const r = await open({ url: local, ctx: { userAgent: ANDROID, isMobile: true, hasTouch: true, colorScheme: dark ? 'dark' : 'light' } }), p = r.page;
+    let s = await state(p);
+    ok('E' + (dark ? ' koyu' : '') + ' Claude içinde ana sayfada bar yok', !s.bar);
+    await tab(p, 'more'); s = await state(p);
+    ok('E' + (dark ? ' koyu' : '') + ' Claude içinde: eklenemez, "Tarayıcıda aç" uygulamanın adresine gidiyor', s.card && s.first === 'instC' && /^Claude içinde açılan bu sayfa telefona eklenemez/.test(s.cardT) && s.go === SITE && !s.steps.length && s.chrome === null && /“Yedeği indir”/.test(s.note), JSON.stringify([s.cardT, s.go, s.note]));
+    ok('E' + (dark ? ' koyu' : '') + ' taşma yok', (await overflow(p)) <= 0);
+    if (shots) await p.screenshot({ path: path.join(shots, 'tel-claude' + (dark ? '-koyu' : '') + '.png') });
+    ok('E' + (dark ? ' koyu' : '') + ' hata yok', !r.errs.length, r.errs.join(' | ')); await r.close();
+  }
+
+  // F. narrow phone, big text: the section fits
+  { const r = await open({ ctx: { userAgent: ANDROID, isMobile: true, hasTouch: true, viewport: { width: 360, height: 760 } }, seed: { 'odeme-takibi-v1-yazi': 'b' } }), p = r.page;
+    await tab(p, 'more');
+    ok('F 360 px: taşma yok', (await overflow(p)) <= 0, await overflow(p));
+    if (shots) await p.screenshot({ path: path.join(shots, 'tel-360.png') });
+    ok('F hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); }
+
+  await b.close(); srv.close();
+  for (const [s, n, i] of res) console.log(s, n, i ? '— ' + i.slice(0, 300) : '');
+  const bad = res.filter(r => r[0] === 'FAIL').length;
+  console.log(bad ? bad + ' FAILED' : 'ALL OK (' + res.length + ')');
+  process.exit(bad ? 1 : 0);
+})();

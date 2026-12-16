@@ -26,8 +26,11 @@ Uygulama 3B görünümle açılır: renkli üst kart, kabarık düğmeler, parla
 
 Uygulamanın adresini telefonda aç: **https://gokhankayanpro-crypto.github.io/odeme-takibi/**.
 
-- **Android (Chrome):** sayfada çıkan "Uygulamayı yükle" düğmesine dokun, ya da sağ üstteki üç noktadan "Uygulamayı yükle / Ana ekrana ekle"yi seç.
-- **iPhone (Safari):** alttaki Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokun.
+- **Android (Chrome):** sayfadaki **Telefona ekle** düğmesine dokun, ya da sağ üstteki üç noktadan "Ana ekrana ekle / Uygulamayı yükle"yi seç.
+- **iPhone (Safari):** Paylaş düğmesine, sonra "Ana Ekrana Ekle"ye dokun.
+- **Link Claude, WhatsApp ya da Gmail içinde açıldıysa:** o uygulamaların kendi tarayıcısında ana ekrana ekleme seçeneği yoktur. Üç noktadan **Chrome'da aç**'ı seç, sonra ekle.
+
+**Diğer** sekmesinin en üstündeki **Telefona ekle** bölümü bunu adım adım gösterir. Tarayıcı kurmayı teklif ediyorsa tek düğmeyle ekler. Android'de **Chrome'da aç** düğmesi de vardır. Ana sayfadaki bar **Kapat** ile kapatılsa da bu bölüm hep durur. Uygulama ana ekrandaki simgesinden açıldıysa bölüm gizlenir. Claude içindeki kopya telefona eklenemez; bölüm uygulamanın adresini açan bir düğme gösterir.
 
 Kurduktan sonra internet olmadan da açılır.
 
@@ -48,6 +51,12 @@ NODE_PATH=$(npm root -g) node test/smoke.js . [eski-sürüm-klasörü|-] [ekran-
 ```
 
 Playwright ile rehberi, 3B ve sade görünümü, yedeği, takvim dosyasını, 360 piksel genişlikte taşmayı ve eski sürümle aynı rakamları kontrol eder.
+
+```
+NODE_PATH=$(npm root -g) node test/telefon.js . [ekran-görüntüsü-klasörü]
+```
+
+Telefona ekle bölümünü uygulamanın gerçek adresinde (bu klasörden sunularak) dener: Android, iPhone, ana ekrandan açılış, tarayıcının kurma teklifi, "Kapat" ve Claude içindeki kopya.
 
 ```
 NODE_PATH=$(npm root -g) node test/claude.js .
