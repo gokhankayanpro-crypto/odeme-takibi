@@ -19,7 +19,7 @@ const res = []; const ok = (n, c, i) => res.push([c ? 'OK  ' : 'FAIL', n, i == n
     const p = await ctx.newPage(), errs = []; let dl = 0;
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text()); }); p.on('download', () => dl++);
     await p.goto(url); await p.waitForTimeout(600);
-    const vis = id => p.evaluate(i => { const e = document.getElementById(i); return !!e && e.offsetParent !== null; }, id);
+    const vis = id => p.evaluate(i => { const e = /^[#.\[]/.test(i) ? document.querySelector(i) : document.getElementById(i); return !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none'; }, id);
     const msg = async () => (await p.textContent('#tMsg')).trim();
     await p.click('#tabs [data-tab=more]'); await p.waitForTimeout(200);
     const on = mode !== 'yok';
@@ -38,9 +38,9 @@ const res = []; const ok = (n, c, i) => res.push([c ? 'OK  ' : 'FAIL', n, i == n
       await p.click('#calAll'); await p.waitForTimeout(300); const t2 = await msg();
       ok(mode + ': tümünü takvime ekle', mode === 'izin' ? /takvim dosyasına yazıldı/.test(t2) : !/yazıldı/.test(t2), t2);
     }
-    await p.click('#tabs [data-tab=home]'); await p.waitForTimeout(200); await p.click('#list [data-p=k2]'); await p.waitForTimeout(300);
-    ok(mode + ': ödeme penceresinde Takvime ekle ' + (on ? 'var' : 'yok') + ', Google Takvim her zaman var', (await vis('pIcs')) === on && (await vis('pGc')));
-    if (mode === 'izin') { await p.click('#pIcs'); await p.waitForTimeout(300); ok('izin: kaydedilen dosyalar', JSON.stringify(await p.evaluate(() => window.__saved)) === JSON.stringify(['odeme-takibi-yedek-2026-12-11.json', 'odemeler.ics', 'odeme-k2.ics']), JSON.stringify(await p.evaluate(() => window.__saved))); }
+    await p.click('#tabs [data-tab=home]'); await p.waitForTimeout(200); await p.click('#up [data-due="s7|m2026-12"]'); await p.waitForTimeout(300);
+    ok(mode + ': ödeme penceresinde Takvime ekle ' + (on ? 'var' : 'yok') + ', Google Takvim her zaman var', (await vis('#sb [data-act=ics1]')) === on && (await vis('#sb a[href^="https://calendar.google.com"]')));
+    if (mode === 'izin') { await p.click('#sb [data-act=ics1]'); await p.waitForTimeout(300); ok('izin: kaydedilen dosyalar', JSON.stringify(await p.evaluate(() => window.__saved)) === JSON.stringify(['odeme-takibi-yedek-2026-12-11.json', 'odemeler.ics', 'odeme-s7-m2026-12.ics']), JSON.stringify(await p.evaluate(() => window.__saved))); }
     ok(mode + ': tarayıcı indirmesi yok, hata yok', dl === 0 && !errs.length, dl + ' ' + errs.join(' | '));
     await ctx.close();
   }

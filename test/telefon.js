@@ -23,7 +23,7 @@ const open = async (o) => {
   await ctx.addInitScript(([sa, seed]) => {
     if (sa) Object.defineProperty(navigator, 'standalone', { get: () => true });
     if (!sessionStorage.getItem('seeded')) { for (const k in seed) localStorage.setItem(k, seed[k]); sessionStorage.setItem('seeded', '1'); }
-  }, [!!o.standalone, Object.assign({ 'odeme-takibi-v1-ver': '13', 'odeme-takibi-v1-help': '1' }, o.seed || {})]);
+  }, [!!o.standalone, Object.assign({ 'odeme-takibi-v1-ver': '14', 'odeme-takibi-v1-help': '1' }, o.seed || {})]);
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.|ERR_FAILED|net::|404/.test(m.text())) errs.push('console: ' + m.text()); });
