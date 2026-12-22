@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Ödeme Takibi</title>
-<meta name="claude:search" content="A simple Turkish debt and payment tracker. The first screen shows the net debt in the middle of a coloured ring, this month's remaining payment, and below it who the debt is owed to: each bank or person opens to show its debts. Payments due are on their own tab with a strip of months, paid ones on another tab, and everything else (salary, debt analysis, reminders, backup, look, glossary) in an opening menu.">
+<meta name="claude:search" content="A simple Turkish debt and payment tracker. The first screen shows the net debt in the middle of a coloured ring and below it who the debt is owed to: each bank or person opens to show its debts; what is due this month is a row under them. Payments due are on their own tab with a strip of months, paid ones on another tab, and everything else (salary, debt analysis, reminders, backup, look, glossary) in an opening menu.">
 <meta name="theme-color" content="#f6f6fb">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Ödemeler">
@@ -804,7 +804,7 @@ function typeLine(it){const I=inst(it.bank),C=CAT[it.cat]||{};return[I?I.name:''
 
 /* ---------- records ---------- */
 const K1='odeme-takibi-v1',K2='odeme-takibi-v2',PK=K1+'-';
-const VER='15',VDATE='22 Aralık 2026',VNEW='Uygulama sadeleşti: açılışta net borcun ve kime borcun olduğu; ödediklerin ayrı sayfada, geri kalan her şey Menü’de.';
+const VER='15',VDATE='23 Aralık 2026',VNEW='Uygulama sadeleşti: açılışta net borcun ve kime borcun olduğu; ödediklerin ayrı sayfada, geri kalan her şey Menü’de.';
 const GH=/github\.io$/.test(location.hostname);
 const blank=()=>({v:2,sample:false,items:[],pays:{},adv:[],inc:{},carry:{},bud:{},exp:{}});
 const TY=['taksit','kart','kmh','aylik','tek'];
@@ -1185,7 +1185,7 @@ function itmH(it){
     if(it.type==='kmh'){const e=kmhEst(it,d);if(e)m.push('ayda ≈\u00a0'+money0(e)+' faiz')}
     if(it.lim)bar='<span class="pbar'+(p>=90?' h':'')+'"><i style="width:'+Math.min(100,p).toFixed(1)+'%"></i></span>';
   }else if(it.type==='tek')m.push('son gün '+fD(it.due));
-  else m.push('her ay '+money0(it.amt));
+  else m.push(it.amt>0?'her ay '+money0(it.amt):'aylık tutarı yazılmamış');
   return'<button type="button" class="itm" data-item="'+esc(it.id)+'"><span class="l"><b>'+esc(shortName(it))+'</b><b>'+money(d)+'</b></span>'+bar+'<span class="m">'+esc(m.join(' · '))+'</span>'+w+'</button>';
 }
 /* a restructured card on which more is used than the instalments left */
@@ -1195,7 +1195,7 @@ function rHome(){
   drawRing(act,totalDebt());
   let h='';
   if(act.length)h='<div class="hd"><h2>Kime borcun var?</h2></div><div class="acd">'+act.map(g=>{const its=g.its.filter(it=>itemDebt(it)>0).sort((a,b)=>itemDebt(b)-itemDebt(a)),mo=r2(its.reduce((t,it)=>t+moOf(it),0)),n=its.length+(g.adv?g.adv.length:0),ap=its.some(it=>it.type==='kart'||it.type==='kmh')?'≈\u00a0':'';
-    return'<details data-g="'+esc(g.k)+'"'+(openG.has(g.k)?' open':'')+'><summary>'+gBadge(g)+'<span class="n"><b>'+esc(g.name)+'</b><small>'+esc([n>1?n+' borç':'',mo?'ayda '+ap+money0(mo):g.adv?'maaştan kesilir':''].filter(Boolean).join(' · ')||'tek seferlik')+'</small></span><span class="v">'+money0(g.debt)+'</span>'+CD+'</summary><div class="bdy">'+its.map(itmH).join('')+(g.adv?g.adv.map(a=>'<button type="button" class="itm" data-page="cash"><span class="l"><b>'+esc(mName(a.month))+'</b><b>'+money(advLeft(a))+'</b></span><span class="m">'+(a.n===1?'toplu geri ödeme':a.n+' taksitte geri')+'</span></button>').join(''):'')+'</div></details>'}).join('')+'</div>';
+    return'<details data-g="'+esc(g.k)+'"'+(openG.has(g.k)?' open':'')+'><summary>'+gBadge(g)+'<span class="n"><b>'+esc(g.name)+'</b><small>'+esc([n>1?n+' borç':'',mo?'ayda '+ap+money0(mo):g.adv?'maaştan kesilir':''].filter(Boolean).join(' · ')||(its.some(it=>it.type==='aylik')?'aylık tutarı yazılmamış':'tek seferlik'))+'</small></span><span class="v">'+money0(g.debt)+'</span>'+CD+'</summary><div class="bdy">'+its.map(itmH).join('')+(g.adv?g.adv.map(a=>'<button type="button" class="itm" data-page="cash"><span class="l"><b>'+esc(mName(a.month))+'</b><b>'+money(advLeft(a))+'</b></span><span class="m">'+(a.n===1?'toplu geri ödeme':a.n+' taksitte geri')+'</span></button>').join(''):'')+'</div></details>'}).join('')+'</div>';
   else if(!S.items.length)h='<div class="empty">'+ic('pie')+'<b class="big">Borcunu ekle</b><span>Kart, kredi, avans hesap, yapılandırma… Ekleyince net borcun ve kime borçlu olduğun burada görünür.</span><button type="button" class="btn xl" data-act="add">'+ic('plus')+'Ekle</button></div>';
   $('#debts').innerHTML=h;
   /* one warning shows as it is, more fold into one line */
@@ -1377,17 +1377,22 @@ addEventListener('scroll',hideTip,true);addEventListener('resize',hideTip);
 const topBar=$('.top'),topScr=()=>topBar.classList.toggle('scr',window.scrollY>4);addEventListener('scroll',topScr,{passive:true});topScr();
 
 /* ---------- sheets ---------- */
-const SH=$('#sh'),SB=$('#sb');let ctx=null,impP=null;
+const SH=$('#sh'),SB=$('#sb');let ctx=null,impP=null,askF=null;
 const val=id=>{const e=SB.querySelector('#'+id);return e?e.value:''};
 const rv=n=>(document.querySelector('input[name="'+n+'"]:checked')||{}).value;
 const sv=(n,v)=>{const el=document.querySelector('input[name="'+n+'"][value="'+v+'"]');if(el)el.checked=true};
 function openSheet(h,c){hideTip();ctx=c||null;SB.innerHTML=h;initQ(SB);if(!SH.open)SH.showModal();SH.scrollTop=0;const t=SB.querySelector('h2');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}}
 function closeSheet(){if(SH.open)SH.close()}
-SH.addEventListener('close',()=>{ctx=null;impP=null;hideTip()});
+SH.addEventListener('close',()=>{ctx=null;impP=null;askF=null;hideTip()});
 SH.addEventListener('click',e=>{if(e.target===SH)closeSheet()});
 function refresh(){if(!SH.open||!ctx)return;const y=SH.scrollTop;let ok=true;if(ctx.k==='due')ok=openDue(ctx.id,1);else if(ctx.k==='item')ok=openItem(ctx.id,1);if(!ok)closeSheet();else SH.scrollTop=y}
 const sHead=(it,sub)=>'<div class="shd">'+badge(it)+'<div><h2 id="shT">'+esc(it.name)+'</h2>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div><button type="button" class="x" data-act="close" aria-label="Kapat">'+ic('x')+'</button></div>';
 const rdo=(v,l,c)=>'<label><input type="radio" name="pMode" value="'+v+'"'+(c?' checked':'')+'><span>'+esc(l)+'</span></label>';
+
+/* a question in the app's own window (the browser's question box does not open inside Claude) */
+function ask(t,s,y,f,bad){
+  openSheet('<div class="shd"><div><h2 id="shT">'+esc(t)+'</h2></div><button type="button" class="x" data-act="close" aria-label="Kapat">'+ic('x')+'</button></div><p class="lead">'+esc(s)+'</p><div class="acts"><div></div><div><button type="button" class="btn gh" data-act="close">Vazgeç</button><button type="button" class="btn'+(bad?' dn':'')+'" data-act="yes" id="askY">'+esc(y)+'</button></div></div>',{k:'ask'});askF=f;
+}
 
 /* a folded row in a sheet */
 const fold2=(t,b,i,open)=>'<details class="more"'+(i?' id="'+i+'"':'')+(open?' open':'')+'><summary><span>'+t+'</span>'+ic('chevd')+'</summary><div class="fg">'+b+'</div></details>';
@@ -1860,26 +1865,32 @@ function doImport(){
 function hashImport(){
   const m=location.hash.match(/^#(veri|ekle)=([A-Za-z0-9_\-+/=]+)$/);if(!m)return'';
   history.replaceState(null,'',location.pathname+location.search);
-  let raw;try{const b=m[2].replace(/-/g,'+').replace(/_/g,'/');raw=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b),c=>c.charCodeAt(0))))}catch(e){return'Bağlantıdaki bilgiler okunamadı. Bağlantının tamamını açtığından emin ol.'}
-  const P=parseImport(raw);if(!P||(!P.items.length&&!(P.sil||[]).length))return'Bağlantıda eklenecek kayıt yok.';
-  openImport(P);return'';
+  const bad='Bağlantıdaki bilgiler okunamadı, bir şey eklenmedi. Bağlantının tamamını açtığından emin ol.';
+  const go=t=>{let raw;try{raw=JSON.parse(t)}catch(e){return bad}const P=parseImport(raw);if(!P||(!P.items.length&&!(P.sil||[]).length))return'Bağlantıda eklenecek kayıt yok.';openImport(P);return''};
+  let b;try{b=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))}catch(e){return bad}
+  if(b[0]!==31||b[1]!==139)return go(new TextDecoder().decode(b));
+  /* a packed (gzip) link is shorter, and its checksum refuses a damaged copy, so no wrong amount can slip in */
+  (async()=>{let t=null;try{t=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).text()}catch(e){}const r=t==null?bad:go(t);if(r)toast(r,null,10000)})();
+  return'';
 }
 
 /* ---------- backup ---------- */
 $('#bCopy').addEventListener('click',async()=>{const txt=JSON.stringify(S);try{await navigator.clipboard.writeText(txt);toast('Yedek kopyalandı')}catch(e){$('#bTxt').value=txt;$('#bTxt').select();toast('Yedek kutuya yazıldı, oradan kopyala')}});
-function loadRaw(raw){
+function loadRaw(raw,done){
   const P=parseImport(raw);
-  if(P){if(!P.items.length&&!(P.sil||[]).length){toast('Eklenecek kayıt bulunamadı');return false}openImport(P);return true}
+  if(P){if(!P.items.length&&!(P.sil||[]).length){toast('Eklenecek kayıt bulunamadı');return}openImport(P);if(done)done();return}
   const src=raw&&raw.app==='odeme-takibi'&&raw.s&&typeof raw.s==='object'?raw.s:raw;
-  if(!src||typeof src!=='object'||!Array.isArray(src.items)){toast('Bu bir Ödeme Takibi yedeği değil. Uygulamadan aldığın yedeği seç.');return false}
-  const v=norm(src);
-  if(!S.sample&&S.items.length&&!confirm('Yedekteki '+v.items.length+' kayıt yüklensin mi? Şu anki kayıtların yerine yedektekiler gelir.'))return false;
-  lsS(K2+'-onceki',JSON.stringify(S));lsS(K2+'-oncekiAt',String(Date.now()));
-  mutate(()=>{S=v;initStamp()},'Yedek yüklendi: '+v.items.length+' kayıt');renderPrev();return true;
+  if(!src||typeof src!=='object'||!Array.isArray(src.items)){toast('Bu bir Ödeme Takibi yedeği değil. Uygulamadan aldığın yedeği seç.');return}
+  const v=norm(src),go=()=>{
+    lsS(K2+'-onceki',JSON.stringify(S));lsS(K2+'-oncekiAt',String(Date.now()));
+    mutate(()=>{S=v;initStamp()},'Yedek yüklendi: '+v.items.length+' kayıt');renderPrev();if(done)done();
+  };
+  if(S.sample||!S.items.length)go();
+  else ask('Yedek yüklensin mi?','Yedekteki '+v.items.length+' kayıt, şu anki '+S.items.length+' kaydının yerine geçer. Şu anki halin saklanır; istersen Menü › Yedek’ten geri yüklersin.','Yükle',go);
 }
 $('#bLoad').addEventListener('click',()=>{
   let raw;try{raw=JSON.parse($('#bTxt').value)}catch(e){toast('Metin okunamadı, tamamını yapıştırdığından emin ol');return}
-  if(loadRaw(raw))$('#bTxt').value='';
+  loadRaw(raw,()=>{$('#bTxt').value=''});
 });
 const bkName=()=>'odeme-takibi-yedek-'+TD+'.json';
 const bkBlob=()=>new Blob([JSON.stringify({app:'odeme-takibi',v:2,at:Date.now(),s:S})],{type:'application/json'});
@@ -1903,7 +1914,7 @@ function renderBk(){
   $('#bkSh').hidden=!SHF||!LOCALONLY;$('#bkNsh').hidden=!SHF;$('#bkNdl').hidden=SHF;
 }
 function renderPrev(){const p=lsG(K2+'-onceki'),at=+lsG(K2+'-oncekiAt')||0;$('#prevBox').hidden=!p;if(p)$('#prevT').textContent='Son içe aktarmadan ya da yedek yüklemeden önceki halin saklı'+(at?' ('+new Date(at).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+')':'')+'. Bir şey ters gittiyse geri yükleyebilirsin.'}
-$('#prevB').addEventListener('click',()=>{const p=lsG(K2+'-onceki');if(!p)return;let v;try{v=norm(JSON.parse(p))}catch(e){toast('Önceki hal okunamadı');return}if(!confirm('Önceki hal geri yüklensin mi? Şu anki kayıtların yerine o gelir.'))return;mutate(()=>{S=v;initStamp()},'Önceki hal geri yüklendi')});
+$('#prevB').addEventListener('click',()=>{const p=lsG(K2+'-onceki');if(!p)return;let v;try{v=norm(JSON.parse(p))}catch(e){toast('Önceki hal okunamadı');return}ask('Önceki hale dönülsün mü?','Şu anki '+S.items.length+' kaydının yerine önceki halindeki '+v.items.length+' kayıt gelir.','Geri yükle',()=>mutate(()=>{S=v;initStamp()},'Önceki hal geri yüklendi'))});
 if(!LOCALONLY){
   const calH0=$('#calH').textContent,calT0=$('#calT').textContent;
   document.body.classList.add('nodl');$('#bkDl').hidden=true;$('#calAll').hidden=true;
@@ -1925,7 +1936,7 @@ $('#bkFile').addEventListener('change',async()=>{
   let raw;try{raw=JSON.parse(await f.text())}catch(e){toast('Dosya okunamadı. Ödeme Takibi’nden indirdiğin yedek dosyasını seç.');return}
   loadRaw(raw);
 });
-$('#wipeAll').addEventListener('click',()=>{if(confirm('Bütün ödemeler, borçlar, gelirler ve harcamalar bu cihazdan silinsin mi? Önce yedek almak istersen İptal’e bas.'))mutate(()=>{S=blank()},'Bütün kayıtlar silindi')});
+$('#wipeAll').addEventListener('click',()=>ask('Bütün kayıtlar silinsin mi?','Borçların, ödemelerin, gelirin ve harcamaların silinir. Önce yedek almak istersen Vazgeç’e bas.','Hepsini sil',()=>mutate(()=>{S=blank()},'Bütün kayıtlar silindi'),true));
 
 /* ---------- calendar: each payment at 10:00 on its last day, reminders a day before and on the day ---------- */
 const calDesc=d=>(d.est?'Tahmini tutar: ':'Tutar: ')+money(d.rest||d.a)+'. '+dueMeta(d)+'. Ödeme Takibi';
@@ -2000,6 +2011,7 @@ SB.addEventListener('click',e=>{
   if(b.dataset.item&&!b.dataset.act){openItem(b.dataset.item);return}
   const a=b.dataset.act;
   if(a==='close')closeSheet();
+  else if(a==='yes'){const f=askF;closeSheet();if(f)f()}
   else if(a==='pay')doPay();
   else if(a==='payfull'){const id=ctx.id;closeSheet();toggle(id)}
   else if(a==='unpay'){const d=dueById(ctx.id);if(d)mutate(()=>unpayD(d),d.it.name+': ödeme geri alındı')}
@@ -2143,6 +2155,19 @@ $('#instB2').addEventListener('click',doInstall);
 instUI();
 
 if(S.sample&&!lsG(PK+'help')&&!document.querySelector('dialog[open]'))setTimeout(()=>{if(S.sample&&!document.querySelector('dialog[open]'))helpOpen()},500);
+
+/* inside Claude a new version reloads the open page: come back to the same page, with what was typed in an open form */
+if(!GH)try{
+  const hot=window.claude&&window.claude.hot;
+  if(hot&&hot.snapshot&&hot.ready){
+    hot.snapshot(()=>({t:TAB,f:SH.open&&ctx&&ctx.k==='form'?{cat:ctx.cat,id:ctx.id,v:[...SB.querySelectorAll('input[id],select[id],textarea[id]')].map(e=>[e.id,e.type==='checkbox'?e.checked:e.value])}:null}));
+    hot.ready(d=>{
+      if(!d)return;if(TT[d.t]&&d.t!==TAB)show(d.t);
+      const f=d.f;if(!f||!(f.id?S.items.some(i=>i.id===f.id):CAT[f.cat]))return;
+      openForm(f.cat,f.id);for(const[i,v]of f.v||[]){const e=SB.querySelector('#'+CSS.escape(i));if(!e)continue;if(e.type==='checkbox')e.checked=v===true;else e.value=v}formUpd();
+    });
+  }
+}catch(e){}
 
 /* account storage (Claude) */
 if(!GH)(async()=>{

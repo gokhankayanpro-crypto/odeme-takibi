@@ -29,7 +29,7 @@ Telefonun geri tuşu uygulamanın içinde çalışır: açık pencereyi kapatır
 
 ## Claude’dan kayıt ekleme
 
-Claude bir bağlantı verir: `https://gokhankayanpro-crypto.github.io/odeme-takibi/#veri=…`. Bağlantıdaki bilgiler yalnızca telefondaki uygulamaya gider; `#` işaretinden sonrası hiçbir sunucuya gönderilmez. Uygulama önce eklenecekleri ve aynı bankadaki eski kayıtları gösterir; “Ekle”ye basmadan hiçbir şey değişmez. Eklemeden önceki hal saklanır: **Menü › Yedek › Önceki hali geri yükle**. Eski `#ekle=` bağlantıları ve Menü › Yedek’e yapıştırılan ekleme metinleri de çalışır.
+Claude bir bağlantı verir: `https://gokhankayanpro-crypto.github.io/odeme-takibi/#veri=…`. Bağlantıdaki bilgiler yalnızca telefondaki uygulamaya gider; `#` işaretinden sonrası hiçbir sunucuya gönderilmez. Uygulama önce eklenecekleri ve aynı bankadaki eski kayıtları gösterir; “Ekle”ye basmadan hiçbir şey değişmez. Eklemeden önceki hal saklanır: **Menü › Yedek › Önceki hali geri yükle**. Bağlantı sıkıştırılmış da olabilir; bir harfi bozuk ya da eksikse uygulama hiçbir şey eklemez. Eski `#ekle=` bağlantıları ve Menü › Yedek’e yapıştırılan ekleme metinleri de çalışır.
 
 ## Eski sürümden geçiş
 
@@ -74,4 +74,4 @@ Uygulamanın gerçek adresinde (bu klasörden sunularak) iki şeyi dener. Telefo
 NODE_PATH=$(npm root -g) node test/claude.js .
 ```
 
-Claude içinde açıldığında dosya düğmelerinin yalnızca indirme izni varken göründüğünü, vazgeçilen ya da kaydedilemeyen dosya için yanlış “indirildi” denmediğini kontrol eder.
+Claude içinde açıldığında dosya düğmelerinin yalnızca indirme izni varken göründüğünü, vazgeçilen ya da kaydedilemeyen dosya için yanlış “indirildi” denmediğini, Claude hesabındaki kayıtların doğru açılıp yalnızca bir şey değişince yazıldığını kontrol eder.

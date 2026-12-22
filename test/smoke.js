@@ -61,7 +61,7 @@ const open = async (url, o) => {
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.|ERR_FAILED|net::/.test(m.text())) errs.push('console: ' + m.text()); });
-  page.on('dialog', d => d.accept());
+  page.on('dialog', d => { errs.push('tarayıcı kutusu: ' + d.message()); d.dismiss(); });
   await page.goto(url); await page.waitForTimeout(o.wait || 700);
   return { page, errs, close: () => ctx.close() };
 };
@@ -113,7 +113,7 @@ const debtAndMonth = async (page, v1) => {
     if (shots) await page.screenshot({ path: path.join(shots, 'o0-rehber.png') });
     await page.click('#hOk'); await W(page, 150);
     ok('A rehber bir kez açılıyor', (await page.evaluate(() => localStorage.getItem('odeme-takibi-v1-help'))) === '1');
-    ok('A sürüm 15', /Sürüm 15 · 22 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
+    ok('A sürüm 15', /Sürüm 15 · 23 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
     ok('A ortada net borç, altında kime borçlu olduğu', /^₺[\d.]+$/.test(await txt(page, '#debtTot')) && /Net borcun/.test(await txt(page, '#ring')) && (await page.$$('#debts details')).length >= 3 && /Kime borcun var\?/.test(await txt(page, '#debts')));
     ok('A ilk ekranda ödenmiş ödeme yok', !(await page.$('#v-home .due.ok, #v-home .prow')) && !/ödendi/i.test(await txt(page, '#debts')));
     ok('A örneklerde gecikmiş ödeme ve yedek hatırlatması yok', !(await page.$('.due.late')) && !(await vis(page, '#bkN')) && await vis(page, '#sampleNote'));
@@ -195,7 +195,8 @@ const debtAndMonth = async (page, v1) => {
     ok('C geri al eski hale döndürüyor', s.items.map(i => i.id).sort().join(',') === 'eski1,eski2,eski3', s.items.map(i => i.id).join(','));
     await page.goto(url + '#veri=' + b64(PAYLOAD)); await W(page, 600); await page.click('#impOk'); await W(page, 300);
     await menu(page); ok('C önceki hal kutusu görünüyor', await vis(page, '#prevBox'));
-    await page.click('#prevB'); await W(page, 300);
+    await page.click('#prevB'); await W(page, 200); ok('C önceki hal uygulamanın kendi penceresinde soruluyor', await sheet(page) && /Önceki hale dönülsün mü\?/.test(await txt(page, '#sb')), await txt(page, '#sb'));
+    await page.click('#askY'); await W(page, 300);
     ok('C önceki hali geri yükle', (await state(page)).items.map(i => i.id).sort().join(',') === 'eski1,eski2,eski3');
     await page.goto(url + '#ekle=' + b64({ ekle: [{ id: 'yeni1', name: 'Spor salonu', kind: 'abone', amt: 900, day: 7, start: '2026-12', n: 0, pocket: 'banka' }, { id: 'yeni2', name: 'D kredisi', kind: 'kredi', bank: 'D Bankası', amt: 1000, day: 3, start: '2026-10', n: 10, pocket: 'banka' }] })); await W(page, 600);
     await page.click('#impOk'); await W(page, 300); s = await state(page);
@@ -203,6 +204,14 @@ const debtAndMonth = async (page, v1) => {
     ok('C sürüm 1 bağlantısı: bu aydan önceki taksitler ödenmiş', s.items.some(i => i.id === 'yeni1' && i.cat === 'abone') && y2 && y2.type === 'taksit' && y2.done === 2, JSON.stringify(y2));
     await page.goto(url + '#veri=bozuk!!'); await W(page, 500);
     ok('C bozuk bağlantı bir şey değiştirmiyor', !(await sheet(page)) && (await state(page)).items.length === s.items.length);
+    const gz = o => require('zlib').gzipSync(JSON.stringify(o), { level: 9 }).toString('base64url'), pk = gz(PAYLOAD), before = JSON.stringify(await state(page));
+    await page.goto(url + '#veri=' + b64(PAYLOAD)); await W(page, 500); const list = await txt(page, '#impL'); await esc(page);
+    await page.goto(url + '#veri=' + pk); await W(page, 600);
+    ok('C kısa (paketli) bağlantı aynı kayıtları gösteriyor', await sheet(page) && (await txt(page, '#impL')) === list && pk.length < b64(PAYLOAD).length, pk.length + ' / ' + b64(PAYLOAD).length); await esc(page);
+    let wrong = 0; for (const at of [0.2, 0.45, 0.7, 0.93]) { const i = Math.floor(pk.length * at), x = pk.slice(0, i) + (pk[i] === 'A' ? 'B' : 'A') + pk.slice(i + 1);
+      await page.goto(url + '#veri=' + x); await W(page, 350); if (await sheet(page) || !/okunamadı/.test(await txt(page, '#tMsg'))) wrong++; }
+    await page.goto(url + '#veri=' + pk.slice(0, -20)); await W(page, 350); if (await sheet(page)) wrong++;
+    ok('C bir harfi bozuk ya da eksik kısa bağlantı eklenmiyor', !wrong && JSON.stringify(await state(page)) === before, wrong);
     ok('C hata yok', !errs.length, errs.join(' | ')); await close(); }
 
   /* ---------- D. paying; paid ones move to Ödenenler ---------- */
@@ -321,15 +330,17 @@ const debtAndMonth = async (page, v1) => {
     await page.evaluate(() => { const s = JSON.parse(localStorage.getItem('odeme-takibi-v2')); s.items = s.items.slice(0, 2); localStorage.setItem('odeme-takibi-v2', JSON.stringify(s)); });
     await page.reload(); await W(page, 400); await menu(page);
     await page.setInputFiles('#bkFile', f); await W(page, 400);
+    ok('F yedek yüklemeden önce soruyor', await sheet(page) && /Yedek yüklensin mi\?/.test(await txt(page, '#sb')) && (await state(page)).items.length === 2, await txt(page, '#sb'));
+    await page.click('#askY'); await W(page, 300);
     ok('F dosyadan yükleme', (await state(page)).items.length === 5 && /Yedek yüklendi/.test(await txt(page, '#tMsg')));
     const bad = path.join(tmp, 'baska.json'); fs.writeFileSync(bad, '{"x":1}');
     await page.setInputFiles('#bkFile', bad); await W(page, 300);
     ok('F başka dosya kayıtları silmiyor', (await state(page)).items.length === 5 && /yedeği değil/.test(await txt(page, '#tMsg')));
     const v1file = path.join(tmp, 'v1.json'); fs.writeFileSync(v1file, JSON.stringify({ app: 'odeme-takibi', v: 1, at: 1, s: V1 }));
-    await page.setInputFiles('#bkFile', v1file); await W(page, 400);
+    await page.setInputFiles('#bkFile', v1file); await W(page, 400); await page.click('#askY'); await W(page, 300);
     ok('F sürüm 1 yedek dosyası yükleniyor', (await state(page)).items.length === 8);
-    await openAll(page, '#menu'); await page.fill('#bTxt', JSON.stringify(own)); await page.click('#bLoad'); await W(page, 300);
-    ok('F metinle yedek', (await state(page)).items.length === 5);
+    await openAll(page, '#menu'); await page.fill('#bTxt', JSON.stringify(own)); await page.click('#bLoad'); await W(page, 300); await page.click('#askY'); await W(page, 300);
+    ok('F metinle yedek', (await state(page)).items.length === 5 && (await page.inputValue('#bTxt')) === '');
     await openAll(page, '#menu'); await page.fill('#bTxt', JSON.stringify({ ekle: [{ id: 'yeni1', name: 'Spor salonu', kind: 'abone', amt: 900, day: 7, start: '2026-12', n: 0, pocket: 'banka' }] })); await page.click('#bLoad'); await W(page, 300);
     ok('F ekleme metni önce gösteriliyor', await sheet(page) && (await page.$$('#impL li')).length === 1);
     await page.click('#impOk'); await W(page, 300);
@@ -337,7 +348,9 @@ const debtAndMonth = async (page, v1) => {
     await page.evaluate(() => localStorage.removeItem('odeme-takibi-v1-bk')); await page.reload(); await W(page, 400);
     await page.click('#bkNx'); await W(page, 150);
     ok('F “Sonra” bir hafta erteliyor', !(await vis(page, '#bkN')) && +(await page.evaluate(() => localStorage.getItem('odeme-takibi-v1-bks'))) === NOW + 7 * 864e5);
-    await menu(page); await page.click('#wipeAll'); await W(page, 250);
+    await menu(page); await page.click('#wipeAll'); await W(page, 250); await page.click('#sb .acts [data-act=close]'); await W(page, 250);
+    ok('F bütün kayıtları sil: Vazgeç hiçbir şey silmiyor', !(await sheet(page)) && (await state(page)).items.length === 6);
+    await page.click('#wipeAll'); await W(page, 250); await page.click('#askY'); await W(page, 250);
     const w = (await state(page)).items.length; await page.click('#tUndo'); await W(page, 250);
     ok('F bütün kayıtları sil ve geri al', w === 0 && (await state(page)).items.length === 6);
     ok('F hata yok', !errs.length, errs.join(' | ')); await close(); }

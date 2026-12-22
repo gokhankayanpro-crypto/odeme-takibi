@@ -27,7 +27,7 @@ const open = async (o) => {
   const page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error' && !/fonts\.|ERR_FAILED|net::|404/.test(m.text())) errs.push('console: ' + m.text()); });
-  page.on('dialog', d => d.accept());
+  page.on('dialog', d => { errs.push('tarayıcı kutusu: ' + d.message()); d.dismiss(); });
   await page.goto(o.url || SITE); await page.waitForTimeout(700);
   if (await page.evaluate(() => { const d = document.getElementById('hdlg'); return d && d.open; })) { await page.click('#hOk'); await page.waitForTimeout(100); }
   return { page, errs, close: () => ctx.close() };

@@ -1,5 +1,6 @@
 // Ödeme Takibi inside Claude (artifact viewer), with a stand-in for window.claude.
-// Checks that file buttons show only when the downloads capability is granted, and that a declined or failed save says nothing false.
+// Checks that file buttons show only when the downloads capability is granted, that a declined or failed save says nothing false,
+// and that the account's records are read, shown and written back only after a change.
 // Usage: NODE_PATH=$(npm root -g) node test/claude.js [app-folder]
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
@@ -45,6 +46,32 @@ const res = []; const ok = (n, c, i) => res.push([c ? 'OK  ' : 'FAIL', n, i == n
     ok(mode + ': tarayıcı indirmesi yok, hata yok', dl === 0 && !errs.length, dl + ' ' + errs.join(' | '));
     await ctx.close();
   }
+  // the account's records: an old (version 13) document is shown as it is, kept until something changes, then saved in the new form
+  { const old = JSON.stringify({ sample: false, items: [{ id: 'k1', name: 'A kredisi', kind: 'kredi', bank: 'A Bankası', amt: 1000, day: 20, start: '2026-11', n: 5, pocket: 'banka', note: '' }, { id: 'y1', name: 'B yapılandırma', kind: 'yap', bank: 'B Bankası', tot: 7500, totM: '2026-12', totB: 0, amt: 0, day: 0, start: '2026-12', n: 0, pocket: 'banka', note: '' }], adv: [], inc: {}, paid: { '2026-11': { k1: 1 } }, over: {}, exp: {}, bud: {}, carry: {}, part: {}, ekst: {}, since: '2026-11' });
+    const ctx = await b.newContext({ viewport: { width: 360, height: 760 }, locale: 'tr-TR', timezoneId: 'Europe/Istanbul' });
+    await ctx.clock.setFixedTime(new Date('2026-12-11T12:00:00+03:00').getTime()); await ctx.route(/fonts\.(googleapis|gstatic)\.com/, r => r.abort());
+    await ctx.addInitScript(o => {
+      const S = sessionStorage; if (!S.doc) S.doc = JSON.stringify({ s: o, v: 2 }); S.w = S.w || '0'; window.confirm = () => { S.box = '1'; return false; };
+      const doc = p => ({ get: async () => ({ exists: !!S.doc, data: () => JSON.parse(S.doc) }), set: async x => { S.doc = JSON.stringify(x); S.path = p; S.w = String(+S.w + 1); } });
+      window.claude = { use: async n => n === 'db' ? { collection: c => ({ doc: d => doc(c + '/' + d) }) } : n === 'user' ? { id: async () => 'u_deneme' } : null,
+        hot: { snapshot: f => { window.__snap = () => { S.hot = JSON.stringify(f()); }; }, ready: f => f(S.hot ? JSON.parse(S.hot) : {}) } };
+    }, old);
+    const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message));
+    const S = k => p.evaluate(x => sessionStorage[x], k), tx = async s => (await p.textContent(s)).replace(/\s+/g, ' ').trim(), W = ms => p.waitForTimeout(ms || 250);
+    await p.goto(url); await W(700); if (await p.evaluate(() => document.querySelector('dialog[open]') !== null)) { await p.keyboard.press('Escape'); await W(); }
+    ok('hesap: eski kayıtlar görünüyor', (await tx('#debtTot')) === '₺11.500' && /A Bankası/.test(await tx('#debts')) && /aylık tutarı yazılmamış/.test(await tx('#debts')) && !/₺0/.test(await tx('#debts')), await tx('#debts'));
+    ok('hesap: açmak kaydı değiştirmiyor', (await S('w')) === '0' && JSON.parse(await S('doc')).v === 2);
+    await p.click('#tabs [data-tab=pay]'); await W(); await p.click('#up [data-ck]'); await W(1100);
+    const d = JSON.parse(await S('doc')), s = JSON.parse(d.s);
+    ok('hesap: değişiklik yeni düzende kaydediliyor', (await S('w')) === '1' && d.v === 3 && s.v === 2 && s.items.length === 2 && (await S('path')) === 'data/users/u_deneme/odemeler' && Object.keys(s.pays.k1 || {}).length >= 1, JSON.stringify([await S('w'), await S('path'), s.pays]));
+    await p.reload(); await W(700); ok('hesap: yeniden açılınca aynı', (await tx('#debtTot')) === '₺10.500', await tx('#debtTot'));
+    await p.click('#add'); await W(300); await p.click('#sb [data-cat=kredi]'); await W(300); await p.fill('#fBank', 'C Bankası'); await p.fill('#fAmt', '750'); await p.evaluate(() => window.__snap()); await p.reload(); await W(700);
+    ok('hesap: yeni sürüm sayfayı yenileyince yazılanlar duruyor', await p.evaluate(() => document.getElementById('sh').open && document.getElementById('fBank').value === 'C Bankası' && document.getElementById('fAmt').value === '750'));
+    await p.keyboard.press('Escape'); await W(); await p.click('#tabs [data-tab=more]'); await W(); await p.evaluate(() => document.querySelectorAll('#menu details').forEach(e => { e.open = true; })); await W(400);
+    await p.click('#wipeAll'); await W(300); await p.click('#askY'); await W(1100);
+    ok('hesap: silme sorusu Claude içinde de çalışıyor', JSON.parse(JSON.parse(await S('doc')).s).items.length === 0 && !(await S('box')), await S('doc'));
+    ok('hesap: hata yok', !errs.length, errs.join(' | ')); await ctx.close(); }
+
   await b.close(); srv.close();
   for (const r of res) console.log(r.join('  '));
   const bad = res.filter(r => r[0] === 'FAIL').length; console.log(bad ? bad + ' FAIL' : 'ALL OK (' + res.length + ')'); process.exit(bad ? 1 : 0);
