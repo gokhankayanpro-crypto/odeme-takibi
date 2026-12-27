@@ -113,7 +113,7 @@ const debtAndMonth = async (page, v1) => {
     if (shots) await page.screenshot({ path: path.join(shots, 'o0-rehber.png') });
     await page.click('#hOk'); await W(page, 150);
     ok('A rehber bir kez açılıyor', (await page.evaluate(() => localStorage.getItem('odeme-takibi-v1-help'))) === '1');
-    ok('A sürüm 16', /Sürüm 16 · 27 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
+    ok('A sürüm 17', /Sürüm 17 · 27 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
     ok('A ortada net borç, altında kime borçlu olduğu', /^₺[\d.]+$/.test(await txt(page, '#debtTot')) && /Net borcun/.test(await txt(page, '#ring')) && (await page.$$('#debts details')).length >= 3 && /Kime borcun var\?/.test(await txt(page, '#debts')));
     ok('A ilk ekranda ödenmiş ödeme yok', !(await page.$('#v-home .due.ok, #v-home .prow')) && !/ödendi/i.test(await txt(page, '#debts')));
     ok('A örneklerde gecikmiş ödeme ve yedek hatırlatması yok', !(await page.$('.due.late')) && !(await vis(page, '#bkN')) && await vis(page, '#sampleNote'));

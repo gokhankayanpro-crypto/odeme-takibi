@@ -480,7 +480,7 @@ body.nodl .dlx{display:none!important}
     <div class="mls">
       <button type="button" class="mnu" data-page="ana"><span class="cat" data-i="trend"></span><span class="n"><b>Borç analizi</b><small>Fazla yatırsan ne zaman biter?</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
       <button type="button" class="mnu" data-page="cash"><span class="cat" data-i="wallet" style="--c:var(--ok)"></span><span class="n"><b>Gelir ve harcama</b><small>Maaşını yaz, ne kalır gör</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></button>
-      <a class="mnu" id="ayLink" hidden href="https://gokhankayanpro-crypto.github.io/maas-hesaplama/" target="_blank" rel="noopener"><span class="cat" data-i="home" style="--c:#0d9488"></span><span class="n"><b>Ay Sonu</b><small>Maaş, ödemeler, gaz: tek ekranda</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></a>
+      <a class="mnu" id="ayLink" href="https://gokhankayanpro-crypto.github.io/maas-hesaplama/" target="_blank" rel="noopener"><span class="cat" data-i="home" style="--c:#0d9488"></span><span class="n"><b>Ay Sonu</b><small>Maaş, ödemeler, gaz: tek ekranda</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5l6.5 6.5L9 18.5"/></svg></a>
     </div>
     <h2 class="mg">Ayarlar</h2>
     <div class="mls">
@@ -820,7 +820,7 @@ function typeLine(it){const I=inst(it.bank),C=CAT[it.cat]||{};return[I?I.name:''
 
 /* ---------- records ---------- */
 const K1='odeme-takibi-v1',K2='odeme-takibi-v2',PK=K1+'-';
-const VER='16',VDATE='27 Aralık 2026',VNEW='Sıradaki ödemen artık ilk ekranda. Menü › Borç analizi’nde “Her ay fazla yatırsan?” hesabı var.';
+const VER='17',VDATE='27 Aralık 2026',VNEW='Sıradaki ödemen ilk ekranda. Menü’deki yeni Ay Sonu ekranı, maaşından ödemeler çıkınca ne kalacağını gösterir.';
 const GH=/github\.io$/.test(location.hostname);
 const blank=()=>({v:2,sample:false,items:[],pays:{},adv:[],inc:{},carry:{},bud:{},exp:{}});
 const TY=['taksit','kart','kmh','aylik','tek'];
@@ -1179,13 +1179,16 @@ function render(){
 }
 /* a short summary for the shared screen (Ay Sonu) at the same address; like the records it stays on the phone */
 let ozT=0;
+/* Ay Sonu opens this page unseen to refresh the summary: nothing else may change then */
+const FR=(()=>{try{return GH&&window.top!==window.self&&!!window.top.location.pathname}catch(e){return false}})();
 function ozet(){
   if(!GH)return;
   try{
-    const L=allDues(addM(CUR,-3),addM(CUR,3)).filter(d=>d.m>=CUR||d.late),g=incOf(CUR),c=calc(CUR);
+    const L=allDues(addM(CUR,-3),addM(CUR,3)).filter(d=>d.m>=addM(CUR,-1)||d.late),g=incOf(CUR),A={};
+    for(let k=-1;k<4;k++){const m=addM(CUR,k);A[m]={ek:incOf(m).extra,butce:budOf(m)}}
     localStorage.setItem('ozet/odeme-takibi',JSON.stringify({v:1,at:Date.now(),gun:TD,ornek:!!S.sample,bos:!S.items.length&&!S.adv.length,borc:totalDebt(),
-      odemeler:L.map(d=>({id:d.id,ad:d.it.name,tur:d.it.cat,gun:d.d,ay:d.m,tutar:d.full?d.tot:d.rest,odendi:!!d.full,gec:!!d.late,tahmini:!!(d.est&&!d.full),nakit:d.it.pocket==='elden'})),
-      gelir:{elden:g.cash,banka:g.bank,ek:g.extra},devreden:c.t.car,harcanan:c.t.spent,butce:c.t.R,yedek:+lsG(PK+'bk')||0}));
+      odemeler:L.map(d=>({id:d.id,ad:d.it.name,tur:d.it.cat,gun:d.d,ay:d.m,tutar:d.tot,kalan:d.rest,odendi:!!d.full,gec:!!d.late,tahmini:!!(d.est&&!d.full),nakit:d.it.pocket==='elden'})),
+      gelir:{elden:g.cash,banka:g.bank,ek:g.extra},aylar:A}));
   }catch(e){}
 }
 
@@ -1339,7 +1342,7 @@ function rFaz(){
   $('#fazS').textContent=B.end==null?'Ne zaman biter, hesapla':'Ayda '+money0(X)+' ile '+mShort(addM(CUR,B.end))+'’de biter'.replace('’de','’'+LOC(addM(CUR,B.end)));
   $('#fazK').innerHTML='<div><small>Şimdiki gibi ödersen</small><b>'+(A.end==null?'Bitmiyor':mon(A.end))+'</b></div><div class="gd"><small>Ayda '+money0(X)+' fazla</small><b>'+(B.end==null?'Çok uzun sürer':mon(B.end))+'</b></div>';
   const first=B.L.filter(x=>x.b!=null).slice().sort((a,b)=>b.e(1e4)-a.e(1e4))[0];
-  $('#fazP').innerHTML=(nev.length?'<b>'+esc(nev[0].it.name)+'</b> şimdiki gibi ödersen azalmaz: yalnız faizini ödüyorsun. ':'')
+  $('#fazP').innerHTML=(nev.length?'<b>'+esc(nev[0].it.name)+'</b> '+(nev[0].e(1e4)>0?'şimdiki gibi ödersen azalmaz: ödediğin yalnız faizine gidiyor. ':'için aylık tutar yazılı değil; yazarsan ne zaman biteceği çıkar. '):'')
     +(B.end==null?'Bu tutar faize yetmiyor; daha yüksek bir tutar dene.':(gain>0?'<b>'+(gain>=12?Math.floor(gain/12)+' yıl'+(gain%12?' '+gain%12+' ay':''):gain+' ay')+'</b> erken biter. ':A.end!=null?'Borçların zaten kısa sürede bitiyor; bitiş ayı değişmez. ':'')+(F>=1?(A.end==null?'O zamana kadar ':'Toplamda ')+'<b>≈\u00a0'+money0(F)+'</b> daha az faiz ödersin. ':'')+(rich.length&&first&&first.e(1e4)>0?'Fazla parayı önce <b>'+esc(first.it.name)+'</b> için yatır; faizi en yüksek olan o.':''));
   const rows=B.L.filter(x=>x.end!=null).sort((a,b)=>a.end-b.end);
   $('#fazL').innerHTML=rows.map(x=>{const o=A.L.find(y=>y.it===x.it||y.it.id===x.it.id),was=o&&o.end;return'<li><span class="d">'+mShort(addM(CUR,x.end))+'</span><span>'+esc(x.it.name)+'<small>'+(was==null?'fazla yatırmazsan bitmiyor':was>x.end?'yoksa '+mShort(addM(CUR,was)):'bitişi aynı')+'</small></span></li>'}).join('');
@@ -1961,6 +1964,8 @@ function hashImport(){
 /* ---------- backup ---------- */
 $('#bCopy').addEventListener('click',async()=>{const txt=JSON.stringify(S);try{await navigator.clipboard.writeText(txt);toast('Yedek kopyalandı')}catch(e){$('#bTxt').value=txt;$('#bTxt').select();toast('Yedek kutuya yazıldı, oradan kopyala')}});
 function loadRaw(raw,done){
+  /* the shared backup of Ay Sonu carries this app's records too */
+  if(raw&&raw.app==='ay-sonu'&&raw.veri&&typeof raw.veri[K2]==='string')try{raw=JSON.parse(raw.veri[K2])}catch(e){}
   const P=parseImport(raw);
   if(P){if(!P.items.length&&!(P.sil||[]).length){toast('Eklenecek kayıt bulunamadı');return}openImport(P);if(done)done();return}
   const src=raw&&raw.app==='odeme-takibi'&&raw.s&&typeof raw.s==='object'?raw.s:raw;
@@ -2183,7 +2188,7 @@ addEventListener('hashchange',()=>{const m=hashImport();if(m)toast(m,null,10000)
 /* phone app: offline cache and updates */
 if(GH){
   let swReg=null;
-  try{if('serviceWorker'in navigator){
+  try{if(!FR&&'serviceWorker'in navigator){
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&swReg)swReg.update().catch(()=>{})});
   }}catch(e){}
@@ -2195,7 +2200,7 @@ if(GH){
     try{const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('odeme-takibi')).map(k=>caches.delete(k)))}catch(e){}
     location.replace(location.pathname+'?g='+Date.now());
   });
-  let seenV=null;try{seenV=localStorage.getItem(K1+'-ver');localStorage.setItem(K1+'-ver',VER)}catch(e){}
+  let seenV=VER;if(!FR)try{seenV=localStorage.getItem(K1+'-ver');localStorage.setItem(K1+'-ver',VER)}catch(e){}
   if(!startMsg&&seenV!==VER&&!S.sample)startMsg='Uygulama güncellendi: Sürüm '+VER+'. '+VNEW;
   try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
   setStat(LOCAL);
@@ -2240,7 +2245,7 @@ if(GH){
 $('#instB2').addEventListener('click',doInstall);
 instUI();
 
-if(S.sample&&!lsG(PK+'help')&&!document.querySelector('dialog[open]'))setTimeout(()=>{if(S.sample&&!document.querySelector('dialog[open]'))helpOpen()},500);
+if(S.sample&&!FR&&!lsG(PK+'help')&&!document.querySelector('dialog[open]'))setTimeout(()=>{if(S.sample&&!document.querySelector('dialog[open]'))helpOpen()},500);
 
 /* inside Claude a new version reloads the open page: come back to the same page, with what was typed in an open form */
 if(!GH)try{

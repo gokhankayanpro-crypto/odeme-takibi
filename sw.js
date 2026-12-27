@@ -1,5 +1,5 @@
 // Ödeme Takibi: works offline after the first visit, and updates itself when a new version is published.
-const CACHE = 'odeme-takibi-v16';
+const CACHE = 'odeme-takibi-v17';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
