@@ -1,5 +1,5 @@
 // Ödeme Takibi: works offline after the first visit, and updates itself when a new version is published.
-const CACHE = 'odeme-takibi-v15b';
+const CACHE = 'odeme-takibi-v16';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -11,7 +11,8 @@ self.addEventListener('activate', e => {
   e.waitUntil((async () => {
     const keys = await caches.keys();
     const update = keys.some(k => k !== CACHE && k.startsWith('odeme-takibi'));
-    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    // Only our own old copies: the other apps at this address keep their files in the same place.
+    await Promise.all(keys.filter(k => k !== CACHE && k.startsWith('odeme-takibi')).map(k => caches.delete(k)));
     await self.clients.claim();
     // A new version replaced an old one: reload open windows so they show it right away.
     if (update) for (const c of await self.clients.matchAll({ type: 'window' })) c.navigate(c.url).catch(() => {});

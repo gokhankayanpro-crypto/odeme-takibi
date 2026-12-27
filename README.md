@@ -4,11 +4,11 @@ Net borcunu, altında kime borcun olduğunu ve ne zaman ne ödeyeceğini göster
 
 ## Ekranlar
 
-- **Borcum:** ortadaki halkada net borcun, altında **Kime borcun var?** listesi. Bir satıra dokununca o yere olan borçların açılır. Uyarılar (gecikmiş ödeme, son gününe 3 gün kalan ödeme, limiti aşacak avans hesap faizi, kesilen kart ekstresi) listenin altında tek satırda toplanır; gecikme varsa listenin üstüne çıkar. En altta bu ay ödeyeceğin tutar ve düzenli ödemeler var. Ödenmiş ödemeler bu sayfada görünmez.
+- **Borcum:** ortadaki halkada net borcun, hemen altında **sıradaki ödemen** (günü, adı, kaç gün kaldığı, tutarı) ve bu ay ödeyeceğin toplam, sonra **Kime borcun var?** listesi. Bir satıra dokununca o yere olan borçların açılır. Uyarılar (gecikmiş ödeme, son gününe 3 gün kalan ödeme, limiti aşacak avans hesap faizi, kesilen kart ekstresi) listenin altında tek satırda toplanır; gecikme varsa listenin üstüne çıkar. En altta düzenli ödemeler var. Ödenmiş ödemeler bu sayfada görünmez.
 - **Ödemeler:** ay seç, o ay ne zaman ne ödeyeceğini gör. Yalnızca ödenmemişler listelenir; gecikenler en üstte, kırmızı.
 - **Ödenenler:** ödediklerin, ay ay açılan listede. Son 12 ay görünür, daha eskiler tek satırın arkasındadır. Yanlış işaretlenen ödeme buradan geri alınır.
 - **Menü:**
-  - *Param:* **Borç analizi** (bugün kapatsan ne tutar, önümüzdeki 12 ay, en pahalı borç, bitiş tarihleri) ve **Gelir ve harcama** (maaş, geçen aydan kalan, harcamalar, bütçe, işyeri avansı; ay sonunda ne kalacağı).
+  - *Param:* **Borç analizi** (bugün kapatsan ne tutar, her ay fazla yatırsan ne zaman biter, önümüzdeki 12 ay, en pahalı borç, bitiş tarihleri) ve **Gelir ve harcama** (maaş, geçen aydan kalan, harcamalar, bütçe, işyeri avansı; ay sonunda ne kalacağı).
   - *Ayarlar:* telefona ekleme, takvim hatırlatıcıları, yedek, görünüm (açık/koyu, büyük yazı).
   - *Yardım:* kısa anlatım ve kelimelerin anlamı.
 - **+ düğmesi:** dört gruptan (banka borcu, kişi ya da alışveriş borcu, fatura, kira ve düzenli ödeme) ne ekleyeceğini seç.
@@ -27,13 +27,17 @@ Telefonun geri tuşu uygulamanın içinde çalışır: açık pencereyi kapatır
 
 Ödemelerde sağdaki daireye dokunmak ödemeyi “ödendi” yapar ve Ödenenler’e taşır; alttaki “Geri al” geri çevirir. Ödemenin adına dokununca ne zaman ne kadar ödeneceği ve ne olduğu yazar; başka tutarla ödeme, tarih ve tutar düzeltmesi oradan yapılır.
 
+## Her ay fazla yatırsan?
+
+Borç analizi’ndeki bu hesap, şimdiki ödemelerine ek olarak gelecek aydan başlayıp her ay yatıracağın paranın borcu ne zaman bitireceğini gösterir. Fazla para önce faizi en yüksek borca gider, o bitince sıradakine geçer. Avans hesapta aylık faiz ve vergi, kartta bakiyeye göre akdi faiz, kredide erken kapama tutarı ya da yıllık maliyet kullanılır; oranı yazılmamış borçta faiz sayılmaz. Oranlar bugünkü gibi kalır ve kartla yeni alışveriş yapılmaz diye hesaplanır.
+
 ## Claude’dan kayıt ekleme
 
 Claude bir bağlantı verir: `https://gokhankayanpro-crypto.github.io/odeme-takibi/#veri=…`. Bağlantıdaki bilgiler yalnızca telefondaki uygulamaya gider; `#` işaretinden sonrası hiçbir sunucuya gönderilmez. Uygulama önce eklenecekleri ve aynı bankadaki eski kayıtları gösterir; “Ekle”ye basmadan hiçbir şey değişmez. Eklemeden önceki hal saklanır: **Menü › Yedek › Önceki hali geri yükle**. Bağlantı sıkıştırılmış da olabilir; bir harfi bozuk ya da eksikse uygulama hiçbir şey eklemez. Eski `#ekle=` bağlantıları ve Menü › Yedek’e yapıştırılan ekleme metinleri de çalışır.
 
 ## Eski sürümden geçiş
 
-Sürüm 14 ve 15 aynı kayıt düzenini (`odeme-takibi-v2`) kullanır; güncellemede kayıtlar olduğu gibi kalır. Sürüm 13 ve öncesinin kayıtları (`odeme-takibi-v1`) ilk açılışta yeni düzene aktarılır; eski kayıt silinmez. Takibe başlamadan önceki aylar (ilk maaş ya da devreden yazılan ay) sürüm 13’teki gibi ödenmiş sayılır. Test, sürüm 13 kayıtlarında toplam borcun ve ayın rakamlarının iki sürümde aynı çıktığını kontrol eder.
+Sürüm 14, 15 ve 16 aynı kayıt düzenini (`odeme-takibi-v2`) kullanır; güncellemede kayıtlar olduğu gibi kalır. Sürüm 13 ve öncesinin kayıtları (`odeme-takibi-v1`) ilk açılışta yeni düzene aktarılır; eski kayıt silinmez. Takibe başlamadan önceki aylar (ilk maaş ya da devreden yazılan ay) sürüm 13’teki gibi ödenmiş sayılır. Test, sürüm 13 kayıtlarında toplam borcun ve ayın rakamlarının iki sürümde aynı çıktığını kontrol eder.
 
 ## Telefona kurma
 
@@ -54,6 +58,10 @@ Bilgiler sadece telefonunun içinde saklanır; hiçbir sunucuya gönderilmez. Te
 - **Dosyadan yükle:** yeni telefonda bu dosyayı seç, kayıtların geri gelir. Sürüm 13’ün yedek dosyaları da yüklenir.
 
 Hiç yedek almadıysan ya da son yedeğin 30 günü geçtiyse uygulama hatırlatır.
+
+## Aynı adresteki öbür uygulamalar
+
+Gaz Takip, Maaş ve Mesai ile bu uygulama aynı adreste durur ve tarayıcı deposunu paylaşır. Bu yüzden `sw.js` yalnız adı `odeme-takibi` ile başlayan eski dosyaları siler. Uygulama, ortak ekran **Ay Sonu** için telefona küçük bir özet de yazar (`ozet/odeme-takibi`: yaklaşan ödemeler, net borç, gelir); özet telefondan çıkmaz.
 
 ## Test
 

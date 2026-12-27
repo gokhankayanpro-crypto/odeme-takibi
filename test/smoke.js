@@ -113,7 +113,7 @@ const debtAndMonth = async (page, v1) => {
     if (shots) await page.screenshot({ path: path.join(shots, 'o0-rehber.png') });
     await page.click('#hOk'); await W(page, 150);
     ok('A rehber bir kez açılıyor', (await page.evaluate(() => localStorage.getItem('odeme-takibi-v1-help'))) === '1');
-    ok('A sürüm 15', /Sürüm 15 · 23 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
+    ok('A sürüm 16', /Sürüm 16 · 27 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
     ok('A ortada net borç, altında kime borçlu olduğu', /^₺[\d.]+$/.test(await txt(page, '#debtTot')) && /Net borcun/.test(await txt(page, '#ring')) && (await page.$$('#debts details')).length >= 3 && /Kime borcun var\?/.test(await txt(page, '#debts')));
     ok('A ilk ekranda ödenmiş ödeme yok', !(await page.$('#v-home .due.ok, #v-home .prow')) && !/ödendi/i.test(await txt(page, '#debts')));
     ok('A örneklerde gecikmiş ödeme ve yedek hatırlatması yok', !(await page.$('.due.late')) && !(await vis(page, '#bkN')) && await vis(page, '#sampleNote'));
@@ -449,6 +449,53 @@ const debtAndMonth = async (page, v1) => {
     r = await open(url, { seed: seed([PAYLOAD.items[4]]) }); p = r.page;
     ok('J yalnız fatura varken borç yok', (await txt(p, '#debtTot')) === '₺0' && /Borcun yok/.test(await txt(p, '#ring')) && !(await p.$('#debts details')) && /Düzenli ödemeler/.test(await txt(p, '#bills')), await txt(p, '#v-home'));
     ok('J yalnız fatura: hata yok', !r.errs.length, r.errs.join(' | ')); await r.close();
+  }
+
+  /* ---------- K. the next payment on the first screen; paying more every month ---------- */
+  if (run('K')) {
+    const seed = items => ({ ...pseed, 'odeme-takibi-v2': JSON.stringify({ v: 2, items }) });
+    let r = await open(url, { seed: pseed, viewport: { width: 390, height: 844 } }), p = r.page;
+    const pos = await p.evaluate(() => ({ n: document.getElementById('nxC').getBoundingClientRect(), t: document.getElementById('tabs').getBoundingClientRect().top, d: document.getElementById('debts').getBoundingClientRect().top }));
+    ok('K sıradaki ödeme kaydırmadan görünüyor', pos.n.bottom < pos.t && pos.n.bottom <= pos.d, JSON.stringify(pos));
+    ok('K sıradaki ödeme: gün, ad, kalan süre, tutar', /28 ?Ara ?D Telekom faturası ?Sıradaki, ?7 gün kaldı ?₺950/.test(await txt(p, '#nxC')), await txt(p, '#nxC'));
+    ok('K altında bu ay ödenecek toplam', /Bu ay ödeyeceğin ?2 ödeme kaldı ?₺1\.730/.test(await txt(p, '#monC')), await txt(p, '#monC'));
+    await p.click('#nxC'); await W(p); ok('K dokununca o ödeme açılıyor', await sheet(p) && /D Telekom faturası/.test(await txt(p, '#sb'))); await esc(p);
+    ok('K hata yok', !r.errs.length, r.errs.join(' | ')); await r.close();
+
+    r = await open(url, { seed: pseed, now: new Date('2026-12-29T14:30:00+03:00').getTime() }); p = r.page;
+    ok('K geciken varken sıradaki yine gelecek ödeme', /30 ?Ara ?A Bankası ek hesap/.test(await txt(p, '#nxC')) && /1 ödeme gecikti/.test(await txt(p, '#monC')), await txt(p, '#next'));
+    ok('K yaklaşan ödeme bir kez yazıyor (uyarılarda yinelenmiyor)', !/A Bankası ek hesap: yarın/.test(await txt(p, '#alerts')), await txt(p, '#alerts')); await r.close();
+
+    // an overdraft pays only its interest; 1.000 more a month closes 20.000 in 20 months, from January 2027 to August 2028
+    const kmh = { id: 'z1', type: 'kmh', cat: 'kmh', name: 'Ek hesap', bank: 'A Bankası', lim: 25000, bal: 20000, balD: '2026-12-21', rate: 4, tax: 30, day: 30, from: '2026-12' };
+    r = await open(url, { seed: seed([kmh]) }); p = r.page;
+    const ana = async () => { await tab(p, 'more'); await p.click('#menu [data-page=ana]'); await p.click('#fazC summary'); await W(p, 400); };
+    await ana();
+    ok('K avans hesap: şimdiki gibi ödersen bitmiyor, 1.000 fazlayla 20 ayda bitiyor', /Şimdiki gibi ödersen ?Bitmiyor/.test(await txt(p, '#fazK')) && /Ağustos 2028/.test(await txt(p, '#fazK')), await txt(p, '#fazK'));
+    let faiz = 0; for (let t = 0; t <= 20; t++) faiz += (20000 - (20000 - Math.max(0, t - 1) * 1000)) * .052;
+    const yaz = +(await txt(p, '#fazP')).match(/≈\s*₺([\d.]+)/)[1].replace(/\./g, '');
+    ok('K faiz farkı elle hesapla aynı', Math.abs(yaz - faiz) <= 1, yaz + ' / ' + faiz.toFixed(2));
+    await p.fill('#fazT', '20.000'); await W(p, 150); ok('K başka tutar: 20.000 ile gelecek ay bitiyor', /Ocak 2027/.test(await txt(p, '#fazK')), await txt(p, '#fazK')); await r.close();
+
+    // a loan of 100.000 at a real monthly 3 %, 24 equal instalments; with 2.000 more the closed formula gives the number of months
+    const e = .03, n = 24, P = Math.round(100000 * e / (1 - Math.pow(1 + e, -n)) * 100) / 100, left = P * (1 - Math.pow(1 + e, -(n - 1))) / e;
+    const loan = { id: 'z2', type: 'taksit', cat: 'kredi', name: 'Kredi', bank: 'C Bankası', n: 25, done: 1, firstM: '2026-12', day: 5, amt: P, apr: (Math.pow(1 + e, 12) - 1) * 100 };
+    r = await open(url, { seed: seed([loan]) }); p = r.page; await ana(); await p.click('#fazSeg input[value="2000"]', { force: true }); await W(p, 150);
+    const need = Math.ceil(Math.log((P + 2000) / (P + 2000 - 100000 * e)) / Math.log(1 + e)), M2 = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'], ym = k => { const x = 2026 * 12 + 11 + k; return M2[x % 12] + ' ' + Math.floor(x / 12); };
+    ok('K kredi: bitiş ayı formülle aynı', new RegExp('Şimdiki gibi ödersen ?' + ym(24)).test(await txt(p, '#fazK')) && (await txt(p, '#fazK')).endsWith(ym(need)), need + ' ay, ' + ym(need) + ' · ' + await txt(p, '#fazK'));
+    ok('K kredi: erken bitiş ve daha az faiz yazıyor', /erken biter/.test(await txt(p, '#fazP')) && /daha az faiz/.test(await txt(p, '#fazP')), await txt(p, '#fazP'));
+    ok('K fazla ödeme: hata yok', !r.errs.length, r.errs.join(' | ')); await r.close();
+  }
+
+  /* ---------- L. the other apps at the same address keep their offline files ---------- */
+  if (run('L')) {
+    const ctx = await b.newContext(), page = await ctx.newPage(); await page.goto(url);
+    // the new version reloads the open page by itself, so the result is read after that
+    await page.evaluate(async () => { for (const n of ['mesai-takip-v3', 'gaz-takip-v8', 'maas-v2-1', 'odeme-takibi-v15b']) await (await caches.open(n)).put('x', new Response('x')); setTimeout(() => navigator.serviceWorker.register('sw.js'), 0); });
+    let keys = []; for (let i = 0; i < 40 && (!keys.length || keys.includes('odeme-takibi-v15b')); i++) { await W(page, 150); keys = await page.evaluate(() => caches.keys()).catch(() => []); }
+    ok('L öbür uygulamaların dosyaları duruyor, yalnız kendi eskisi siliniyor', ['mesai-takip-v3', 'gaz-takip-v8', 'maas-v2-1'].every(k => keys.includes(k)) && !keys.includes('odeme-takibi-v15b'), keys.join(', '));
+    ok('L “Güncellemeyi denetle” yalnız kendi kaydını siliyor', !/getRegistrations\(/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
+    await ctx.close();
   }
 
   await b.close(); srv.close(); fs.rmSync(tmp, { recursive: true });
