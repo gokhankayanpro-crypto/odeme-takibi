@@ -4,8 +4,8 @@ Net borcunu, altında kime borcun olduğunu ve ne zaman ne ödeyeceğini göster
 
 ## Ekranlar
 
-- **Borcum:** ortadaki halkada net borcun, hemen altında **sıradaki ödemen** (günü, adı, kaç gün kaldığı, tutarı) ve bu ay ödeyeceğin toplam, sonra **Kime borcun var?** listesi. Bir satıra dokununca o yere olan borçların açılır. Uyarılar (gecikmiş ödeme, son gününe 3 gün kalan ödeme, limiti aşacak avans hesap faizi, kesilen kart ekstresi) listenin altında tek satırda toplanır; gecikme varsa listenin üstüne çıkar. En altta düzenli ödemeler var. Ödenmiş ödemeler bu sayfada görünmez.
-- **Ödemeler:** ay seç, o ay ne zaman ne ödeyeceğini gör. Yalnızca ödenmemişler listelenir; gecikenler en üstte, kırmızı.
+- **Borcum:** ortadaki halkada net borcun, hemen altında **sıradaki ödemen** (günü, adı, kaç gün kaldığı, tutarı) ve bu ay ödeyeceğin toplam, sonra **Kime borcun var?** listesi. Bir satıra dokununca o yere olan borçların açılır. Uyarılar (gecikmiş ödeme, son gününe 3 gün kalan ödeme, limiti aşacak avans hesap faizi, kesim günü geçtiği halde yazılmamış kart ekstresi) listenin altında tek satırda toplanır; gecikme varsa listenin üstüne çıkar. En altta düzenli ödemeler var. Ödenmiş ödemeler bu sayfada görünmez.
+- **Ödemeler:** ay seç, o ay ne zaman ne ödeyeceğini gör. Yalnızca ödenmemişler listelenir; gecikenler ne kadar eski olursa olsun en üstte, kırmızı.
 - **Ödenenler:** ödediklerin, ay ay açılan listede. Son 12 ay görünür, daha eskiler tek satırın arkasındadır. Yanlış işaretlenen ödeme buradan geri alınır.
 - **Menü:**
   - *Param:* **Borç analizi** (bugün kapatsan ne tutar, her ay fazla yatırsan ne zaman biter, önümüzdeki 12 ay, en pahalı borç, bitiş tarihleri) ve **Gelir ve harcama** (maaş, geçen aydan kalan, harcamalar, bütçe, işyeri avansı; ay sonunda ne kalacağı).
@@ -17,7 +17,7 @@ Telefonun geri tuşu uygulamanın içinde çalışır: açık pencereyi kapatır
 
 ## Türler
 
-- **Kredi kartı:** limit ve kullanılabilir limit (borç bunlardan hesaplanır), hesap kesim ve son ödeme günü, ekstre (dönem borcu, asgari). Sonraki aylar son asgariye göre tahmini; borcun aşağı yukarı ne zaman biteceğini de gösterir.
+- **Kredi kartı:** limit ve kullanılabilir limit (borç bunlardan hesaplanır), hesap kesim ve son ödeme günü, ekstre (dönem borcu, asgari). Sonraki aylar son asgariye göre tahmini; borcun aşağı yukarı ne zaman biteceğini de gösterir. Yeni ekstrede borç kayıtlıdan fazlaysa net borç ekstreye uyar. Ödenmeyen bir asgari, yeni ekstre kesilince onun içinde sayılır, ikinci kez istenmez.
 - **Avans hesap (KMH, ek hesap):** limit, kullanılabilir limit, aylık faiz. Her ay sonunda işleyecek faiz + vergi ödeme olarak görünür (bankada yazıyorsa gerçek tutar, yoksa tahmini). Faizden fazla yatırılan para borçtan düşer.
 - **Kredi, yapılandırma, taksitli alışveriş, kişi borcu:** taksit tutarı, toplam ve ödenmiş taksit, sıradaki taksit tarihi. İsteğe bağlı: tutarın değiştiği taksit, farklı son taksit, tek tek taksit tarihleri, erken kapama tutarı, aylık faiz ve yıllık maliyet.
 - **Fatura, kira, aidat, abonelik, her ay ödeme:** aylık tutar (tahmini olabilir), son ödeme günü, gelen faturanın gerçek tutarı. Borç sayılmaz, net borca girmez.
@@ -37,7 +37,7 @@ Claude bir bağlantı verir: `https://gokhankayanpro-crypto.github.io/odeme-taki
 
 ## Eski sürümden geçiş
 
-Sürüm 14, 15 ve 16 aynı kayıt düzenini (`odeme-takibi-v2`) kullanır; güncellemede kayıtlar olduğu gibi kalır. Sürüm 13 ve öncesinin kayıtları (`odeme-takibi-v1`) ilk açılışta yeni düzene aktarılır; eski kayıt silinmez. Takibe başlamadan önceki aylar (ilk maaş ya da devreden yazılan ay) sürüm 13’teki gibi ödenmiş sayılır. Test, sürüm 13 kayıtlarında toplam borcun ve ayın rakamlarının iki sürümde aynı çıktığını kontrol eder.
+Sürüm 14 ve sonrası aynı kayıt düzenini (`odeme-takibi-v2`) kullanır; güncellemede kayıtlar olduğu gibi kalır. Sürüm 13 ve öncesinin kayıtları (`odeme-takibi-v1`) ilk açılışta yeni düzene aktarılır; eski kayıt silinmez. Takibe başlamadan önceki aylar (ilk maaş ya da devreden yazılan ay) sürüm 13’teki gibi ödenmiş sayılır. Test, sürüm 13 kayıtlarında toplam borcun ve ayın rakamlarının iki sürümde aynı çıktığını kontrol eder.
 
 ## Telefona kurma
 
@@ -63,6 +63,12 @@ Hiç yedek almadıysan ya da son yedeğin 30 günü geçtiyse uygulama hatırlat
 
 Gaz Takip, Maaş ve Mesai ile bu uygulama aynı adreste durur ve tarayıcı deposunu paylaşır. Bu yüzden `sw.js` yalnız adı `odeme-takibi` ile başlayan eski dosyaları siler. Uygulama, ortak ekran **Ay Sonu** için telefona küçük bir özet de yazar (`ozet/odeme-takibi`: yaklaşan ödemeler, net borç, gelir); özet telefondan çıkmaz.
 
+## Oranlar değişince
+
+- **Kart faizi üst sınırı (TCMB):** `index.html` içindeki `KFAIZ` listesinin başına yeni satır ekle: geçerli olduğu ilk ay, iki borç basamağı, üç oran. Eski satırlar kalsın; o aylar onlarla hesaplanır. Kelimeler bölümündeki “Kart faizi” yazısını da güncelle. Resmî tablo: [TCMB azami faiz oranları](https://www.tcmb.gov.tr/wps/wcm/connect/TR/TCMB+TR/Main+Menu/Istatistikler/Bankacilik+Verileri/Kredi_Karti_Islemlerinde_Uygulanacak_Azami_Faiz_Oranlari).
+- **Asgari ödeme oranı (BDDK):** `asgP` ve “Asgari ödeme” yazısı.
+- Her yayında `index.html` içindeki `VER` ile `sw.js` içindeki `CACHE` aynı sayıya çıkar; test ikisinin tuttuğunu kontrol eder.
+
 ## Test
 
 ```
@@ -76,7 +82,7 @@ Playwright ile ilk açılışı, sürüm 13 kayıtlarının aktarılmasını, ba
 NODE_PATH=$(npm root -g) node test/telefon.js . [ekran-görüntüsü-klasörü]
 ```
 
-Uygulamanın gerçek adresinde (bu klasörden sunularak) iki şeyi dener. Telefona ekle: Android, iPhone, ana ekrandan açılış, tarayıcının kurma teklifi, “Kapat” ve Claude içindeki kopya. Telefonun geri tuşu: iç sayfa, Menü, Borcum, açık pencere ve uygulamadan çıkış.
+Uygulamanın gerçek adresinde (bu klasörden sunularak) şunları dener. Telefona ekle: Android, iPhone, ana ekrandan açılış, tarayıcının kurma teklifi, “Kapat” ve Claude içindeki kopya. Telefonun geri tuşu: iç sayfa, Menü, Borcum, açık pencere ve uygulamadan çıkış. Ayrıca gece yarısını açık geçiren uygulama, aynı anda iki pencere, dolu telefon, yeni sürümün yazılan formu silmemesi, zayıf bağlantıda ve internetsiz açılış.
 
 ```
 NODE_PATH=$(npm root -g) node test/claude.js .

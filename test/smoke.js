@@ -113,7 +113,7 @@ const debtAndMonth = async (page, v1) => {
     if (shots) await page.screenshot({ path: path.join(shots, 'o0-rehber.png') });
     await page.click('#hOk'); await W(page, 150);
     ok('A rehber bir kez açılıyor', (await page.evaluate(() => localStorage.getItem('odeme-takibi-v1-help'))) === '1');
-    ok('A sürüm 17', /Sürüm 17 · 27 Aralık 2026/.test(await txt(page, '#verT')), await txt(page, '#verT'));
+    ok('A sürüm ve tarihi yazıyor', /Sürüm \d+ · \d+ \S+ 20\d\d/.test(await txt(page, '#verT')), await txt(page, '#verT'));
     ok('A ortada net borç, altında kime borçlu olduğu', /^₺[\d.]+$/.test(await txt(page, '#debtTot')) && /Net borcun/.test(await txt(page, '#ring')) && (await page.$$('#debts details')).length >= 3 && /Kime borcun var\?/.test(await txt(page, '#debts')));
     ok('A ilk ekranda ödenmiş ödeme yok', !(await page.$('#v-home .due.ok, #v-home .prow')) && !/ödendi/i.test(await txt(page, '#debts')));
     ok('A örneklerde gecikmiş ödeme ve yedek hatırlatması yok', !(await page.$('.due.late')) && !(await vis(page, '#bkN')) && await vis(page, '#sampleNote'));
@@ -463,7 +463,7 @@ const debtAndMonth = async (page, v1) => {
     ok('K hata yok', !r.errs.length, r.errs.join(' | ')); await r.close();
 
     r = await open(url, { seed: pseed, now: new Date('2026-12-29T14:30:00+03:00').getTime() }); p = r.page;
-    ok('K geciken varken sıradaki yine gelecek ödeme', /30 ?Ara ?A Bankası ek hesap/.test(await txt(p, '#nxC')) && /1 ödeme gecikti/.test(await txt(p, '#monC')), await txt(p, '#next'));
+    ok('K geciken varken sıradaki yine gelecek ödeme', /30 ?Ara ?A Bankası ek hesap/.test(await txt(p, '#nxC')) && /1 ödeme gecikti/.test(await txt(p, '#monC')), await txt(p, '#nxt'));
     ok('K yaklaşan ödeme bir kez yazıyor (uyarılarda yinelenmiyor)', !/A Bankası ek hesap: yarın/.test(await txt(p, '#alerts')), await txt(p, '#alerts')); await r.close();
 
     // an overdraft pays only its interest; 1.000 more a month closes 20.000 in 20 months, from January 2027 to August 2028
@@ -496,6 +496,62 @@ const debtAndMonth = async (page, v1) => {
     ok('L öbür uygulamaların dosyaları duruyor, yalnız kendi eskisi siliniyor', ['mesai-takip-v3', 'gaz-takip-v8', 'maas-v2-1'].every(k => keys.includes(k)) && !keys.includes('odeme-takibi-v15b'), keys.join(', '));
     ok('L “Güncellemeyi denetle” yalnız kendi kaydını siliyor', !/getRegistrations\(/.test(fs.readFileSync(path.join(root, 'index.html'), 'utf8')));
     await ctx.close();
+  }
+
+  /* ---------- M. statements, old overdue payments, the month arrows ---------- */
+  if (run('M')) {
+    const seed = (items, x) => ({ ...pseed, 'odeme-takibi-v2': JSON.stringify(Object.assign({ v: 2, items }, x || {})) }), at = d => new Date(d + 'T10:00:00+03:00').getTime();
+    const kart = x => Object.assign({ id: 'k', type: 'kart', cat: 'kart', name: 'Kart', bank: 'A Bankası', lim: 60000, bal: 35000, balAt: 1, balD: '2026-12-20', cutDay: 5, dueDay: 15, st: [{ due: '2026-12-15', cut: '2026-12-05', e: 35000, a: 7000 }] }, x);
+    const S = async (o, f) => { const r = await open(url, o); await f(r.page); ok('M hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); };
+    await Promise.all([
+      S({ seed: pseed }, async p => {
+        const cash = async () => { await tab(p, 'more'); await p.click('#menu [data-page=cash]'); await W(p); return txt(p, '#mon'); }, ids = await p.evaluate(() => { const n = {}; document.querySelectorAll('[id]').forEach(e => { n[e.id] = (n[e.id] || 0) + 1; }); return Object.keys(n).filter(k => n[k] > 1); });
+        ok('M sayfada aynı kimlikten iki tane yok', !ids.length, ids.join(', '));
+        const m0 = await cash(); await p.click('#v-cash [aria-label="Sonraki ay"]'); const m1 = await txt(p, '#mon'); await p.click('#v-cash [aria-label="Önceki ay"]'); const m2 = await txt(p, '#mon');
+        ok('M gelir sayfasında ay ileri ve geri gidiyor', [m0, m1, m2].join() === 'Aralık 2026,Ocak 2027,Aralık 2026', [m0, m1, m2].join());
+        await tab(p, 'home'); await p.click('#nxC'); await W(p); await esc(p); await tab(p, 'home');
+        ok('M sıradaki ödemeye dokunmak gelir sayfasının ayını değiştirmiyor', (await cash()) === 'Aralık 2026');
+      }),
+      S({ seed: seed([kart({ bal: 41500, st: [{ due: '2026-12-15', cut: '2026-12-05', e: 35000, a: 7000 }, { due: '2027-01-15', cut: '2027-01-05', e: 41500, a: 15300 }] })]), now: at('2027-01-04') }, async p => {
+        await tab(p, 'pay'); ok('M yeni ekstre kesilmeden: ödenmeyen asgari gecikmiş', /Gecikmiş ?₺7\.000/.test(await txt(p, '#up')), await txt(p, '#up'));
+      }),
+      S({ seed: seed([kart({ bal: 41500, st: [{ due: '2026-12-15', cut: '2026-12-05', e: 35000, a: 7000 }, { due: '2027-01-15', cut: '2027-01-05', e: 41500, a: 15300 }] })]), now: at('2027-01-20') }, async p => {
+        await tab(p, 'pay'); ok('M yeni ekstre kesilince eski asgari ikinci kez istenmiyor', /Gecikmiş ?₺15\.300/.test(await txt(p, '#up')) && (await p.$$('#up .due')).length === 1, await txt(p, '#up'));
+        await item(p, 'k'); await unfold(p, '#schedB'); ok('M eski ekstrede “Sonraki ekstreye geçti” yazıyor', /15 Aralık 2026 ?₺7\.000 ?Sonraki ekstreye geçti/.test(await txt(p, '#schedB')), await txt(p, '#schedB'));
+        await p.click('#schedB [data-due="k|s2026-12-15"]'); await W(p); ok('M eski ekstrenin penceresi ne olduğunu söylüyor, ödeme yine yazılabiliyor', /sonraki ekstreye geçti/.test(await txt(p, '#sb .stx')) && await vis(p, '#payBox'), await txt(p, '#sb'));
+      }),
+      S({ seed: seed([{ id: 't', type: 'taksit', cat: 'kredi', name: 'Kredi', bank: 'C Bankası', n: 12, done: 0, firstM: '2026-12', day: 11, amt: 2000 }], { since: '2026-12' }), now: at('2027-05-20') }, async p => {
+        await tab(p, 'pay'); ok('M üç aydan eski gecikmeler de listede', /Gecikmiş ?₺12\.000/.test(await txt(p, '#up')) && /11 Aralık/.test(await txt(p, '#up')), await txt(p, '#up'));
+        await tab(p, 'home'); ok('M Borcum da hepsini sayıyor', /6 ödeme gecikti/.test(await txt(p, '#monC')) && /6 ödeme gecikti/.test(await txt(p, '#alerts')), await txt(p, '#monC'));
+      }),
+      ...['2026-12-28', '2027-02-28'].map(d => S({ seed: seed([kart({ bal: 30000, st: ['03', '04', '05', '07'].map(m => ({ due: '2026-' + m + '-15', cut: '', e: 9000, a: 1800 })).concat(d < '2027' ? [{ due: '2027-01-15', cut: '2027-01-05', e: 30000, a: 6000 }] : [{ due: '2027-01-15', cut: '', e: 9000, a: 1800 }, { due: '2027-02-15', cut: '', e: 9000, a: 1800 }, { due: '2027-03-15', cut: '2027-02-05', e: 30000, a: 6000 }]) })], { pays: { k: { 's2026-04-15': [{ a: 1800, d: '2026-04-14' }], 's2026-07-15': [{ a: 1800, d: '2026-07-14' }] } } }), now: at(d) }, async p => {
+        await p.click('#nxC'); await W(p); const w = (await p.locator('#sb .nt').allTextContents()).join(' / ');
+        if (d < '2027') ok('M geçen yılın ödenmeyen asgarileri gelecek yılın ekstresine sayılmıyor', !/kez asgari/.test(w), w); else ok('M üst üste iki kez ödenmeyince uyarı geliyor', /Son 2 ekstrenin asgarisi ödenmedi/.test(w), w);
+      })),
+      S({ seed: seed([kart({ bal: 28000, balD: '2026-12-16' })], { pays: { k: { 's2026-12-15': [{ a: 7000, d: '2026-12-14' }] } } }), now: at('2027-01-06') }, async p => {
+        ok('M kesim günü geçti, ekstre yazılmadı: hatırlatıyor', /Kart: ekstre kesildi/.test(await txt(p, '#alerts')), await txt(p, '#alerts'));
+        const once = await txt(p, '#debtTot'); await p.click('#alerts [data-due]'); await W(p, 350); ok('M hatırlatmadan açılınca ekstre alanları açık', await vis(p, '#xE'));
+        await p.fill('#xE', '41.500'); await p.fill('#xA', '8.300'); await p.click('#sb [data-act=fix]'); await W(p); await esc(p);
+        ok('M yeni ekstrede borç fazlaysa net borç güncelleniyor', once === '₺28.000' && (await txt(p, '#debtTot')) === '₺41.500' && /borcun ₺41\.500 oldu/.test(await txt(p, '#tMsg')), once + ' ' + await txt(p, '#debtTot') + ' ' + await txt(p, '#tMsg'));
+        await p.click('#tUndo'); await W(p); ok('M geri alınca eski borç geliyor', (await txt(p, '#debtTot')) === '₺28.000', await txt(p, '#debtTot'));
+      }),
+      S({ seed: seed([kart({ bal: 28000 })], { pays: {} }), now: at('2027-01-06') }, async p => {
+        await item(p, 'k'); await p.click('#sb [data-act=edit]'); await W(p); await p.fill('#fE', '41.500'); await p.fill('#fA', '8.300'); await p.fill('#fSD', '2027-01-15'); await W(p, 100);
+        ok('M formda dönem borcu eski borçtan fazlaysa söylüyor', /yukarıdaki borçtan fazla/.test(await txt(p, '#fCalc2')), await txt(p, '#fCalc2')); await p.click('#sb [data-act=save]'); await W(p);
+        ok('M formdan yazınca da net borç ekstreye uyuyor', (await txt(p, '#debtTot')) === '₺41.500', await txt(p, '#debtTot'));
+        await item(p, 'k'); await p.click('#sb [data-act=edit]'); await W(p); await p.fill('#fAvail', '30.000'); await p.click('#sb [data-act=save]'); await W(p);
+        ok('M kullanılabilir limit yazılınca borç ondan hesaplanıyor', (await txt(p, '#debtTot')) === '₺30.000', await txt(p, '#debtTot'));
+      }),
+      S({ seed: seed([kart({ id: 'z', name: 'Eski', bal: 1000, st: [] })]), now: at('2026-12-28') }, async p => {
+        await pick(p, 'kart'); await p.fill('#fBank', 'Akbank'); await p.fill('#fE', '12.000'); await p.fill('#fA', '2.400'); await p.fill('#fSD', '2027-01-15'); await p.click('#sb [data-act=save]'); await W(p);
+        ok('M yalnız ekstresi yazılan yeni kartın borcu net borca giriyor', (await txt(p, '#debtTot')) === '₺13.000', await txt(p, '#debtTot'));
+      }),
+      ...[['2026-12-28', '%4,65'], ['2027-01-02', '%4']].map(([d, f]) => S({ seed: seed([kart()]), now: at(d) }, async p => {
+        await item(p, 'k'); await unfold(p, '#factB'); const t = await txt(p, '#factB'); ok('M kart faizi üst sınırı tarihe göre: ' + d + ' günü 35.000 TL için aylık ≈ ' + f, new RegExp('aylık ≈\\s*' + f + '(?!,?\\d)').test(t), t);
+      }))
+    ]);
+    const V = /const VER='(\d+)'/.exec(fs.readFileSync(path.join(root, 'index.html'), 'utf8'))[1], C = /odeme-takibi-v(\d+)'/.exec(fs.readFileSync(path.join(root, 'sw.js'), 'utf8'))[1];
+    ok('M sayfanın ve sw.js’nin sürümü aynı', V === C, V + ' / ' + C);
   }
 
   await b.close(); srv.close(); fs.rmSync(tmp, { recursive: true });

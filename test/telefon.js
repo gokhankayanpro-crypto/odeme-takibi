@@ -1,4 +1,5 @@
-// On the app's real address (served from this folder) and inside Claude: "Telefona ekle" (the note on Borcum and the row in Menü), and the phone's back key.
+// On the app's real address (served from this folder) and inside Claude: "Telefona ekle" (the note on Borcum and the row in Menü),
+// the phone's back key, the app left open overnight or in two windows, a full phone, updates and weak connections.
 // Usage: NODE_PATH=$(npm root -g) node test/telefon.js <app-folder> [screenshot-folder]
 const fs = require('fs'), path = require('path'), http = require('http');
 const { chromium } = require('playwright');
@@ -150,6 +151,57 @@ const overflow = page => page.evaluate(() => document.documentElement.scrollWidt
   { const r = await open({ ctx: { userAgent: ANDROID, isMobile: true, hasTouch: true } }), p = r.page;
     await tab(p, 'pay'); await p.goBack(); await p.waitForTimeout(250); const a = p.url(); await p.goBack().catch(() => {}); await p.waitForTimeout(250);
     ok('G Borcum’dayken geri uygulamadan çıkıyor', a === SITE && p.url() === 'about:blank', a + ' ' + p.url()); await r.close(); }
+
+  const bills = { 'odeme-takibi-v2': JSON.stringify({ v: 2, items: ['a', 'b'].map(k => ({ id: k, type: 'aylik', cat: 'su', name: 'Fatura ' + k, amt: 300, day: 30, from: '2026-12' })) }) };
+  const saved = p => p.evaluate(() => JSON.parse(localStorage.getItem('odeme-takibi-v2'))), pay = async (p, id) => { await tab(p, 'pay'); await p.locator('#up [data-ck^="' + id + '|"]').first().click(); await p.waitForTimeout(400); };
+
+  // H. left open overnight: the day, the month and what is late are counted again
+  { const r = await open({ seed: bills }), p = r.page;
+    ok('H önce 16 Aralık', /^16 Aralık/.test(await p.textContent('#ttlSub')));
+    await p.context().clock.setFixedTime(new Date('2027-01-05T09:00:00+03:00').getTime()); await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await p.waitForTimeout(150);
+    ok('H uygulama açıkken gün değişince yeni günden sayıyor', /^5 Ocak/.test(await p.textContent('#ttlSub')) && /2 ödeme gecikti/.test(await p.textContent('#monC')), await p.textContent('#v-home'));
+    await pay(p, 'a'); const L = (await saved(p)).pays.a; ok('H ödeme yeni günün tarihiyle yazılıyor', L['m2026-12'][0].d === '2027-01-05', JSON.stringify(L));
+    ok('H hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); }
+
+  // I. open in two windows (the browser and the home screen icon): neither overwrites the other
+  { const r = await open({ seed: bills }), p = r.page, q = await p.context().newPage(); await q.goto(SITE); await q.waitForTimeout(400);
+    await pay(p, 'a'); await pay(q, 'b'); await p.waitForTimeout(200);
+    ok('I iki pencerede yapılan işaretler birbirini silmiyor', Object.keys((await saved(p)).pays).sort().join() === 'a,b', JSON.stringify((await saved(p)).pays));
+    await tab(p, 'home'); ok('I öbür pencerede yapılan burada da görünüyor', /Hepsi ödendi/.test(await p.textContent('#monC')), await p.textContent('#monC'));
+    ok('I hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); }
+
+  // J. the phone cannot keep the record: say so instead of “saved”
+  { const r = await open({ seed: bills }), p = r.page;
+    await p.evaluate(() => { const f = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k === 'odeme-takibi-v2') throw new DOMException('dolu', 'QuotaExceededError'); return f.call(this, k, v); }; });
+    await pay(p, 'a'); const m = await p.textContent('#tMsg'); await p.waitForTimeout(600);
+    ok('J yer dolunca “Kaydedilemedi” diyor', /^Kaydedilemedi!/.test(m) && /^Kaydedilemedi!/.test(await p.textContent('#stat')), m);
+    ok('J hata yok', !r.errs.length, r.errs.join(' | ')); await r.close(); }
+
+  // K. updates and weak connections, with the real service worker; the copy served here takes 127.0.0.1 for its own site.
+  // No ctx.route in this part: while it is on, Playwright installs the service worker again at every page load.
+  { let ver = null, late = 0, fail = false, hits = 0;
+    const s2 = http.createServer(async (q, w) => {
+      const u = q.url.split('?')[0].slice(1), f = file(u); if (!f) { w.writeHead(404); w.end(); return; }
+      if (f.endsWith('index.html')) { hits++; if (fail) { w.writeHead(503); w.end('bakım'); return; } if (late) await new Promise(r => setTimeout(r, late)); }
+      let d = fs.readFileSync(f); if (/index\.html$|sw\.js$/.test(f)) { d = d.toString().replace('/github\\.io$/', '/127\\.0\\.0\\.1$/').replace(/<link[^>]+fonts\.(googleapis|gstatic)[^>]*>/g, ''); if (ver) d = d.replace(/const VER='\d+'/, "const VER='" + ver + "'").replace(/odeme-takibi-v\d+'/, 'odeme-takibi-v' + ver + "'"); }
+      w.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'max-age=600' }); w.end(d);
+    });
+    await new Promise(r => s2.listen(0, '127.0.0.1', r)); const A = 'http://127.0.0.1:' + s2.address().port + '/', ctx = await b.newContext({ locale: 'tr-TR', timezoneId: 'Europe/Istanbul', viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { if (!localStorage.getItem('odeme-takibi-v1-help')) { localStorage.setItem('odeme-takibi-v1-help', '1'); localStorage.setItem('odeme-takibi-v2', JSON.stringify({ v: 2, items: [] })); } });
+    const p = await ctx.newPage(), errs = [], V = () => p.textContent('#verT').catch(() => ''); p.on('pageerror', e => errs.push(e.message)); let loads = 0; p.on('load', () => loads++);
+    const until = async (f, ms) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (await f()) return true; await p.waitForTimeout(100); } return false; };
+    await p.goto(A); await p.evaluate(() => navigator.serviceWorker.ready); await until(() => p.evaluate(() => !!navigator.serviceWorker.controller), 5000);
+    await p.click('#add'); await p.click('#sb [data-cat=kart]'); await p.fill('#fLim', '15.000');
+    ver = '98'; const l0 = loads; await p.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+    const geldi = await until(() => p.evaluate(() => caches.keys().then(k => k.includes('odeme-takibi-v98') && k.length === 1)), 8000); await p.waitForTimeout(2200);
+    ok('K yeni sürüm gelince yazılan form silinmiyor', geldi && loads === l0 && (await p.inputValue('#fLim')) === '15.000', [geldi, loads - l0].join());
+    await p.keyboard.press('Escape'); ok('K pencere kapanınca yeni sürüm açılıyor', await until(async () => /Sürüm 98/.test(await V()), 6000), await V());
+    ver = '99'; const l1 = loads; await p.goto(A); const y = await until(() => p.evaluate(() => caches.keys().then(k => k.includes('odeme-takibi-v99') && k.length === 1)).catch(() => false), 8000); await p.waitForTimeout(2200);
+    ok('K sayfa zaten yeni sürümse bir daha yenilenmiyor', y && loads - l1 === 1 && /Sürüm 99/.test(await V()), [y, loads - l1, await V()].join());
+    late = 9000; let t0 = Date.now(); await p.goto(A); const ms = Date.now() - t0; ok('K zayıf bağlantıda saklı kopya yaklaşık 4 saniyede açılıyor', ms > 3000 && ms < 7500 && /Sürüm 99/.test(await V()), ms + ' ms'); late = 0;
+    fail = true; await p.goto(A); ok('K sunucu hata verince saklı kopya açılıyor', /Sürüm 99/.test(await V()), await V()); fail = false;
+    await ctx.setOffline(true); await p.goto(A); ok('K internet yokken açılıyor', /Sürüm 99/.test(await V()), await V());
+    ok('K hata yok', !errs.length, errs.join(' | ')); await ctx.close(); s2.close(); s2.closeAllConnections(); }
 
   await b.close(); srv.close();
   for (const [s, n, i] of res) console.log(s, n, i ? '— ' + i.slice(0, 300) : '');

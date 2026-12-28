@@ -93,7 +93,7 @@ summary::-webkit-details-marker{display:none}
 .pbar.g i{background:var(--okB)}.pbar.h i{background:var(--badB)}
 /* what needs attention: under the creditors; a late payment moves above them */
 .als{display:grid;gap:8px}
-#sampleNote,#ring{order:-3}#next{order:-1}.urg #alerts{order:-2}
+#sampleNote,#ring{order:-3}#nxt{order:-1}.urg #alerts{order:-2}
 /* the next payment, its day on a calendar leaf */
 .dl{width:44px;height:46px;border-radius:13px;display:grid;place-content:center;justify-items:center;gap:1px;background:var(--priT);color:var(--priI);line-height:1;font-variant-numeric:tabular-nums}
 .dl b{font-size:19px;font-weight:800;letter-spacing:-.03em}.dl i{font-style:normal;font-size:12px;font-weight:700}
@@ -451,7 +451,7 @@ body.nodl .dlx{display:none!important}
   <section class="view" id="v-home" aria-label="Borcum">
     <div class="bn" id="sampleNote" hidden><span>Bunlar <b>örnek kayıtlar</b>.</span><button class="lnk" id="clearSample" type="button">Sil, kendi borçlarımı ekleyeyim</button></div>
     <div class="rw go" id="ring" data-act="how"></div>
-    <section class="acd" id="next" aria-label="Sıradaki ödeme" hidden></section>
+    <section class="acd" id="nxt" aria-label="Sıradaki ödeme" hidden></section>
     <section class="view" id="debts" aria-label="Kime borcun var?"></section>
     <div class="als" id="alerts"></div>
     <section class="acd" id="bills" aria-label="Bu ay ve düzenli ödemeler"></section>
@@ -691,7 +691,7 @@ const GL={
  donem:['Dönem borcu','Kartın o ay kesilen ekstresindeki toplam borç. Tamamını son ödeme tarihine kadar ödersen faiz işlemez. Kapanan bir kartın yeniden açılması için genelde bunun tamamının ödenmesi gerekir.'],
  asgari:['Asgari ödeme','Kredi kartı ekstresinde en az ödemen gereken tutar. Limit 100.000 TL’ye kadarsa genelde dönem borcunun %20’si; 100.000–200.000 TL arasında %30’u, daha yüksekse %40’ı (BDDK, Kasım 2026). Ekstrende yazan tutar geçerlidir. Sadece asgariyi ödemek kartı kapatmaz ama kalan kısım sonraki ekstreye faiziyle geçer. Asgariyi de ödemezsen gecikme faizi işler ve kartın kapanma sayacı başlar.'],
  kartkapan:['Kart ne zaman kapanır','Kartı kapatan şey asgariyi ödemek değil, asgariyi ödememektir. Son ödeme tarihine kadar en az asgariyi ödemezsen bu sayılır: bir takvim yılında 3 kez olursa kart nakit avansa kapanır ve limitin artırılmaz; üst üste 3 kez olursa alışverişe de kapanır. Yeniden açılması için dönem borcunun tamamını ödemen gerekir. Borç 90 günden uzun ödenmezse banka yasal takibe başlayabilir.'],
- kfaiz:['Kart faizi','Dönem borcunun ödenmeyen kısmına işleyen aylık faiz. Aralık 2026’dan itibaren üst sınır: borç 30.000 TL’nin altındaysa %3,08, 30.000–180.000 TL arasında %3,58, üstünde %4,08; üstüne %30 vergi (KKDF ve BSMV) eklenir. Asgari de ödenmezse ödenmeyen kısma daha yüksek gecikme faizi işler. Uygulamadaki faiz tutarları bu oranlarla yapılmış yaklaşık hesaptır; kesin tutar ekstrende yazar.'],
+ kfaiz:['Kart faizi','Dönem borcunun ödenmeyen kısmına işleyen aylık faiz. Ocak 2027’den itibaren üst sınır: borç 40.000 TL’nin altındaysa %3,08, 40.000–200.000 TL arasında %3,58, üstünde %4,08; üstüne %30 vergi (KKDF ve BSMV) eklenir. Asgari de ödenmezse ödenmeyen kısma daha yüksek gecikme faizi işler. Uygulamadaki faiz tutarları bu oranlarla yapılmış yaklaşık hesaptır; kesin tutar ekstrende yazar.'],
  limit:['Limit, kullanılabilir limit','Limit: kartla ya da avans hesapla en fazla ne kadar borçlanabileceğin. Kullanılabilir limit: şu an daha ne kadar kullanabileceğin. Borcun = limit − kullanılabilir limit. Kullanılabilir limit eksi görünüyorsa borç limiti aşmıştır; yapılandırılan kartlarda böyle görünebilir.'],
  kmh:['Avans hesap (KMH, ek hesap)','Vadesiz hesaba bağlı, eksiye düşebilen kredi. Adı bankaya göre değişir: Garanti BBVA’da Avans Hesap, Akbank’ta Artı Para, Yapı Kredi’de Esnek Hesap. Kullandığın tutara her gün faiz işler; her ayın son iş günü faiz ve vergi borca eklenir. Hesaba yatırdığın para önce bu borçtan düşer. Borç kendiliğinden azalmaz: azalması için faizden fazlasını yatırman gerekir. Limit doluysa eklenen faiz limiti aşar ve aşan kısma ek faiz işleyebilir. İşyerinden alınan avansla karıştırma.'],
  vergi:['Faiz ve vergi (KKDF, BSMV)','Kredi kartı ve avans hesapta faizin üstüne %15 KKDF ve %15 BSMV eklenir; yani faizin %30’u kadar da vergi ödersin. Örneğin aylık %4,08 faiz, vergisiyle birlikte aylık yaklaşık %5,30 eder. Kredilerde de faize vergi eklenir; bankanın verdiği yıllık maliyet oranı hepsini içerir.'],
@@ -772,7 +772,9 @@ const addM=(s,k)=>fromN(toN(s)+k);
 const diffM=(a,b)=>toN(b)-toN(a);
 const dim=s=>{const n=toN(s);return new Date(Math.floor(n/12),n%12+1,0).getDate()};
 const dStr=(m,day)=>m+'-'+pad(Math.max(1,Math.min(day,dim(m))));
-const T=new Date(),CUR=fromN(T.getFullYear()*12+T.getMonth()),TD=CUR+'-'+pad(T.getDate());
+let T,CUR,TD;const today=()=>{T=new Date();CUR=fromN(T.getFullYear()*12+T.getMonth());TD=CUR+'-'+pad(T.getDate())};today();
+/* a right with a deadline: BDDK decision 11619 of 17 December 2026, with the interest ceiling of TCMB 2026/14 */
+if(TD<='2027-03-17')GL.yap[1]+=' Şu an süreli bir hak var: 17 Aralık 2026’da son ödeme gününde tamamı ödenmemiş ya da daha önce yapılandırılmış kişisel kart borcu için 17 Mart 2027’ye kadar bankana başvurursan borç en fazla 48 taksite bölünebilir; aylık faiz (vergi hariç) %2,94’ü geçemez.';
 const dn=s=>{const p=s.split('-').map(Number);return Math.round(Date.UTC(p[0],p[1]-1,p[2])/864e5)};
 const dd=(a,b)=>dn(b)-dn(a);
 const wd=s=>new Date(dn(s)*864e5).getUTCDay();
@@ -820,7 +822,7 @@ function typeLine(it){const I=inst(it.bank),C=CAT[it.cat]||{};return[I?I.name:''
 
 /* ---------- records ---------- */
 const K1='odeme-takibi-v1',K2='odeme-takibi-v2',PK=K1+'-';
-const VER='17',VDATE='27 Aralık 2026',VNEW='Sıradaki ödemen ilk ekranda. Menü’deki yeni Ay Sonu ekranı, maaşından ödemeler çıkınca ne kalacağını gösterir.';
+const VER='18',VDATE='28 Aralık 2026',VNEW='Kart faizi sınırları Ocak 2027’ye göre yenilendi. Yeni ekstre yazınca net borcun da güncellenir; eski gecikmeler listeden düşmez.';
 const GH=/github\.io$/.test(location.hostname);
 const blank=()=>({v:2,sample:false,items:[],pays:{},adv:[],inc:{},carry:{},bud:{},exp:{}});
 const TY=['taksit','kart','kmh','aylik','tek'];
@@ -976,7 +978,12 @@ const tkDate=(it,k)=>{const o=it.ov[k];if(o&&o.d)return o.d;return it.day?dStr(a
 function tkAmt(it,k){const o=it.ov[k];if(o&&o.a!=null)return o.a;let a=it.amt;for(const s of it.steps)if(s.k<=k)a=s.a;return a}
 const mkTk=(it,k)=>mk(it,'k'+k,tkDate(it,k),tkMonth(it,k),tkAmt(it,k),{k,n:it.n,pre:k<=it.done,ap:!!it.approx&&!(it.ov[k]&&it.ov[k].d)});
 function kmhDate(it,m){let d=dStr(m,it.day||30);const w=wd(d);if(w===6)d=addD(d,-1);else if(w===0)d=addD(d,-2);return d}
-const cardRate=(it,b)=>(it.rate||(b<30000?3.08:b<180000?3.58:4.08))*1.3/100;
+/* the legal ceiling of a card's monthly interest (TCMB), newest first: [valid from, lower step, upper step, rate below, between and above them] */
+const KFAIZ=[['2027-01',40000,200000,3.08,3.58,4.08],['2026-12',30000,180000,3.08,3.58,4.08]];
+const cardCap=(b,m)=>{const k=KFAIZ.find(x=>x[0]<=m)||KFAIZ[KFAIZ.length-1];return b<k[1]?k[3]:b<=k[2]?k[4]:k[5]};
+const cardRate=(it,b,m)=>(it.rate||cardCap(b,m||CUR))*1.3/100;
+/* the day the statement with this last payment day is cut */
+const cutOf=(it,due)=>!it.cutDay?'':it.cutDay<+due.slice(8)?dStr(due.slice(0,7),it.cutDay):dStr(addM(due.slice(0,7),-1),it.cutDay);
 const kmhEst=(it,debt)=>it.rate>0&&debt>0?r2(debt*it.rate/100*(1+it.tax/100)):0;
 const advPart=(a,k)=>{const per=r2(a.amt/a.n);return k===a.n-1?r2(a.amt-per*(a.n-1)):per};
 function paidSum(id,key){const L=(S.pays[id]||{})[key];return L?r2(L.reduce((t,p)=>t+(+p.a||0),0)):0}
@@ -1013,14 +1020,14 @@ function cardDues(it){
   for(const s of st)out.push(mk(it,'s'+s.due,s.due,s.due.slice(0,7),s.a,{st:s}));
   let rem=itemDebt(it);const last=st[st.length-1],A=last?last.a:0;
   if(A>0&&rem>0&&(it.dueDay||last)){
-    for(const s of st)if(s.due>=TD){const pay=Math.max(0,Math.min(rem,s.a-paidSum(it.id,'s'+s.due)));rem=r2((rem-pay)*(1+cardRate(it,rem-pay)))}
+    for(const s of st)if(s.due>=TD){const pay=Math.max(0,Math.min(rem,s.a-paidSum(it.id,'s'+s.due)));rem=r2((rem-pay)*(1+cardRate(it,rem-pay,s.due.slice(0,7))))}
     const day=it.dueDay||+last.due.slice(8);
     for(let m=addM(last.due.slice(0,7),1),i=0;i<48&&rem>=1;m=addM(m,1),i++){
       const d=dStr(m,day),ps=paidSum(it.id,'e'+m);
       if(d<TD){if(ps>0)out.push(mk(it,'e'+m,d,m,ps,{est:true}));continue}
       const a=r2(Math.min(A,rem+ps));
       out.push(mk(it,'e'+m,d,m,a,{est:true}));
-      rem=r2((rem-Math.max(0,a-ps))*(1+cardRate(it,rem)));if(rem<1)rem=0;
+      rem=r2((rem-Math.max(0,a-ps))*(1+cardRate(it,rem,m)));if(rem<1)rem=0;
     }
   }
   return memo[k]=out;
@@ -1042,10 +1049,12 @@ function deco(d){
   if(S.since&&d.m<S.since&&!L.length)d.pre=true;
   d.L=L;d.ps=r2(L.reduce((t,p)=>t+(+p.a||0),0));
   d.full=!!(d.pre||L.some(p=>p.t)||(d.a>0&&d.ps>=d.a-.005));
-  d.rest=d.full?0:r2(Math.max(0,d.a-d.ps));
+  /* a missed minimum is asked again inside the next statement: once that one is cut, the old one is not owed on its own any more */
+  d.roll=!!(d.st&&!d.full&&d.d<TD&&d.it.st.some(s=>s.due>d.d&&(s.cut||'')<=TD));
+  d.rest=d.full||d.roll?0:r2(Math.max(0,d.a-d.ps));
   d.when=L.map(p=>p.d).filter(Boolean).sort().pop()||'';
-  d.late=!d.full&&(d.d?d.d<TD:d.m<CUR);
-  d.tot=d.pre?d.a:d.full?Math.max(d.a,d.ps):d.a;
+  d.late=!d.full&&!d.roll&&(d.d?d.d<TD:d.m<CUR);
+  d.tot=d.pre?d.a:d.full?Math.max(d.a,d.ps):d.roll?d.ps:d.a;
   d.pd=d.pre?d.a:d.full?d.tot:Math.min(d.ps,d.a);
   if(d.st)d.all=d.st.e>0&&d.ps>=d.st.e-.005;
   return d;
@@ -1058,6 +1067,8 @@ function allDues(fM,tM){
   for(const d of advDues(fM,tM))out.push(deco(d));
   return memo[k]=out.sort(byDue);
 }
+/* everything overdue from earlier months; only the overdraft's old interest drops out after three months, since it has become part of the debt */
+const oldLate=()=>allDues('1900-01',addM(CUR,-1)).filter(d=>d.late&&(d.it.type!=='kmh'||d.m>=addM(CUR,-3)));
 function dueById(id){
   const i=id.lastIndexOf('|');if(i<0)return null;const iid=id.slice(0,i),key=id.slice(i+1);
   const it=S.items.find(x=>x.id===iid);
@@ -1069,6 +1080,7 @@ function dueById(id){
 function stLabel(d){
   if(d.pre)return'Önceden ödendi';
   if(d.full)return d.st&&d.st.e>0&&!d.all?'Asgari ödendi':'Ödendi';
+  if(d.roll)return'Sonraki ekstreye geçti';
   if(d.late)return'Gecikti';
   if(!d.a&&d.it.type!=='kart')return'Tutar yok';
   if(d.d){const x=dd(TD,d.d);return x===0?'Bugün son gün':x===1?'Yarın son gün':x+' gün kaldı'}
@@ -1089,7 +1101,7 @@ function dueMeta(d){
 function info(it){
   const k='i'+it.id;if(memo[k])return memo[k];
   const all=(it.type==='aylik'||it.type==='kmh'?duesOf(it,addM(CUR,-6),addM(CUR,12)):duesOf(it,'1900-01','2999-12')).map(deco).sort(byDue);
-  const open=all.filter(d=>!d.full);
+  const open=all.filter(d=>!d.full&&!d.roll);
   const r={all,open,next:open[0]||null,left:it.type==='taksit'?open.length:0,end:''};
   if(it.type==='taksit'){const L=mkTk(it,it.n);r.end=L.d||dStr(L.m,dim(L.m))}
   else if(it.type==='kart'){const e=all.filter(d=>d.est).pop();r.end=e?e.d:''}
@@ -1184,10 +1196,10 @@ const FR=(()=>{try{return GH&&window.top!==window.self&&!!window.top.location.pa
 function ozet(){
   if(!GH)return;
   try{
-    const L=allDues(addM(CUR,-3),addM(CUR,3)).filter(d=>d.m>=addM(CUR,-1)||d.late),g=incOf(CUR),A={};
+    const p=addM(CUR,-1),L=oldLate().filter(d=>d.m<p).concat(allDues(p,addM(CUR,3)).filter(d=>!d.roll||d.ps>0)),g=incOf(CUR),A={};
     for(let k=-1;k<4;k++){const m=addM(CUR,k);A[m]={ek:incOf(m).extra,butce:budOf(m)}}
     localStorage.setItem('ozet/odeme-takibi',JSON.stringify({v:1,at:Date.now(),gun:TD,ornek:!!S.sample,bos:!S.items.length&&!S.adv.length,borc:totalDebt(),
-      odemeler:L.map(d=>({id:d.id,ad:d.it.name,tur:d.it.cat,gun:d.d,ay:d.m,tutar:d.tot,kalan:d.rest,odendi:!!d.full,gec:!!d.late,tahmini:!!(d.est&&!d.full),nakit:d.it.pocket==='elden'})),
+      odemeler:L.map(d=>({id:d.id,ad:d.it.name,tur:d.it.cat,gun:d.d,ay:d.m,tutar:d.tot,kalan:d.rest,odendi:!!(d.full||d.roll),gec:!!d.late,tahmini:!!(d.est&&!d.full),nakit:d.it.pocket==='elden'})),
       gelir:{elden:g.cash,banka:g.bank,ek:g.extra},aylar:A}));
   }catch(e){}
 }
@@ -1230,11 +1242,11 @@ function rHome(){
   else if(!S.items.length)h='<div class="empty">'+ic('pie')+'<b class="big">Borcunu ekle</b><span>Kart, kredi, avans hesap, yapılandırma… Ekleyince net borcun ve kime borçlu olduğun burada görünür.</span><button type="button" class="btn xl" data-act="add">'+ic('plus')+'Ekle</button></div>';
   $('#debts').innerHTML=h;
   /* the next payment and what is left of this month, right under the ring */
-  const cm=allDues(CUR,CUR),old=allDues(addM(CUR,-3),addM(CUR,-1)).filter(d=>d.late),un=old.concat(cm.filter(d=>!d.full)).sort(byDue),late=un.filter(d=>d.late).length;
+  const cm=allDues(CUR,CUR),old=oldLate(),un=old.concat(cm.filter(d=>!d.full&&!d.roll)).sort(byDue),late=un.filter(d=>d.late).length;
   const nx=allDues(CUR,addM(CUR,2)).find(d=>!d.full&&!d.late&&d.rest>0),nd=nx&&nx.d?dd(TD,nx.d):null;
-  $('#next').innerHTML=(nx?'<button type="button" class="arow nx'+(nd!=null&&nd<=3?' soon':'')+'" id="nxC" data-due="'+esc(nx.id)+'"><span class="dl" aria-hidden="true">'+(nx.d?'<b>'+(+nx.d.slice(8))+'</b><i>'+mOf(nx.d).slice(0,3)+'</i>':ic('cal'))+'</span><span class="n"><b>'+esc(nx.it.name)+'</b><small>Sıradaki, <b>'+(nx.d?rel(nx.d):mOf(nx.m)+' içinde')+'</b></small></span><span class="v">'+(nx.est?'≈\u00a0':'')+money0(nx.rest)+'</span>'+ic('chev')+'</button>':'')
+  $('#nxt').innerHTML=(nx?'<button type="button" class="arow nx'+(nd!=null&&nd<=3?' soon':'')+'" id="nxC" data-due="'+esc(nx.id)+'"><span class="dl" aria-hidden="true">'+(nx.d?'<b>'+(+nx.d.slice(8))+'</b><i>'+mOf(nx.d).slice(0,3)+'</i>':ic('cal'))+'</span><span class="n"><b>'+esc(nx.it.name)+'</b><small>Sıradaki, <b>'+(nx.d?rel(nx.d):mOf(nx.m)+' içinde')+'</b></small></span><span class="v">'+(nx.est?'≈\u00a0':'')+money0(nx.rest)+'</span>'+ic('chev')+'</button>':'')
     +'<button type="button" class="arow" id="monC" data-go="pay" data-m="'+CUR+'"><span class="cat">'+ic('cal')+'</span><span class="n"><b>Bu ay ödeyeceğin</b><small>'+(late?late+' ödeme gecikti':un.length?un.length+' ödeme kaldı':cm.length?'Hepsi ödendi':'Bu ay ödeme yok')+'</small></span><span class="v">'+(un.some(d=>d.est)?'≈\u00a0':'')+money0(un.reduce((t,d)=>t+d.rest,0))+'</span>'+ic('chev')+'</button>';
-  $('#next').hidden=!S.items.length&&!S.adv.length;
+  $('#nxt').hidden=!S.items.length&&!S.adv.length;
   /* one warning shows as it is, more fold into one line; the next payment above already warns about itself */
   const A=alertsList().filter(a=>!(a.ic==='clock'&&nx&&a.id===nx.id)),bad=A.some(a=>a.lv==='bad'),rowsA=A.map(a=>'<button type="button" class="alr '+a.lv+'"'+(a.id?' data-due="'+esc(a.id)+'"':a.item?' data-item="'+esc(a.item)+'"':' data-go="pay" data-m="'+CUR+'"')+'><span class="ai">'+ic(a.ic)+'</span><span><b>'+esc(a.t)+'</b><small>'+esc(a.s)+'</small></span>'+ic('chev')+'</button>').join('');
   $('#alerts').innerHTML=A.length<2?rowsA:'<details class="alw'+(bad?' bad':'')+'" data-g="~al"'+(openG.has('~al')?' open':'')+'><summary><span class="ai">'+ic('alert')+'</span><span class="n"><b>'+A.length+' uyarı var</b><small>'+esc(A[0].t)+'</small></span>'+CD+'</summary><div class="bdy">'+rowsA+'</div></details>';
@@ -1246,14 +1258,15 @@ function rHome(){
   $('#bills').innerHTML=h;$('#bills').hidden=!h;
 }
 function alertsList(){
-  const A=[],ds=allDues(addM(CUR,-3),addM(CUR,2)),late=ds.filter(d=>d.late),soon=ds.filter(d=>!d.full&&!d.late&&d.d&&dd(TD,d.d)<=3&&d.a>0),S1=a=>r2(a.reduce((t,d)=>t+d.rest,0));
+  const A=[],ds=allDues(CUR,addM(CUR,2)),late=oldLate().concat(ds.filter(d=>d.late)),soon=ds.filter(d=>!d.full&&!d.late&&d.d&&dd(TD,d.d)<=3&&d.a>0),S1=a=>r2(a.reduce((t,d)=>t+d.rest,0));
   if(late.length){const o=late.length===1?late[0]:null;A.push({lv:'bad',ic:'alert',t:o?o.it.name+' gecikti':late.length+' ödeme gecikti',s:money(S1(late))+' · faiz işliyor, ilk fırsatta öde',id:o&&o.id})}
   if(soon.length){const o=soon.length===1?soon[0]:null;A.push({lv:'warn',ic:'clock',t:o?o.it.name+': '+(dd(TD,o.d)<2?rel(o.d)+' son gün':'son '+dd(TD,o.d)+' gün'):soon.length+' ödemenin son günü yaklaştı',s:o?money(o.rest)+' · '+fD(o.d):money(S1(soon))+' · '+soon.map(d=>d.it.name).join(', '),id:o&&o.id})}
   for(const it of S.items){
     if(it.type==='kmh'&&it.lim>0){const debt=itemDebt(it),nx=ds.find(d=>d.it.id===it.id&&!d.full&&!d.late&&d.d&&dd(TD,d.d)<=40);
       if(debt>it.lim+.005)A.push({lv:'bad',ic:'wallet',t:it.name+': limit aşıldı',s:'En az '+money(r2(debt-it.lim))+' yatır; aşan kısma ek faiz işler',item:it.id});
       else if(nx){const need=r2(nx.rest-r2(it.lim-debt));if(need>0)A.push({lv:'warn',ic:'wallet',t:it.name+': para yatır',s:fDat(nx.d)+' en az '+money(need)+' yatır, yoksa limit aşılır',id:nx.id})}}
-    if(it.type==='kart'){const s=it.st.find(s=>s.cut&&s.cut<=TD&&s.due>=TD&&!(s.e>0)&&paidSum(it.id,'s'+s.due)<s.a);if(s)A.push({lv:'info',ic:'card',t:it.name+': ekstre kesildi',s:'Dönem borcunu ve asgariyi yaz',id:it.id+'|s'+s.due})}
+    if(it.type==='kart'){const s=it.st.find(s=>s.cut&&s.cut<=TD&&s.due>=TD&&!(s.e>0)&&paidSum(it.id,'s'+s.due)<s.a);if(s)A.push({lv:'info',ic:'card',t:it.name+': ekstre kesildi',s:'Dönem borcunu ve asgariyi yaz',id:it.id+'|s'+s.due});
+      else{const n=ds.find(d=>d.it.id===it.id&&d.key[0]==='e'&&!d.full&&d.d>=TD),c=n?cutOf(it,n.d):'';if(c&&c<=TD)A.push({lv:'info',ic:'card',t:it.name+': ekstre kesildi',s:'Dönem borcunu ve asgariyi yaz',id:n.id})}}
   }
   return A;
 }
@@ -1276,10 +1289,10 @@ function dayGroups(list){
 }
 function rPay(){
   if(PM<CUR)PM=CUR;
-  const old=allDues(addM(CUR,-3),addM(CUR,-1)).filter(d=>d.late),ms=[];for(let k=0;k<12;k++)ms.push(addM(CUR,k));
+  const old=oldLate(),ms=[];for(let k=0;k<12;k++)ms.push(addM(CUR,k));
   $('#chips').innerHTML=ms.map(m=>'<button type="button" class="chp" data-pm="'+m+'" aria-pressed="'+(m===PM)+'">'+(m===CUR?'Bu ay':mOf(m))+'</button>').join('');
   if(chipMove&&TAB==='pay'){chipMove=false;const c=$('#chips'),b=c.querySelector('[aria-pressed=true]');if(b)c.scrollLeft=Math.max(0,b.offsetLeft-c.clientWidth/2+b.offsetWidth/2)}
-  const all=allDues(PM,PM),lt=PM===CUR?old.concat(all.filter(d=>d.late)):[],L=all.filter(d=>!d.full&&!d.late),n=lt.length+L.length,rest=r2(lt.concat(L).reduce((t,d)=>t+d.rest,0)),est=L.some(d=>d.est);
+  const all=allDues(PM,PM),lt=PM===CUR?old.concat(all.filter(d=>d.late)):[],L=all.filter(d=>!d.full&&!d.late&&!d.roll),n=lt.length+L.length,rest=r2(lt.concat(L).reduce((t,d)=>t+d.rest,0)),est=L.some(d=>d.est);
   $('#payH').innerHTML='<span class="k">'+(PM===CUR?'Bu ay ödeyeceğin':mName(PM)+' ayında ödeyeceğin')+'</span><b class="big" id="left">'+(est?'≈\u00a0':'')+money(rest)+'</b><span class="s">'+(n?n+' ödeme':'ödeme kalmadı')+'</span>';
   let h='';
   if(lt.length)h+='<div class="bh late"><h2>Gecikmiş</h2><b>'+money(r2(lt.reduce((t,d)=>t+d.rest,0)))+'</b></div>'+dayGroups(lt);
@@ -1314,7 +1327,7 @@ function simDebts(){
         else if(it.apr||it.rate){e=it.apr?Math.pow(1+it.apr/100,1/12)-1:it.rate*1.3/100;b=pv(e)}
       }
       out.push({it,b,e:()=>e,pay:t=>r[t]||0});
-    }else if(it.type==='kart'){const last=it.st[it.st.length-1],A=last?last.a:asgOf(debt,it.lim),r0=allDues(CUR,CUR).filter(d=>d.it===it&&!d.full).reduce((t,d)=>t+d.rest,0);out.push({it,b:debt,e:b=>cardRate(it,b),pay:t=>t?A:r0})}
+    }else if(it.type==='kart'){const last=it.st[it.st.length-1],A=last?last.a:asgOf(debt,it.lim),r0=allDues(CUR,CUR).filter(d=>d.it===it&&!d.full).reduce((t,d)=>t+d.rest,0);out.push({it,b:debt,e:(b,t)=>cardRate(it,b,addM(CUR,t||0)),pay:t=>t?A:r0})}
     else if(it.type==='kmh'){const e=it.rate/100*(1+it.tax/100);out.push({it,b:debt,e:()=>e,pay:(t,b)=>b*e,own:1})}
     else if(it.type==='aylik')out.push({it,b:debt,e:()=>0,pay:t=>t||!allDues(CUR,CUR).some(d=>d.it===it&&d.full)?it.amt:0});
     else out.push({it,b:debt,e:()=>0,pay:t=>t>=Math.max(0,diffM(CUR,it.due.slice(0,7)))?debt:0});
@@ -1329,8 +1342,8 @@ function simRun(X,max){
   for(;t<=(max||480);t++){
     for(const x of L){if(x.b<=0)continue;const p=Math.min(x.own?Infinity:x.b,x.pay(t,x.b));if(x.own)f+=p;else x.b-=p}
     let ex=t?X:0;
-    while(ex>.005){const o=L.filter(x=>x.b>.5);if(!o.length)break;o.sort((a,b)=>b.e(b.b)-a.e(a.b)||b.b-a.b);const x=o[0],p=Math.min(ex,x.b);x.b-=p;ex-=p}
-    for(const x of L){if(x.b<=.5){if(x.end==null)x.end=t;x.b=0;continue}if(!x.own){const i=x.b*x.e(x.b);x.b+=i;f+=i}}
+    while(ex>.005){const o=L.filter(x=>x.b>.5);if(!o.length)break;o.sort((a,b)=>b.e(b.b,t)-a.e(a.b,t)||b.b-a.b);const x=o[0],p=Math.min(ex,x.b);x.b-=p;ex-=p}
+    for(const x of L){if(x.b<=.5){if(x.end==null)x.end=t;x.b=0;continue}if(!x.own){const i=x.b*x.e(x.b,t);x.b+=i;f+=i}}
     F[t]=f;if(L.every(x=>x.end!=null))break;
   }
   return{L,F,end:L.length&&L.every(x=>x.end!=null)?Math.max(...L.map(x=>x.end)):null};
@@ -1411,24 +1424,30 @@ function rCash(){
 let ref=null,saving=false,again=false,dirty=false,sTimer=0,undoSnap=null,tTimer=0,lastAt=0;
 const stamp=()=>{let t=Date.now();if(t<=lastAt)t=lastAt+1;lastAt=t;return t};
 function initStamp(){for(const it of S.items)for(const f of['balAt','totAt'])if(+it[f]>lastAt)lastAt=+it[f];for(const m of Object.values(S.pays))for(const L of Object.values(m))for(const p of L)if(+p.at>lastAt)lastAt=+p.at}
-const LOCAL=GH?'Bu telefonda saklanıyor. Ara sıra yedek al.':'Bu tarayıcıda saklanıyor.';
+const LOCAL=GH?'Bu telefonda saklanıyor. Ara sıra yedek al.':'Bu tarayıcıda saklanıyor.',NOSAVE='Kaydedilemedi! Telefonda bu uygulamalara ayrılan yer dolmuş olabilir. Kapatmadan önce Menü › Yedek’ten yedek al.';
 const setStat=s=>{$('#stat').textContent=s};
 const lsG=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsS=(k,v)=>{try{if(v==null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){}};
-function save(){dirty=true;try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}clearTimeout(sTimer);sTimer=setTimeout(flush,700)}
+let RAW=null,lost=false;/* RAW: the records as this window last read or wrote them; lost: the phone refused to keep the last change */
+function save(){
+  dirty=true;const raw=JSON.stringify(S);
+  try{localStorage.setItem(K2,raw);RAW=raw;lost=false}catch(e){lost=true}
+  clearTimeout(sTimer);sTimer=setTimeout(flush,700);
+  if(lost&&GH)toast(NOSAVE,null,12000);return!(lost&&GH);
+}
 async function flush(){
-  if(!ref){setStat(LOCAL);return}
+  if(!ref){setStat(lost?NOSAVE:LOCAL);return}
   if(saving){again=true;return}
   saving=true;setStat('Kaydediliyor…');
   try{await ref.set({s:JSON.stringify(S),v:3});setStat('Kaydedildi. Verilerin hesabında, sadece sen görürsün.')}
   catch(e){setStat(e&&e.code==='quota_exceeded'?'Kaydedilemedi: depolama alanı doldu. Yedeği kopyala.':'Kaydedilemedi, bir sonraki değişiklikte tekrar denenecek. Bu tarayıcıda saklı.')}
   saving=false;if(again){again=false;flush()}
 }
-const monthDone=m=>{const l=allDues(m,m);return l.length>0&&l.every(d=>d.full)};
+const monthDone=m=>{const l=allDues(m,m);return l.length>0&&l.every(d=>d.full||d.roll)};
 function mutate(fn,msg){
   const snap=JSON.stringify(S);memo={};const was=monthDone(CUR);
-  fn();save();render();refresh();
+  fn();const kept=save();render();refresh();
   if(monthDone(CUR)&&!was){msg=(msg?msg+'. ':'')+'Tebrikler! Bu ayın bütün ödemeleri yapıldı.';cheer()}
-  if(msg)toast(msg,snap);
+  if(msg&&kept)toast(msg,snap);
 }
 const buzz=p=>{try{if(navigator.vibrate)navigator.vibrate(p||12)}catch(e){}};
 function cheer(){
@@ -1442,7 +1461,7 @@ function toast(msg,snap,ms){
   undoSnap=snap||null;$('#tMsg').textContent=msg;$('#tUndo').hidden=!snap;
   $('#toast').classList.add('show');clearTimeout(tTimer);tTimer=setTimeout(()=>$('#toast').classList.remove('show'),ms||6000);
 }
-$('#tUndo').addEventListener('click',()=>{if(!undoSnap)return;S=norm(JSON.parse(undoSnap));undoSnap=null;save();render();refresh();toast('Geri alındı')});
+$('#tUndo').addEventListener('click',()=>{if(!undoSnap)return;S=norm(JSON.parse(undoSnap));undoSnap=null;const kept=save();render();refresh();if(kept)toast('Geri alındı')});
 
 /* ---------- explanation bubbles ---------- */
 function initQ(root){root.querySelectorAll('button.q[data-q]').forEach(b=>{if(b.dataset.qi||!GL[b.dataset.q])return;b.dataset.qi='1';b.type='button';b.textContent='?';b.setAttribute('aria-expanded','false');b.setAttribute('aria-label',GL[b.dataset.q][0]+' ne demek?')})}
@@ -1500,7 +1519,7 @@ function openDue(id,keep){
     +(d.L&&d.L.length?'<ul class="hist"><li><b>Ödeme geçmişi</b></li>'+d.L.map(p=>'<li>'+esc((p.d?fD(p.d,true):'Tarihsiz')+': '+(p.a||!p.t?money(p.a):'ödendi')+(p.x?' ('+money(p.x)+' borçtan düştü)':''))+'</li>').join('')+'</ul>':'')
     +(d.d&&!d.full&&!isA&&d.d>=TD?'<div class="bts"><button type="button" class="btn sm dlx" data-act="ics1">'+ic('cal')+'Takvime ekle</button><a class="btn gh sm" target="_blank" rel="noopener" href="'+esc(gcalUrl(d))+'">Google Takvim</a></div>':'')
     +(it.cat==='dogalgaz'?'<p class="nt i" id="pGas">Doğalgaz faturan pahalı kademeden gelmesin: sayacını her akşam <a href="https://gokhankayanpro-crypto.github.io/gaz-takip/" target="_blank" rel="noopener">Gaz Takip</a> ile takip et.</p>':'');
-  h+='<div class="grp">'+pf[1]+(fx?fold2(esc(fx[0]),fx[1]+'<p class="err" id="xErr" hidden></p><button type="button" class="btn" data-act="fix">Kaydet</button>','fixB'):'')+(det?fold2('Ayrıntılar',det,'detB'):'')
+  h+='<div class="grp">'+pf[1]+(fx?fold2(esc(fx[0]),fx[1]+'<p class="err" id="xErr" hidden></p><button type="button" class="btn" data-act="fix">Kaydet</button>','fixB',it.type==='kart'&&!d.st&&!!cutOf(it,d.d)&&cutOf(it,d.d)<=TD):'')+(det?fold2('Ayrıntılar',det,'detB'):'')
     +(isA?'<button type="button" data-page="cash">Avansı gör'+ic('chev')+'</button>':'<button type="button" data-act="item">'+(it.type==='aylik'?'Bütün aylar':it.type==='tek'?'Kaydı gör, düzenle':'Borcun tamamı')+ic('chev')+'</button>')+'</div>';
   openSheet(h,{k:'due',id});if(!d.full&&!d.pre)pModeUpd();
   return true;
@@ -1517,6 +1536,7 @@ function openHow(){
 function stBox(d){
   if(d.pre)return'<p class="stx ok">'+ic('check')+'Takibe başlamadan önce ödendi.'+Q('pre')+'</p>';
   if(d.full)return'<p class="stx ok">'+ic('check')+esc(d.st&&d.st.e>0&&!d.all?'Asgari ödendi, toplam '+money(d.ps)+'. Kalan '+money(d.st.e-d.ps)+' sonraki ekstreye faiziyle geçer.':'Ödendi'+(d.when?', '+fD(d.when,true):'')+'.')+'</p>';
+  if(d.roll)return'<p class="stx soon">'+ic('clock')+esc('Asgarisi ödenmedi'+(d.ps>0?', '+money(d.ps)+' yatırıldı':'')+'. Kalanı sonraki ekstreye geçti; ödemeni o ekstreye yaz. Bunu zamanında ödediysen aşağıdan işaretle.')+'</p>';
   if(d.late)return'<p class="stx late">'+ic('alert')+esc('Gecikti'+(d.d?': son gün '+fD(d.d,true)+' idi.':'.')+(d.ps>0?' '+money(d.ps)+' ödendi, '+money(d.rest)+' kaldı.':''))+'</p>';
   if(d.ps>0)return'<p class="stx soon">'+ic('clock')+esc(money(d.ps)+' ödendi, '+money(d.rest)+' kaldı.')+'</p>';
   if(d.d&&dd(TD,d.d)<=3)return'<p class="stx soon">'+ic('clock')+esc(cap(rel(d.d))+(dd(TD,d.d)<=1?' son gün.':'.'))+'</p>';
@@ -1547,13 +1567,13 @@ function dueExplain(d){
   if(it.type==='avans')return esc('İşyerinden aldığın avansın geri ödemesi; maaştan kesilir.');
   return'';
 }
-function cardMiss(it){let y=0,cons=0;const yr=TD.slice(0,4);for(const s of it.st){if(s.due>=TD)continue;if(paidSum(it.id,'s'+s.due)>=s.a-.005){cons=0;continue}cons++;if(s.due.slice(0,4)===yr)y++}return{y,cons}}
+function cardMiss(it,yr){let y=0,cons=0;for(const s of it.st){if(s.due>=TD)continue;if(paidSum(it.id,'s'+s.due)>=s.a-.005){cons=0;continue}cons++;if(s.due.slice(0,4)===yr)y++}return{y,cons}}
 function dueWarn(d){
   const it=d.it;
-  if(it.type==='kart'&&d.st&&!d.full){const ms=cardMiss(it);
-    if(d.late)return'Asgari ödenmedi: gecikme faizi işliyor. '+(ms.cons>=3?'Üst üste 3 kez ödenmedi; kart alışverişe kapanır.':ms.y>=3?'Bu yıl 3 kez ödenmedi; kart nakit avansa kapanır.':'Bir yılda 3 kez ya da üst üste 3 kez ödenmezse kart kapanır.');
+  if(it.type==='kart'&&d.st&&!d.full&&!d.roll){const yr=d.d.slice(0,4),ms=cardMiss(it,yr),by=yr===TD.slice(0,4)?'Bu yıl':yr+' yılında';
+    if(d.late)return'Asgari ödenmedi: gecikme faizi işliyor. '+(ms.cons>=3?'Üst üste 3 kez ödenmedi; kart alışverişe kapanır.':ms.y>=3?by+' 3 kez ödenmedi; kart nakit avansa kapanır.':'Bir yılda 3 kez ya da üst üste 3 kez ödenmezse kart kapanır.');
     if(ms.cons>=2)return'Son '+ms.cons+' ekstrenin asgarisi ödenmedi. Bunu da ödemezsen üst üste 3 olur ve kart kapanır.';
-    if(ms.y>=2)return'Bu yıl '+ms.y+' kez asgari ödenmedi. Bunu da ödemezsen kart nakit avansa kapanır.';
+    if(ms.y>=2)return by+' '+ms.y+' kez asgari ödenmedi. Bunu da ödemezsen kart nakit avansa kapanır.';
   }
   if(it.type==='kmh'&&!d.full&&!d.late&&it.lim>0){const debt=itemDebt(it),av=r2(it.lim-debt),need=r2(d.rest-av);if(need>0)return'Kullanılabilir limitin '+money(Math.max(0,av))+'. Yatırmazsan limit '+money(need)+' aşılır ve aşan kısma ek faiz işleyebilir. En az '+money(need)+' yatır; '+money(d.rest)+' yatırırsan borcun hiç büyümez.'}
   if(it.type==='kmh'&&d.late)return'Bu faiz yatırılmadığı için borca eklendi. Yatırdıysan “Ödedim” ile işaretle; banka uygulamasındaki borç farklıysa borcunu güncelle.';
@@ -1633,12 +1653,15 @@ function doFix(){
     if(!RD.test(dt))return err('Son ödeme tarihini seç.');
     if(e&&aa>e+.005)return err('Asgari, dönem borcundan büyük olamaz.');
     const nm=dt.slice(0,7),nk='s'+dt;ctx.id=it.id+'|'+nk;
+    /* the newest statement can show more than the debt written here (interest, new spending): the debt follows it */
+    const lo=it.st.some(s=>s.due>dt&&'s'+s.due!==d.key)?0:r2(e-paidSum(it.id,nk)-(d.key!==nk?paidSum(it.id,d.key):0)),up=lo>itemDebt(it)+.005;
     mutate(()=>{
       it.st=it.st.filter(s=>s.due.slice(0,7)!==nm&&'s'+s.due!==d.key);
       it.st.push({due:dt,cut:RD.test(cut)?cut:'',e,a:aa});it.st.sort((x,y)=>x.due<y.due?-1:1);
       const P=S.pays[it.id];if(P&&P[d.key]&&d.key!==nk){P[nk]=(P[nk]||[]).concat(P[d.key]);delete P[d.key]}
       if(!it.dueDay)it.dueDay=+dt.slice(8);
-    },it.name+': ekstre kaydedildi');
+      if(up){it.bal=lo;it.balAt=stamp();it.balD=TD}
+    },it.name+': ekstre kaydedildi'+(up?', borcun '+money(lo)+' oldu':''));
   }else if(it.type==='tek'){
     if(!RD.test(dt))return err('Tarihi seç.');if(!a)return err('Tutarı yaz.');
     mutate(()=>{it.amt=a;it.due=dt;delete it.noDay},it.name+' güncellendi');
@@ -1732,7 +1755,7 @@ function itemSched(it,inf){
   else return'';
   if(!L.length)return it.type==='kart'?'<p class="hint">Henüz ekstre yazılmadı. Ekstre gelince “Düzenle”den dönem borcunu ve asgariyi yaz.</p>':'';
   const nx=inf.next;
-  return'<details class="more" id="schedB"><summary><span>'+esc(ttl)+'</span>'+ic('chevd')+'</summary><ul class="sched">'+L.map(d=>{const st=d.pre?'Önceden ödendi':d.full?stLabel(d)+(d.when?' '+fDs(d.when):''):d.late?'Gecikti':d.est?'tahmini':d.d?rel(d.d):'Bekliyor';
+  return'<details class="more" id="schedB"><summary><span>'+esc(ttl)+'</span>'+ic('chevd')+'</summary><ul class="sched">'+L.map(d=>{const st=d.pre?'Önceden ödendi':d.full?stLabel(d)+(d.when?' '+fDs(d.when):''):d.roll||d.late?stLabel(d):d.est?'tahmini':d.d?rel(d.d):'Bekliyor';
     return'<li><button type="button" class="'+(d.full?'ok':d.late?'late':'')+(nx&&nx.id===d.id?' nxt':'')+'" data-due="'+esc(d.id)+'"><span class="no">'+(d.k?d.k+'/'+d.n:mOf(d.m).slice(0,3))+'</span><span class="dt">'+(d.d?fD(d.d,true):mName(d.m))+'</span><span class="am">'+(d.est&&!d.full?'≈\u00a0':'')+money(d.full?d.tot:d.a)+'</span><span class="ss">'+esc(st+(d.ap&&!d.full?' · tarih yaklaşık':''))+'</span></button></li>'}).join('')+'</ul></details>';
 }
 function doDel(){const it=S.items.find(x=>x.id===ctx.id);if(!it)return;closeSheet();mutate(()=>{S.items=S.items.filter(x=>x.id!==it.id);delete S.pays[it.id]},it.name+' silindi')}
@@ -1827,7 +1850,7 @@ function formUpd(){
     if(lim&&av!==''){const b=r2(lim-numS(av));c.innerHTML='Borcun: <b>'+esc(money(Math.max(0,b)))+'</b> (limit − kullanılabilir limit)'+(b>lim?'. Limit aşılmış.':'')}
     else c.textContent=lim?'Kullanılabilir limiti yaz; borcunu ondan hesaplarım.':'Bankanın uygulamasında limit ve kullanılabilir limit yazar.'}
   const c2=SB.querySelector('#fCalc2');
-  if(t==='kart'&&c2){const e=num(val('fE')),a=num(val('fA'));c2.textContent=e&&!a?'Asgariyi yazmazsan limitine göre %'+asgP(num(val('fLim')))+' sayarım: '+money(asgOf(e,num(val('fLim'))))+'.':(a||e)&&!RD.test(val('fSD'))?'Son ödeme tarihini de seç.':''}
+  if(t==='kart'&&c2){const e=num(val('fE')),a=num(val('fA')),lim=num(val('fLim')),av=SB.querySelector('#fAvail'),b=lim&&av.value.trim()!==''?r2(lim-numS(av.value)):0;c2.textContent=ctx.id&&b&&av.value===av.defaultValue&&e>b+.005?'Dönem borcu, yukarıdaki borçtan fazla. Kullanılabilir limiti bankadan bakıp yenile; yenilemezsen borcunu '+money(e)+' sayarım.':e&&!a?'Asgariyi yazmazsan limitine göre %'+asgP(num(val('fLim')))+' sayarım: '+money(asgOf(e,num(val('fLim'))))+'.':(a||e)&&!RD.test(val('fSD'))?'Son ödeme tarihini de seç.':''}
 }
 function doSave(){
   const C=CAT[ctx.cat],t=C.t,old=ctx.id?S.items.find(x=>x.id===ctx.id):null;
@@ -1859,7 +1882,8 @@ function doSave(){
     totOf(o,tot);
   }else if(t==='kart'||t==='kmh'){
     const lim=num(val('fLim')),av=val('fAvail').trim(),fb=num(val('fBal'));
-    const bal=lim&&av!==''?Math.max(0,r2(lim-numS(av))):fb||(old?itemDebt(old):0);
+    const was=old?itemDebt(old):0,typedBal=lim&&av!==''?!(old&&lim===old.lim&&av===fmtS(r2(lim-was))):fb>0&&!(old&&Math.abs(fb-was)<.005);
+    const bal=!typedBal?was:lim&&av!==''?Math.max(0,r2(lim-numS(av))):fb;
     if(!old&&!lim&&!fb&&!(t==='kart'?num(val('fE'))||num(val('fA')):num(val('fAmtK'))))return err(t==='kart'?'Kart limitini ve kullanılabilir limiti yaz.':'Limiti ve kullanılabilir limiti yaz.');
     o={...base,lim,bal,balAt:stamp(),balD:TD};
     if(t==='kart'){
@@ -1867,7 +1891,9 @@ function doSave(){
       if((e||a)&&!RD.test(sd))return err('Son ekstrenin son ödeme tarihini seç.');
       if(e&&a>e+.005)return err('Asgari, dönem borcundan büyük olamaz.');
       let st=old?old.st.map(s=>({...s})):[];
-      if(e||a){const sm=sd.slice(0,7),prev=st.find(s=>s.due.slice(0,7)===sm);st=st.filter(s=>s.due.slice(0,7)!==sm);st.push({due:sd,cut:cut?(cut<+sd.slice(8)?dStr(sm,cut):dStr(addM(sm,-1),cut)):(prev&&prev.cut)||'',e,a:a||asgOf(e,lim)});if(prev&&prev.due!==sd)mv=['s'+prev.due,'s'+sd];if(!prev&&old&&(S.pays[old.id]||{})['e'+sm])mv=['e'+sm,'s'+sd]}
+      if(e||a){const sm=sd.slice(0,7),prev=st.find(s=>s.due.slice(0,7)===sm);st=st.filter(s=>s.due.slice(0,7)!==sm);st.push({due:sd,cut:cutOf({cutDay:cut},sd)||(prev&&prev.cut)||'',e,a:a||asgOf(e,lim)});if(prev&&prev.due!==sd)mv=['s'+prev.due,'s'+sd];if(!prev&&old&&(S.pays[old.id]||{})['e'+sm])mv=['e'+sm,'s'+sd]}
+      /* no debt typed by hand: the newest statement tells it */
+      if(e&&!typedBal&&!st.some(s=>s.due>sd)){const P=old?S.pays[old.id]||{}:{},pd=Object.keys(P).filter(k=>/^[se]/.test(k)&&k.slice(1,8)===sd.slice(0,7)).reduce((t,k)=>t+paidSum(old.id,k),0);o.bal=Math.max(o.bal,r2(e-pd))}
       Object.assign(o,{cutDay:cut,dueDay:due||(RD.test(sd)?+sd.slice(8):0),st});const ra=numR(val('fRate'));if(ra)o.rate=ra;
     }else{
       const i=num(val('fI')),tx=num(val('fT')),nd=val('fND'),day=int(val('fDay'),1,31,30);
@@ -2166,6 +2192,24 @@ $('#helpB').addEventListener('click',helpOpen);$('#helpB2').addEventListener('cl
 ['hX','hOk'].forEach(x=>$('#'+x).addEventListener('click',()=>hdlg.close()));
 hdlg.addEventListener('close',()=>lsS(PK+'help','1'));
 
+/* ---------- the same app in two windows, and an app left open overnight ---------- */
+/* something typed in the open window is not redrawn away */
+const typed=()=>[...SB.querySelectorAll('input')].some(e=>e.type!=='radio'&&e.type!=='checkbox'&&e.value!==e.defaultValue);
+/* the browser and the home screen icon keep one set of records: take over what the other window wrote before writing anything here */
+function sync(){
+  if(!GH)return;const raw=lsG(K2);if(raw==null||raw===RAW)return;
+  let s;try{s=norm(JSON.parse(raw))}catch(e){return}
+  RAW=raw;S=s;undoSnap=null;$('#tUndo').hidden=true;initStamp();render();renderPrev();if(!typed())refresh();
+}
+function newDay(){
+  const d=TD,m=CUR;today();if(TD===d)return;
+  if(M===m)M=CUR;if(PM===m)PM=CUR;
+  render();if(!typed())refresh();
+}
+const wake=()=>{if(document.visibilityState==='visible'){sync();newDay()}};
+document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);addEventListener('focus',wake);setInterval(newDay,30000);
+addEventListener('storage',e=>{if(e.key===K2||e.key===null)sync()});
+
 /* ---------- start ---------- */
 $$('[data-ic]').forEach(el=>el.insertAdjacentHTML('afterbegin',ic(el.dataset.ic)));
 $$('.cat[data-i]').forEach(el=>{el.innerHTML=ic(el.dataset.i)});
@@ -2173,12 +2217,12 @@ $('#eCats').innerHTML=ECATS.map(c=>'<label><input type="radio" name="eC" value="
 initQ(document);
 $('#glList').innerHTML=GO.map(k=>fold2(esc(GL[k][0]),'<p>'+esc(GL[k][1])+'</p>')).join('');
 let MIG=false;
-try{const raw=localStorage.getItem(K2);if(raw)S=norm(JSON.parse(raw))}catch(e){S=null}
+try{const raw=localStorage.getItem(K2);if(raw){S=norm(JSON.parse(raw));RAW=raw}}catch(e){S=null}
 if(!S){try{const raw=localStorage.getItem(K1);if(raw){S=norm(JSON.parse(raw));MIG=!S.sample}}catch(e){S=null}}
 if(!S)S=sample();
 if(GH)try{history.scrollRestoration='manual';const st=history.state;if(st&&st.i&&TT[st.t]){hi=st.i;TAB=st.t}}catch(e){}
 initStamp();
-if(MIG)try{localStorage.setItem(K2,JSON.stringify(S))}catch(e){}
+if(MIG)try{localStorage.setItem(K2,RAW=JSON.stringify(S))}catch(e){}
 gorApply();
 render();renderPrev();setTimeout(()=>$('#ring').classList.remove('go'),1300);
 $('#verT').textContent='Sürüm '+VER+' · '+VDATE;
@@ -2189,6 +2233,9 @@ addEventListener('hashchange',()=>{const m=hashImport();if(m)toast(m,null,10000)
 if(GH){
   let swReg=null;
   try{if(!FR&&'serviceWorker'in navigator){
+    /* a new version is ready: reload at once, or after the open window is closed so nothing typed is lost; the same version needs no reload */
+    const busy=()=>SH.open||hdlg.open||['#eAmt','#aAmt','#bTxt'].some(s=>$(s).value),fresh=()=>{if(busy())setTimeout(fresh,1500);else location.reload()};
+    navigator.serviceWorker.addEventListener('message',e=>{if(!e.data||!e.data.surum)return;if(e.ports[0])e.ports[0].postMessage(1);if(e.data.surum!=='odeme-takibi-v'+VER)fresh()});
     navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{swReg=r;r.update().catch(()=>{})}).catch(()=>{});
     document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&swReg)swReg.update().catch(()=>{})});
   }}catch(e){}
