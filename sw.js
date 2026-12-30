@@ -1,5 +1,5 @@
 // Ödeme Takibi: works offline after the first visit, and updates itself when a new version is published.
-const CACHE = 'odeme-takibi-v18';
+const CACHE = 'odeme-takibi-v19';
 const FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './maskable-512.png', './apple-touch-icon.png'];
 const SLOW = 4000; // ms to wait for the network before the stored copy opens
 

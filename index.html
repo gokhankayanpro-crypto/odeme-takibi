@@ -822,7 +822,7 @@ function typeLine(it){const I=inst(it.bank),C=CAT[it.cat]||{};return[I?I.name:''
 
 /* ---------- records ---------- */
 const K1='odeme-takibi-v1',K2='odeme-takibi-v2',PK=K1+'-';
-const VER='18',VDATE='28 Aralık 2026',VNEW='Kart faizi sınırları Ocak 2027’ye göre yenilendi. Yeni ekstre yazınca net borcun da güncellenir; eski gecikmeler listeden düşmez.';
+const VER='19',VDATE='30 Aralık 2026',VNEW='Maaşını bu ay yazmadıysan Maaş ve Mesai’deki hesaptan alınır. Doğalgaz faturasının tutarını girmediysen Gaz Takip’teki tahmin kullanılır.';
 const GH=/github\.io$/.test(location.hostname);
 const blank=()=>({v:2,sample:false,items:[],pays:{},adv:[],inc:{},carry:{},bud:{},exp:{}});
 const TY=['taksit','kart','kmh','aylik','tek'];
@@ -1037,7 +1037,7 @@ function duesOf(it,fM,tM){
   if(it.type==='taksit'){for(let k=1;k<=it.n;k++){const m=tkMonth(it,k);if(m>=fM&&m<=tM)out.push(mkTk(it,k))}}
   else if(it.type==='kart'){for(const d of cardDues(it))if(d.m>=fM&&d.m<=tM)out.push(Object.assign({},d))}
   else if(it.type==='kmh')out.push(...kmhGen(it,kmhEst(it,itemDebt(it)),fM,tM));
-  else if(it.type==='aylik'){let g=0;for(let m=fM>it.from?fM:it.from;m<=tM&&(!it.end||m<=it.end)&&g<240;m=addM(m,1),g++){const p=it.per[m]||{};out.push(mk(it,'m'+m,p.d||(it.day?dStr(m,it.day):''),m,p.a!=null?p.a:it.amt,{est:p.a==null&&it.est}))}}
+  else if(it.type==='aylik'){let g=0;for(let m=fM>it.from?fM:it.from;m<=tM&&(!it.end||m<=it.end)&&g<240;m=addM(m,1),g++){const p=it.per[m]||{};{const dd=p.d||(it.day?dStr(m,it.day):''),gf=p.a==null&&it.cat==='dogalgaz'&&!S.sample?gazFat(dd||dStr(m,15)):null;out.push(mk(it,'m'+m,dd,m,gf?gf.tutar:p.a!=null?p.a:it.amt,gf?{est:!gf.kesin,gaz:true}:{est:p.a==null&&it.est}))}}}
   else if(it.type==='tek'){const m=it.due.slice(0,7);if(m>=fM&&m<=tM)out.push(mk(it,'tek',it.noDay?'':it.due,m,it.amt))}
   return out;
 }
@@ -1112,9 +1112,29 @@ const isDebt=it=>['taksit','kart','kmh','tek'].includes(it.type)||(it.type==='ay
 function advLeft(a){const it=advItem(a);let s=0;for(let k=0;k<a.n;k++){const m=addM(a.month,k+1),d=deco(mk(it,'m'+m,'',m,advPart(a,k),{k:k+1,n:a.n}));s+=d.rest}return r2(s)}
 function totalDebt(){return r2(S.items.filter(isDebt).reduce((t,it)=>t+itemDebt(it),0)+S.adv.reduce((t,a)=>t+advLeft(a),0))}
 
+/* ---------- sister apps at the same address: Maaş ve Mesai and Gaz Takip leave a small summary on the phone; only read here ---------- */
+let SIS={maas:null,kay:0,gaz:[]},SIS_IMZA='';
+function sisOku(k){if(!GH)return null;try{const o=JSON.parse(localStorage.getItem(k)||'null');return o&&typeof o==='object'&&o.v===1&&!o.bos?o:null}catch(e){return null}}
+function sisTazele(){
+  const M=sisOku('ozet/maas-mesai'),G=sisOku('ozet/gaz-takip');let g=0;
+  /* Ay Sonu'daki maaş günü: 1-20 ise maaş ertesi ay gelir */
+  try{const a=JSON.parse(localStorage.getItem('ay-sonu/v1')||'null');const x=Math.round(+(a&&a.gun));g=x>=1&&x<=20?1:0}catch(e){}
+  const gaz=[];
+  /* yalnız tek sayaç varsa: birden çok sayacın hangi faturaya denk geldiği bilinemez */
+  if(G&&Array.isArray(G.sayaclar)&&G.sayaclar.length===1)for(const f of G.sayaclar[0].faturalar||[])if(f&&typeof f.bit==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(f.bit)&&+f.tutar>0)gaz.push({bit:f.bit,tutar:r2(+f.tutar),kesin:!!f.kesin});
+  gaz.sort((a,b)=>a.bit<b.bit?-1:a.bit>b.bit?1:0);
+  const n={maas:M&&M.maasVar&&M.aylar&&typeof M.aylar==='object'?M.aylar:null,kay:g,gaz},imza=JSON.stringify(n);
+  if(imza===SIS_IMZA)return false;SIS=n;SIS_IMZA=imza;memo={};return true;
+}
+/* bir gaz faturasının son ödeme günü: ona en yakın, en çok 40 gün önceki sayaç okuması */
+const gunFark=(a,b)=>Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/864e5);
+function gazFat(d){for(let i=SIS.gaz.length-1;i>=0;i--){const f=SIS.gaz[i],k=gunFark(f.bit,d);if(k>=-2&&k<=40)return f}return null}
+
 /* ---------- money in and out of a month (Cüzdan) ---------- */
 function fallback(map,m){if(map[m]!=null)return{v:map[m],own:true};const last=Object.keys(map).filter(k=>RE.test(k)&&k<m).sort().pop();return last?{v:map[last],own:false,from:last}:{v:null,own:false}}
-function incOf(m){const f=fallback(S.inc,m),o=obj(f.v);return{cash:+o.cash||0,bank:+o.bank||0,extra:f.own?+o.extra||0:0,own:f.own,from:f.from}}
+function incOf(m){const f=fallback(S.inc,m),o=obj(f.v);
+  if(!f.own&&!S.sample&&SIS.maas&&!(S.since&&m<S.since)){const a=SIS.maas[addM(m,-SIS.kay)];if(a&&(+a.banka>0||+a.elden>0))return{cash:r2(+a.elden||0),bank:r2(+a.banka||0),extra:0,own:false,from:'',maas:true,avans:+a.avans||0}}
+  return{cash:+o.cash||0,bank:+o.bank||0,extra:f.own?+o.extra||0:0,own:f.own,from:f.from}}
 function budOf(m){const f=fallback(S.bud,m);return +f.v||0}
 function share(a,b,R){if(!R)return[0,0];const pa=Math.max(0,a),pb=Math.max(0,b);if(pa+pb<=0)return[R,0];const x=Math.round(R*pa/(pa+pb));return[x,r2(R-x)]}
 let START=CUR;
@@ -1129,7 +1149,7 @@ function carryOf(m){
 function calc(m){
   const key='m'+m;if(memo[key])return memo[key];
   const list=allDues(m,m),inc=incOf(m),advIn=S.adv.filter(a=>a.month===m),car=carryOf(m),B=budOf(m);
-  const P={elden:{inc:inc.cash,car:car.elden,due:0,paid:0,sp:0,pre:0},banka:{inc:inc.bank+inc.extra,car:car.banka,due:0,paid:0,sp:0,pre:0}},pre0=!inc.own&&!inc.from;
+  const P={elden:{inc:inc.cash,car:car.elden,due:0,paid:0,sp:0,pre:0},banka:{inc:inc.bank+inc.extra,car:car.banka,due:0,paid:0,sp:0,pre:0}},pre0=!inc.own&&!inc.from&&!inc.maas;
   for(const a of advIn)P[a.pocket].inc+=a.amt;
   for(const d of list){const q=P[d.it.pocket==='elden'?'elden':'banka'];q.due+=d.tot;q.paid+=d.pd;if(d.pre&&pre0)q.pre+=d.pd}
   for(const e of S.exp[m]||[])P[e.p==='banka'?'banka':'elden'].sp+=+e.a||0;
@@ -1399,7 +1419,7 @@ function rCash(){
   const noInc=!t.inc&&!t.car;
   $('#wSum').innerHTML=noInc?'<p class="lead">Aşağıda “Gelirin”e maaşını yaz; ödemelerden sonra elinde ne kalacağını hesaplayayım.</p>':'<p class="big"'+(t.left<0?' style="color:var(--bad)"':'')+'>'+money(t.left)+'</p><p class="lead">'+(t.left<0?'Gelirin ödemelere yetmiyor. ':'')+'Gelir <b>'+money(t.inc+t.car)+'</b> − ödemeler <b>'+money(t.due)+'</b>'+(t.spent?' − harcama <b>'+money(t.spent)+'</b>':'')+(t.R?' − bütçe <b>'+money(t.R)+'</b>':'')+'</p>'+(per!=null&&per>0?'<p class="lead">'+(t.B?'Bütçene göre':'Ay sonuna kadar')+' günde <b>'+money(per)+'</b> harcayabilirsin.</p>':'');
   setv('#iCash',plain(inc.cash));setv('#iBank',plain(inc.bank));setv('#iExtra',plain(inc.extra));
-  $('#incHint').textContent=inc.own?'':inc.from?mShort(inc.from)+' tutarları gösteriliyor; değiştirirsen bu aya kaydedilir.':'Bu ay aldığın maaşı yaz.';$('#incHint').hidden=!$('#incHint').textContent;
+  $('#incHint').textContent=inc.own?'':inc.maas?'Maaş ve Mesai’deki hesaptan geliyor'+(inc.avans>0&&S.adv.length?'; oradaki avans zaten düşüldü, aynı avansı burada da yazma':'')+'. Buraya yazarsan bu ay için seninki geçerli olur.':inc.from?mShort(inc.from)+' tutarları gösteriliyor; değiştirirsen bu aya kaydedilir.':'Bu ay aldığın maaşı yaz.';$('#incHint').hidden=!$('#incHint').textContent;
   $('#advIn').textContent=c.advIn.length?'Bu ay alınan avans gelire eklendi: '+c.advIn.map(a=>money(a.amt)).join(', '):'';$('#advIn').hidden=!c.advIn.length;
   setv('#cCash',plain(c.car.elden));setv('#cBank',plain(c.car.banka));
   $('#cAuto').hidden=!c.car.manual;
@@ -1561,6 +1581,7 @@ function dueExplain(d){
     return esc('Avans hesabına her ay yatırdığın tutar.');
   }
   if(it.type==='aylik'){const C=CAT[it.cat]||{};
+    if(d.gaz)return esc((d.est?'Tutar Gaz Takip’in bu dönem için tahmini.':'Tutar Gaz Takip’e girdiğin faturadan.')+' Fatura gelince aşağıya gerçek tutarı yazarsan o geçerli olur.');
     if(d.est)return esc((C.bill?'Bu faturanın tutarı henüz belli değil; son tutara göre tahmini.':'Tahmini tutar.')+' Fatura gelince aşağıya gerçek tutarı yaz.');
     return esc(C.bill?mName(d.m)+' faturası. Borç sayılmaz ama zamanında ödenmezse gecikme bedeli eklenir.':'Her ay tekrarlayan ödeme.');}
   if(it.type==='tek')return esc('Tek seferlik ödeme.');
@@ -2206,9 +2227,9 @@ function newDay(){
   if(M===m)M=CUR;if(PM===m)PM=CUR;
   render();if(!typed())refresh();
 }
-const wake=()=>{if(document.visibilityState==='visible'){sync();newDay()}};
+const wake=()=>{if(document.visibilityState==='visible'){const yeni=sisTazele();sync();newDay();if(yeni&&!typed())render()}};
 document.addEventListener('visibilitychange',wake);addEventListener('pageshow',wake);addEventListener('focus',wake);setInterval(newDay,30000);
-addEventListener('storage',e=>{if(e.key===K2||e.key===null)sync()});
+addEventListener('storage',e=>{if(e.key===K2||e.key===null)sync();else if(e.key==='ozet/maas-mesai'||e.key==='ozet/gaz-takip'||e.key==='ay-sonu/v1'){if(sisTazele()&&!typed())render()}});
 
 /* ---------- start ---------- */
 $$('[data-ic]').forEach(el=>el.insertAdjacentHTML('afterbegin',ic(el.dataset.ic)));
@@ -2221,6 +2242,7 @@ try{const raw=localStorage.getItem(K2);if(raw){S=norm(JSON.parse(raw));RAW=raw}}
 if(!S){try{const raw=localStorage.getItem(K1);if(raw){S=norm(JSON.parse(raw));MIG=!S.sample}}catch(e){S=null}}
 if(!S)S=sample();
 if(GH)try{history.scrollRestoration='manual';const st=history.state;if(st&&st.i&&TT[st.t]){hi=st.i;TAB=st.t}}catch(e){}
+sisTazele();
 initStamp();
 if(MIG)try{localStorage.setItem(K2,RAW=JSON.stringify(S))}catch(e){}
 gorApply();

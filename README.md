@@ -61,7 +61,12 @@ Hiç yedek almadıysan ya da son yedeğin 30 günü geçtiyse uygulama hatırlat
 
 ## Aynı adresteki öbür uygulamalar
 
-Gaz Takip, Maaş ve Mesai ile bu uygulama aynı adreste durur ve tarayıcı deposunu paylaşır. Bu yüzden `sw.js` yalnız adı `odeme-takibi` ile başlayan eski dosyaları siler. Uygulama, ortak ekran **Ay Sonu** için telefona küçük bir özet de yazar (`ozet/odeme-takibi`: yaklaşan ödemeler, net borç, gelir); özet telefondan çıkmaz.
+Gaz Takip, Maaş ve Mesai ile bu uygulama aynı adreste durur ve tarayıcı deposunu paylaşır. Ödeme Takibi onların bıraktığı özetleri de okur, onlara hiçbir şey yazmaz:
+
+- **Maaş:** Gelir ve harcama’da o ay için maaş yazılmadıysa Maaş ve Mesai’nin hesabı kullanılır (elden ve banka ayrı). Ay Sonu’nda maaş günü ertesi ayın 1-20’si seçildiyse bir önceki ayın maaşı alınır. Elle yazılan tutar her zaman önce gelir.
+- **Doğalgaz faturası:** Türü doğalgaz olan bir faturanın o ay gerçek tutarı yazılmadıysa tutar Gaz Takip’ten gelir: son ödeme gününden en çok 40 gün önceki okumanın faturası (girilmiş fatura kesin, bu dönemin tahmini ≈). Gaz Takip’te birden çok sayaç varsa kullanılmaz.
+
+ Bu yüzden `sw.js` yalnız adı `odeme-takibi` ile başlayan eski dosyaları siler. Uygulama, ortak ekran **Ay Sonu** için telefona küçük bir özet de yazar (`ozet/odeme-takibi`: yaklaşan ödemeler, net borç, gelir); özet telefondan çıkmaz.
 
 ## Oranlar değişince
 
